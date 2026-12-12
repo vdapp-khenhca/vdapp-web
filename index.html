@@ -1373,6 +1373,36 @@ tr:hover td { background: var(--bg3); }
 .btn-pay-next:hover { filter:brightness(1.1); transform:translateY(-1px); }
 .btn-pay-next:disabled { opacity:.5; cursor:not-allowed; transform:none; }
 
+/* Bộ lọc admin */
+.afilter{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:18px;}
+.afilter label{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;color:var(--text2);min-width:140px;}
+.afilter label.grow{flex:1;min-width:200px;}
+.afilter input,.afilter select{height:36px;padding:0 10px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:var(--font);color-scheme:dark;}
+.abtn{height:36px;padding:0 13px;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text2);font-size:12px;font-weight:600;font-family:var(--font);cursor:pointer;white-space:nowrap;}
+.abtn:hover{color:var(--gold);border-color:var(--border-gold);}
+.abtn.ok{color:#2E9E7E;border-color:rgba(46,158,126,.4);} .abtn.no{color:#e84040;border-color:rgba(232,64,64,.4);}
+.abtn.sm{height:30px;padding:0 10px;}
+.abtn:disabled{opacity:.45;cursor:default;}
+.admin-stats .astat-n{font-size:25px;white-space:nowrap;}
+.asub{font-size:11px;color:var(--text2);margin-top:2px;}
+.ascroll{overflow-x:auto;}
+.abars{display:flex;align-items:flex-end;gap:3px;height:130px;overflow-x:auto;padding:16px 20px 10px;}
+.abars>div{flex:1;min-width:14px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;}
+.abars i{display:block;width:100%;background:var(--gold);border-radius:3px 3px 0 0;}
+.abars span{font-size:9px;color:var(--text3);white-space:nowrap;height:11px;}
+@media(max-width:700px){
+  #adminPanel.open{flex-direction:column;}
+  #adminPanel .admin-sidebar{width:100%;border-right:0;border-bottom:1px solid var(--border);}
+  #adminPanel .admin-logo,#adminPanel .admin-user .admin-avatar,#adminPanel .admin-user>div{display:none;}
+  #adminPanel .admin-nav{flex:none;flex-direction:row;overflow-x:auto;padding:6px 8px;}
+  #adminPanel .adnav{width:auto;white-space:nowrap;padding:8px 10px;}
+  #adminPanel .admin-user{position:absolute;right:8px;top:12px;border:0;padding:0;}
+  #adminPanel .admin-content{min-height:0;min-width:0;}
+  #adminPanel .admin-topbar{padding:10px 14px;} #adminPanel .admin-main{padding:14px;}
+  .afilter label,.afilter label.grow{flex:1 1 130px;min-width:0;} .afilter input,.afilter select{width:100%;min-width:0;}
+  #adminPanel .admin-stats{grid-template-columns:1fr 1fr!important;gap:10px;} #adminPanel .astat{padding:14px;} #adminPanel .astat-n{font-size:19px;}
+}
+
 /* ORDERS TABLE in admin */
 .order-status {
   display:inline-flex; align-items:center; gap:5px;
@@ -2669,27 +2699,54 @@ footer{display:block !important;}
 
       <!-- DASHBOARD -->
       <div class="admin-view active" id="view-dashboard">
+        <div class="afilter" id="dashFilter">
+          <label>Thời gian<select id="dashRange" onchange="admFilterChange('dash')">
+            <option value="today">Hôm nay</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option>
+            <option value="month">Tháng này</option><option value="all" selected>Tất cả</option><option value="custom">Tuỳ chọn…</option></select></label>
+          <label id="dashFromWrap" style="display:none;">Từ ngày<input type="date" id="dashFrom" onchange="admFilterChange('dash')"></label>
+          <label id="dashToWrap" style="display:none;">Đến ngày<input type="date" id="dashTo" onchange="admFilterChange('dash')"></label>
+          <label>Sản phẩm<select id="dashProduct" onchange="admFilterChange('dash')"><option value="">Tất cả sản phẩm</option></select></label>
+          <label class="grow">Người mua<input type="search" id="dashBuyer" placeholder="Tên, SĐT, email hoặc mã đơn" autocomplete="off" oninput="admFilterChange('dash')"></label>
+          <label>Trạng thái đơn<select id="dashStatus" onchange="admFilterChange('dash')">
+            <option value="">Tất cả</option><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Từ chối</option></select></label>
+          <label>Link tải<select id="dashLink" onchange="admFilterChange('dash')">
+            <option value="">Tất cả</option><option value="has">Đã trả link</option><option value="sent">Đã gửi email link</option><option value="none">Chưa trả link</option></select></label>
+          <button class="abtn" onclick="admResetFilter('dash')"><i class="bi bi-x-lg"></i> Xoá lọc</button>
+          <button class="abtn" onclick="admReload(this)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button>
+        </div>
         <div class="admin-stats">
-          <div class="astat"><div class="astat-n" id="statProd">0</div><div class="astat-l">Sản phẩm</div></div>
-          <div class="astat"><div class="astat-n" id="statTotalOrders">0</div><div class="astat-l">Tổng đơn</div></div>
-          <div class="astat"><div class="astat-n" id="statPendingDash">0</div><div class="astat-l">Chờ duyệt</div></div>
-          <div class="astat"><div class="astat-n" id="statRevDash">0K</div><div class="astat-l">Doanh thu (đ)</div></div>
+          <div class="astat"><div class="astat-n" id="statRevDash">—</div><div class="astat-l">Doanh thu (đơn đã duyệt)</div></div>
+          <div class="astat"><div class="astat-n" id="statTotalOrders">—</div><div class="astat-l">Số đơn</div><div class="asub" id="statOrderSplit"></div></div>
+          <div class="astat"><div class="astat-n" id="statPendingDash">—</div><div class="astat-l">Chờ duyệt</div></div>
+          <div class="astat"><div class="astat-n" id="statLinkSent">—</div><div class="astat-l">Đã trả link</div><div class="asub" id="statLinkMissing"></div></div>
+          <div class="astat"><div class="astat-n" id="statViews">—</div><div class="astat-l">Lượt truy cập web</div><div class="asub" id="statVisitors"></div><div class="asub">lọc theo thời gian</div></div>
+          <div class="astat"><div class="astat-n" id="statProd">—</div><div class="astat-l">Sản phẩm đang có</div></div>
+        </div>
+        <div class="atable-wrap" style="margin-bottom:20px;">
+          <div class="atable-head"><h3>Doanh thu theo ngày</h3></div>
+          <div class="abars" id="dashRevChart"></div>
+        </div>
+        <div class="atable-wrap" style="margin-bottom:20px;">
+          <div class="atable-head"><h3>Theo sản phẩm</h3></div>
+          <div class="ascroll"><table><thead><tr><th>Sản phẩm</th><th>Loại</th><th>Giá</th><th>Đã bán</th><th>Chờ duyệt</th><th>Doanh thu</th></tr></thead>
+          <tbody id="dashProdTable"></tbody></table></div>
         </div>
         <div class="atable-wrap">
-          <div class="atable-head"><h3>Sản phẩm bán chạy</h3></div>
-          <table><thead><tr><th>Tên sản phẩm</th><th>Loại</th><th>Giá</th><th>Đã bán</th></tr></thead>
-          <tbody id="dashProdTable"></tbody></table>
+          <div class="atable-head"><h3>Ai mua gì</h3><button class="abtn sm" onclick="admOpenOrders()">Xử lý đơn →</button></div>
+          <div class="ascroll"><table style="min-width:760px;"><thead><tr><th>Thời gian</th><th>Người mua</th><th>Sản phẩm</th><th>Giá</th><th>Trạng thái</th><th>Link tải</th></tr></thead>
+          <tbody id="dashOrderTable"></tbody></table></div>
         </div>
       </div>
 
       <!-- PRODUCTS LIST -->
       <div class="admin-view" id="view-products-view">
+        <div class="afilter" id="prdFilter"><label class="grow">Tìm sản phẩm<input type="search" id="prdQ" placeholder="Tên sản phẩm" autocomplete="off" oninput="admFilterChange('prd')"></label><label>Loại<select id="prdType" onchange="admFilterChange('prd')"><option value="" selected>Tất cả</option><option value="webapp">Webapp</option><option value="ggsheet">Google Sheets</option><option value="skillai">Skill AI</option></select></label><label>Giá<select id="prdPrice" onchange="admFilterChange('prd')"><option value="" selected>Tất cả</option><option value="paid">Có phí</option><option value="free">Miễn phí</option></select></label><label>Thời gian bán<select id="prdRange" onchange="admFilterChange('prd')"><option value="today">Hôm nay</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option><option value="month">Tháng này</option><option value="all" selected>Tất cả</option><option value="custom">Tuỳ chọn…</option></select></label><label id="prdFromWrap" style="display:none;">Từ ngày<input type="date" id="prdFrom" onchange="admFilterChange('prd')"></label><label id="prdToWrap" style="display:none;">Đến ngày<input type="date" id="prdTo" onchange="admFilterChange('prd')"></label><label>Sắp xếp<select id="prdSort" onchange="admFilterChange('prd')"><option value="" selected>Mặc định</option><option value="sold">Bán nhiều nhất</option><option value="rev">Doanh thu cao</option><option value="priceUp">Giá thấp → cao</option><option value="priceDown">Giá cao → thấp</option></select></label><button class="abtn" onclick="admResetFilter('prd')"><i class="bi bi-x-lg"></i> Xoá lọc</button><button class="abtn" onclick="admReload(this)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button></div>
         <div class="atable-wrap">
           <div class="atable-head">
             <h3>Danh sách sản phẩm</h3>
             <button class="btn-asave" onclick="showAdView('add-product', document.querySelector('.adnav:nth-child(3)'))"><i class="bi bi-plus-lg"></i> Thêm mới</button>
           </div>
-          <table><thead><tr><th>#</th><th>Tên sản phẩm</th><th>Loại</th><th>Giá</th><th>Thao tác</th></tr></thead>
+          <table><thead><tr><th>#</th><th>Tên sản phẩm</th><th>Loại</th><th>Giá</th><th>Đã bán</th><th>Doanh thu</th><th>Thao tác</th></tr></thead>
           <tbody id="adminProdTable"></tbody></table>
         </div>
       </div>
@@ -2714,7 +2771,7 @@ footer{display:block !important;}
             </div>
             <div>
               <label>Giá (VNĐ) — nhập 0 nếu miễn phí</label>
-              <input type="number" id="pPrice" placeholder="399000">
+              <input type="number" id="pPrice" placeholder="399000" oninput="document.getElementById('pricePreview').textContent=this.value?formatVND(this.value):''"><div class="asub" id="pricePreview"></div>
             </div>
             <div>
               <label>Icon (emoji — dự phòng khi chưa có ảnh)</label>
@@ -2791,21 +2848,33 @@ footer{display:block !important;}
 
       <!-- ORDERS -->
       <div class="admin-view" id="view-orders-view">
-        <div class="admin-stats" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:20px;">
-          <div class="astat"><div class="astat-n" id="statOrders">0</div><div class="astat-l">Chờ duyệt</div></div>
+        <div class="afilter" id="ordFilter">
+          <label>Thời gian<select id="ordRange" onchange="admFilterChange('ord')">
+            <option value="today">Hôm nay</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option>
+            <option value="month">Tháng này</option><option value="all" selected>Tất cả</option><option value="custom">Tuỳ chọn…</option></select></label>
+          <label id="ordFromWrap" style="display:none;">Từ ngày<input type="date" id="ordFrom" onchange="admFilterChange('ord')"></label>
+          <label id="ordToWrap" style="display:none;">Đến ngày<input type="date" id="ordTo" onchange="admFilterChange('ord')"></label>
+          <label>Sản phẩm<select id="ordProduct" onchange="admFilterChange('ord')"><option value="">Tất cả sản phẩm</option></select></label>
+          <label class="grow">Người mua<input type="search" id="ordBuyer" placeholder="Tên, SĐT, email hoặc mã đơn" autocomplete="off" oninput="admFilterChange('ord')"></label>
+          <label>Trạng thái đơn<select id="ordStatus" onchange="admFilterChange('ord')">
+            <option value="">Tất cả</option><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Từ chối</option></select></label>
+          <label>Link tải<select id="ordLink" onchange="admFilterChange('ord')">
+            <option value="">Tất cả</option><option value="has">Đã trả link</option><option value="sent">Đã gửi email link</option><option value="none">Chưa trả link</option></select></label>
+          <button class="abtn" onclick="admResetFilter('ord')"><i class="bi bi-x-lg"></i> Xoá lọc</button>
+          <button class="abtn" onclick="admReload(this)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button>
+        </div>
+        <div class="admin-stats" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:20px;">
+          <div class="astat"><div class="astat-n" id="ordCount">—</div><div class="astat-l">Đơn đang hiển thị</div></div>
+          <div class="astat"><div class="astat-n" id="ordPending">—</div><div class="astat-l">Chờ duyệt</div></div>
           <div class="astat"><div class="astat-n" id="statApproved">—</div><div class="astat-l">Đã duyệt</div></div>
+          <div class="astat"><div class="astat-n" id="ordMissing">—</div><div class="astat-l">Đã duyệt nhưng thiếu link</div></div>
           <div class="astat"><div class="astat-n" id="statRevenue">—</div><div class="astat-l">Doanh thu</div></div>
         </div>
         <div class="atable-wrap">
-          <div class="atable-head">
-            <h3><i class="bi bi-receipt" style="color:var(--gold)"></i> Danh sách đơn hàng</h3>
-            <button onclick="renderAdminOrders()" style="padding:7px 14px;background:transparent;border:1px solid var(--border);color:var(--text2);border-radius:8px;cursor:pointer;font-size:13px;font-family:var(--font);display:flex;align-items:center;gap:5px;"><i class="bi bi-arrow-clockwise"></i> Làm mới</button>
-          </div>
-          <div style="overflow-x:auto;">
-            <table style="min-width:700px;">
-              <thead><tr>
-                <th>Mã đơn</th><th>Người mua</th><th>Sản phẩm</th><th>Giá</th><th>Thời gian</th><th>Trạng thái</th><th>Thao tác / Link tải</th>
-              </tr></thead>
+          <div class="atable-head"><h3><i class="bi bi-receipt" style="color:var(--gold)"></i> Danh sách đơn hàng</h3></div>
+          <div class="ascroll">
+            <table style="min-width:900px;">
+              <thead><tr><th>Mã đơn</th><th>Người mua</th><th>Sản phẩm</th><th>Giá</th><th>Thời gian</th><th>Trạng thái</th><th>Link tải</th><th>Thao tác</th></tr></thead>
               <tbody id="ordersTable"></tbody>
             </table>
           </div>
@@ -2814,16 +2883,17 @@ footer{display:block !important;}
 
       <!-- ANALYTICS -->
       <div class="admin-view" id="view-analytics">
+        <div class="afilter" id="anFilter"><label>Thời gian<select id="anRange" onchange="admFilterChange('an')"><option value="today">Hôm nay</option><option value="7">7 ngày qua</option><option value="30" selected>30 ngày qua</option><option value="month">Tháng này</option><option value="all">Tất cả</option><option value="custom">Tuỳ chọn…</option></select></label><label id="anFromWrap" style="display:none;">Từ ngày<input type="date" id="anFrom" onchange="admFilterChange('an')"></label><label id="anToWrap" style="display:none;">Đến ngày<input type="date" id="anTo" onchange="admFilterChange('an')"></label><label>Sản phẩm (lượt click)<select id="anProduct" onchange="admFilterChange('an')"><option value="">Tất cả sản phẩm</option></select></label><button class="abtn" onclick="admResetFilter('an')"><i class="bi bi-x-lg"></i> Xoá lọc</button><button class="abtn" onclick="admReload(this)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button></div>
         <div class="admin-stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:20px;">
+          <div class="astat"><div class="astat-n" id="anViews">—</div><div class="astat-l">Lượt xem (theo lọc)</div></div>
+          <div class="astat"><div class="astat-n" id="anClicks">—</div><div class="astat-l">Lượt click (theo lọc)</div></div>
+          <div class="astat"><div class="astat-n" id="anUniq">—</div><div class="astat-l">Khách (theo lọc)</div></div>
           <div class="astat"><div class="astat-n" id="anTodayVisits">—</div><div class="astat-l">Lượt xem hôm nay</div></div>
-          <div class="astat"><div class="astat-n" id="anTotalVisits">—</div><div class="astat-l">Tổng lượt xem</div></div>
-          <div class="astat"><div class="astat-n" id="anTodayClicks">—</div><div class="astat-l">Lượt click hôm nay</div></div>
-          <div class="astat"><div class="astat-n" id="anTotalClicks">—</div><div class="astat-l">Tổng lượt click</div></div>
-          <div class="astat"><div class="astat-n" id="anUniq">—</div><div class="astat-l">Visitor hôm nay</div></div>
+          <div class="astat"><div class="astat-n" id="anTotalVisits">—</div><div class="astat-l">Tổng lượt xem từ trước</div></div>
         </div>
         <!-- Hourly chart today -->
         <div class="atable-wrap" style="margin-bottom:20px;padding:20px;">
-          <div class="atable-head" style="padding:0 0 14px 0;border:none;"><h3>📈 Lượt xem theo giờ — hôm nay</h3>
+          <div class="atable-head" style="padding:0 0 14px 0;border:none;"><h3 id="anHourTitle">📈 Lượt xem theo giờ</h3>
             <button onclick="renderAnalytics()" style="padding:6px 12px;background:transparent;border:1px solid var(--border);color:var(--text2);border-radius:7px;cursor:pointer;font-size:12px;font-family:var(--font);"><i class="bi bi-arrow-clockwise"></i> Làm mới</button>
           </div>
           <div id="hourlyChart" style="display:flex;align-items:flex-end;gap:3px;height:120px;padding:0 2px;"></div>
@@ -2837,7 +2907,7 @@ footer{display:block !important;}
         </div>
         <!-- Daily chart last 14 days -->
         <div class="atable-wrap" style="margin-bottom:20px;padding:20px;">
-          <div class="atable-head" style="padding:0 0 14px 0;border:none;"><h3>📅 Lượt xem 14 ngày gần nhất</h3></div>
+          <div class="atable-head" style="padding:0 0 14px 0;border:none;"><h3 id="anDayTitle">📅 Lượt xem theo ngày</h3></div>
           <div id="dailyChart" style="display:flex;align-items:flex-end;gap:4px;height:120px;padding:0 2px;overflow-x:auto;"></div>
         </div>
         <!-- Top clicked products -->
@@ -2876,8 +2946,9 @@ footer{display:block !important;}
             <button class="btn-asave" onclick="saveAccount()"><i class="bi bi-person-plus-fill"></i> Thêm tài khoản</button>
           </div>
         </div>
+        <div class="afilter" id="afFilter"><label class="grow">Tìm tài khoản<input type="search" id="afQ" placeholder="Tên, email, SĐT" autocomplete="off" oninput="admFilterChange('af')"></label><label>Vai trò<select id="afRole" onchange="admFilterChange('af')"><option value="" selected>Tất cả</option><option value="user">Thành viên</option><option value="admin">Admin</option></select></label><label>Hạng<select id="afTier" onchange="admFilterChange('af')"><option value="" selected>Tất cả</option><option value="free">Free</option><option value="gold">Vàng</option><option value="diamond">Kim cương</option><option value="legacy">Premium (gói cũ)</option></select></label><label>Mua hàng<select id="afBought" onchange="admFilterChange('af')"><option value="" selected>Tất cả</option><option value="yes">Đã mua</option><option value="no">Chưa mua</option></select></label><label>Ngày tạo<select id="afRange" onchange="admFilterChange('af')"><option value="today">Hôm nay</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option><option value="month">Tháng này</option><option value="all" selected>Tất cả</option><option value="custom">Tuỳ chọn…</option></select></label><label id="afFromWrap" style="display:none;">Từ ngày<input type="date" id="afFrom" onchange="admFilterChange('af')"></label><label id="afToWrap" style="display:none;">Đến ngày<input type="date" id="afTo" onchange="admFilterChange('af')"></label><button class="abtn" onclick="admResetFilter('af')"><i class="bi bi-x-lg"></i> Xoá lọc</button><button class="abtn" onclick="admReload(this)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button></div>
         <div class="atable-wrap">
-          <div class="atable-head"><h3>Danh sách tài khoản</h3></div>
+          <div class="atable-head"><h3>Danh sách tài khoản</h3><span class="asub" id="afCount"></span></div>
           <div style="overflow-x:auto;">
           <table style="min-width:820px;"><thead><tr>
             <th>Tên đăng nhập</th><th>Họ tên</th><th>Gmail</th><th>Mật khẩu</th><th>Vai trò</th><th>Hạng</th><th>Thao tác</th>
@@ -3043,7 +3114,8 @@ footer{display:block !important;}
               Danh sách người nhận
               <span style="font-weight:400;text-transform:none;color:var(--text3);margin-left:6px;" id="emCountLabel">(0 người)</span>
             </label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <div class="afilter" id="mkFilter"><label class="grow">Tìm người nhận<input type="search" id="mkQ" placeholder="Tên, email, SĐT" autocomplete="off" oninput="admFilterChange('mk')"></label><label>Hạng<select id="mkTier" onchange="admFilterChange('mk')"><option value="" selected>Tất cả</option><option value="free">Free</option><option value="gold">Vàng</option><option value="diamond">Kim cương</option><option value="legacy">Premium (gói cũ)</option></select></label><label>Mua hàng<select id="mkBought" onchange="admFilterChange('mk')"><option value="" selected>Tất cả</option><option value="yes">Đã mua</option><option value="no">Chưa mua</option></select></label><label>Đã mua sản phẩm<select id="mkProduct" onchange="admFilterChange('mk')"><option value="">Tất cả</option></select></label><label>Thời gian mua<select id="mkRange" onchange="admFilterChange('mk')"><option value="today">Hôm nay</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option><option value="month">Tháng này</option><option value="all" selected>Tất cả</option><option value="custom">Tuỳ chọn…</option></select></label><label id="mkFromWrap" style="display:none;">Từ ngày<input type="date" id="mkFrom" onchange="admFilterChange('mk')"></label><label id="mkToWrap" style="display:none;">Đến ngày<input type="date" id="mkTo" onchange="admFilterChange('mk')"></label><button class="abtn" onclick="admResetFilter('mk')"><i class="bi bi-x-lg"></i> Xoá lọc</button><button class="abtn" onclick="admReload(this)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
               <button onclick="emSelectAll()" style="padding:6px 14px;background:var(--gold-pale);border:1px solid var(--border-gold);color:var(--gold);border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);">
                 <i class="bi bi-check2-all"></i> Chọn tất cả
               </button>
@@ -3249,7 +3321,7 @@ function _orderFromRow(r){
     id:r.id, type:r.type, name:r.name, version:r.version, price:r.price,
     buyer:r.buyer, phone:r.phone, email:r.email, _userId:r.user_id, productId:r.product_id,
     note:r.note, status:r.status, createdAt:r.created_at, downloadUrl:r.download_url,
-    versionLinks:r.version_links||{}, orderCode:r.order_code||''
+    versionLinks:r.version_links||{}, orderCode:r.order_code||'', linkSentAt:r.link_sent_at||null
   };
 }
 function _orderToRow(o){
@@ -4577,7 +4649,7 @@ function createOrder(){
 
 function copyText(elId){
   const t=document.getElementById(elId)?.textContent||'';
-  navigator.clipboard.writeText(t.replace(/[đ,\.]/g,'').replace(/\s+/g,' ').trim()).then(()=>{
+  navigator.clipboard.writeText(t.replace(/[đ₫,\.]/g,'').replace(/\s+/g,' ').trim()).then(()=>{
     const btn=event.currentTarget;
     btn.innerHTML='<i class="bi bi-check-lg"></i>';
     setTimeout(()=>btn.innerHTML='<i class="bi bi-copy"></i>',1500);
@@ -4699,8 +4771,9 @@ function showAdView(id,btn){
   document.getElementById('view-'+id).classList.add('active');
   document.querySelectorAll('.adnav').forEach(b=>b.classList.remove('active'));
   if(btn) btn.classList.add('active');
-  const titles={dashboard:'Dashboard','products-view':'Danh sách sản phẩm','add-product':'Thêm sản phẩm','orders-view':'Đơn hàng',accounts:'Quản lý tài khoản',profile:'Thông tin & Cài đặt'};
+  const titles={dashboard:'Dashboard','products-view':'Danh sách sản phẩm','add-product':'Thêm sản phẩm','orders-view':'Đơn hàng',accounts:'Quản lý tài khoản',analytics:'Thống kê truy cập','email-marketing':'Email & Marketing',profile:'Thông tin & Cài đặt'};
   document.getElementById('adminPageTitle').textContent=titles[id]||'';
+  if(id==='dashboard') renderAdminDash();
 }
 
 function refreshPendingBadge(){
@@ -4711,27 +4784,214 @@ function refreshPendingBadge(){
   if(stat) stat.textContent=count;
 }
 
-function renderAdminDash(){
-  const total=ORDERS.length;
-  const pending=ORDERS.filter(o=>o.status==='pending').length;
-  const rev=ORDERS.filter(o=>o.status==='approved').reduce((s,o)=>s+o.price,0);
+// ═══ ADMIN: bộ lọc dùng chung ═══
+function orderTime(o){
+  const raw = String((o && o.createdAt) || '');
+  // đơn vừa tạo trên máy khách có dạng "19:38:00 12/12/2026"
+  const m = raw.match(/^(?:(\d{1,2}):(\d{2})(?::(\d{2}))?,?\s+)?(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(m) return new Date(+m[6], m[5]-1, +m[4], +(m[1]||0), +(m[2]||0), +(m[3]||0));
+  const d = new Date(raw);
+  if(!isNaN(d)) return d;
+  const id = Number(o && o.id);
+  return new Date(id > 1e12 ? id : 0);
+}
+function dayKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function safeUrl(u){ return /^https?:\/\//i.test(String(u||'').trim()) ? String(u).trim() : ''; }
+function shortName(n){ n=String(n||''); return n.includes('|') ? n.split('|').pop().trim() : n; }
+function admVal(id){ const e=document.getElementById(id); return e ? e.value : ''; }
+
+function admRange(p){
+  const r = admVal(p+'Range') || 'all';
+  const start = new Date(); start.setHours(0,0,0,0);
+  const end = new Date(start); end.setDate(end.getDate()+1);
+  if(r==='today') return [start,end];
+  if(r==='7' || r==='30'){ start.setDate(start.getDate()-(Number(r)-1)); return [start,end]; }
+  if(r==='month'){ start.setDate(1); return [start,end]; }
+  if(r==='custom'){
+    const f = admVal(p+'From'), t = admVal(p+'To');
+    const a = f ? new Date(f+'T00:00:00') : null;
+    let b = null; if(t){ b = new Date(t+'T00:00:00'); b.setDate(b.getDate()+1); }
+    return [a,b];
+  }
+  return [null,null];
+}
+function admFilterOrders(p){
+  const [from,to] = admRange(p);
+  const prod = admVal(p+'Product'), st = admVal(p+'Status'), link = admVal(p+'Link');
+  const q = admVal(p+'Buyer').trim().toLowerCase();
+  return ORDERS.filter(o=>{
+    const t = orderTime(o);
+    if(from && t<from) return false;
+    if(to && t>=to) return false;
+    if(prod && String(o.productId||o.name)!==prod) return false;
+    if(st && o.status!==st) return false;
+    const has = o.status==='approved' && !!o.downloadUrl;
+    if(link==='has' && !has) return false;
+    if(link==='sent' && !(has && o.linkSentAt)) return false;
+    if(link==='none' && (has || o.status==='rejected')) return false;
+    if(q && ![o.buyer,o.phone,o.email,o.orderCode,o.id].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a,b)=>orderTime(b)-orderTime(a));
+}
+function admFillProducts(p){
+  const sel = document.getElementById(p+'Product'); if(!sel) return;
+  const opts = new Map(PRODUCTS.map(x=>[String(x.id), shortName(x.name)]));
+  ORDERS.forEach(o=>{ const k=String(o.productId||o.name); if(k && !opts.has(k)) opts.set(k, shortName(o.name)); });
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Tất cả sản phẩm</option>' + [...opts].map(([k,n])=>`<option value="${escHtml(k)}">${escHtml(n)}</option>`).join('');
+  sel.value = opts.has(cur) ? cur : '';
+}
+function admFilterChange(p){
+  const custom = admVal(p+'Range')==='custom';
+  ['FromWrap','ToWrap'].forEach(x=>{ const e=document.getElementById(p+x); if(e) e.style.display = custom?'':'none'; });
+  ({dash:renderAdminDash, ord:renderAdminOrders, prd:renderAdminProds, af:renderAccTable, mk:admFilterRecipients, an:renderAnalytics})[p]();
+}
+function admFilterAccounts(p, byPurchase){
+  const q=admVal(p+'Q').trim().toLowerCase(), role=admVal(p+'Role'), tier=admVal(p+'Tier'), bought=admVal(p+'Bought'), prod=admVal(p+'Product');
+  const [from,to]=admRange(p);
+  const inRange=t=>(!from||t>=from)&&(!to||t<to);
+  const paid=ORDERS.filter(o=>o.status==='approved');
+  return ACCOUNTS.filter(a=>{
+    const mine=paid.filter(o=>o._userId===a.username);
+    if(q && ![a.username,a.name,a.email,a.phone].join(' ').toLowerCase().includes(q)) return false;
+    if(role && a.role!==role) return false;
+    if(tier && memberTier(a)!==tier) return false;
+    if(bought && (bought==='yes')!==(mine.length>0)) return false;
+    if(byPurchase) return mine.some(o=>inRange(orderTime(o)) && (!prod||String(o.productId||o.name)===prod));
+    if(p==='af' && (from||to)) return !!a.createdAt && inRange(orderTime({createdAt:a.createdAt}));
+    return true;
+  });
+}
+function admResetFilter(p){
+  document.querySelectorAll('#'+p+'Filter input').forEach(e=>e.value='');
+  document.querySelectorAll('#'+p+'Filter select').forEach(e=>{ const i=[...e.options].findIndex(o=>o.defaultSelected); e.selectedIndex=i<0?0:i; });
+  admFilterChange(p);
+}
+async function admReload(btn){
+  btn.disabled = true;
+  try{
+    const [prods,orders,accs] = await Promise.all([API.get('getProducts'), API.get('getOrders'), API.get('getAccounts')]);
+    PRODUCTS=prods; ORDERS=orders; ACCOUNTS=accs;
+    LS.set('products',PRODUCTS); LS.set('orders',ORDERS); LS.set('accounts',ACCOUNTS);
+    renderAdminDash(); renderAdminOrders(); renderAdminProds(); renderAccTable(); refreshPendingBadge();
+    if(document.getElementById('view-analytics').classList.contains('active')) renderAnalytics();
+    if(document.getElementById('view-email-marketing').classList.contains('active')) renderEmailMarketing();
+    showToast('Đã tải dữ liệu mới nhất','success');
+  }catch(e){ showToast('Không tải được dữ liệu từ Supabase','error'); }
+  btn.disabled = false;
+}
+function admOpenOrders(){
+  ['Range','From','To','Product','Buyer','Status','Link'].forEach(x=>{
+    const a=document.getElementById('dash'+x), b=document.getElementById('ord'+x);
+    if(a && b){ if(x==='Product') admFillProducts('ord'); b.value=a.value; }
+  });
+  showAdView('orders-view', document.getElementById('ordersNavBtn'));
+  admFilterChange('ord');
+}
+
+function statusHtml(st){
+  const c = st==='pending' ? ['os-pending','bi-clock-fill','Chờ duyệt'] : st==='approved' ? ['os-approved','bi-check-circle-fill','Đã duyệt'] : ['os-rejected','bi-x-circle-fill','Từ chối'];
+  return `<span class="order-status ${c[0]}" style="white-space:nowrap;"><i class="bi ${c[1]}"></i> ${c[2]}</span>`;
+}
+function linkStateHtml(o){
+  if(o.status==='rejected') return '<span style="color:var(--text3);">—</span>';
+  if(o.status==='pending') return '<span style="color:var(--text3);">Chưa trả (chờ duyệt)</span>';
+  if(!o.downloadUrl) return '<span style="color:#e84040;font-weight:700;">⚠ Thiếu link</span>';
+  const u = safeUrl(o.downloadUrl);
+  return `<span style="color:#2E9E7E;font-weight:700;">✓ Đã trả link</span>
+    <div class="asub">${o.linkSentAt ? 'Email lúc '+formatDT(o.linkSentAt) : 'Có trên web · chưa ghi nhận email'}</div>
+    ${u?`<a href="${escHtml(u)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--gold);">Mở link</a>`:''}`;
+}
+function buyerHtml(o){
+  return `<div style="font-weight:600;">${escHtml(o.buyer||'—')}</div><div class="asub">${escHtml(o.phone||'')}</div><div class="asub">${escHtml(o.email||'')}</div>`;
+}
+function emptyRow(cols){ return `<tr><td colspan="${cols}" style="text-align:center;padding:28px;color:var(--text2);">${ORDERS.length?'Không có đơn nào khớp bộ lọc.':'Chưa có đơn hàng nào.'}</td></tr>`; }
+
+let _dashViewsSeq = 0;
+async function renderDashViews(){
   const el=id=>document.getElementById(id);
-  if(el('statProd')) el('statProd').textContent=PRODUCTS.length;
-  if(el('statTotalOrders')) el('statTotalOrders').textContent=total;
-  if(el('statPendingDash')) el('statPendingDash').textContent=pending;
-  if(el('statRevDash')) el('statRevDash').textContent=(rev/1000).toFixed(0)+'K';
-  if(el('dashProdTable')) el('dashProdTable').innerHTML=PRODUCTS.slice(0,5).map(p=>`<tr><td>${escHtml(p.name.split('|')[1]?.trim()||p.name)}</td><td><span class="${(p.type==='skillai'?'badge-ai':p.type==='webapp'?'badge-wb':'badge-gs')}">${productTypeLabel(p.type)}</span></td><td style="color:var(--gold);font-weight:600;">${p.free?'Miễn phí':formatVND(p.price)}</td><td>${ORDERS.filter(o=>o.productId===p.id).length}</td></tr>`).join('');
+  const seq = ++_dashViewsSeq;
+  const [from,to] = admRange('dash');
+  const st = await AN.loadStats(from,to);
+  if(seq!==_dashViewsSeq) return;
+  el('statViews').textContent = st ? numVN(st.views) : '—';
+  el('statVisitors').textContent = st ? numVN(st.visitors)+' khách (theo phiên)' : 'Chưa bật thống kê trên Supabase';
+}
+
+function renderAdminDash(){
+  const el=id=>document.getElementById(id);
+  if(!el('dashOrderTable')) return;
+  admFillProducts('dash');
+  const list = admFilterOrders('dash');
+  const approved = list.filter(o=>o.status==='approved');
+  const sum = a => a.reduce((s,o)=>s+(Number(o.price)||0),0);
+  el('statRevDash').textContent = formatVND(sum(approved));
+  el('statTotalOrders').textContent = numVN(list.length);
+  el('statOrderSplit').textContent = approved.length+' duyệt · '+list.filter(o=>o.status==='rejected').length+' từ chối';
+  el('statPendingDash').textContent = numVN(list.filter(o=>o.status==='pending').length);
+  el('statLinkSent').textContent = numVN(approved.filter(o=>o.downloadUrl).length);
+  el('statLinkMissing').textContent = approved.filter(o=>!o.downloadUrl).length+' đơn đã duyệt thiếu link';
+  el('statProd').textContent = numVN(PRODUCTS.length);
+
+  // Doanh thu theo ngày (tối đa 31 ngày gần nhất trong phạm vi lọc)
+  const byDay = {};
+  approved.forEach(o=>{ const k=dayKey(orderTime(o)); byDay[k]=(byDay[k]||0)+(Number(o.price)||0); });
+  let [from,to] = admRange('dash');
+  const last = to ? new Date(to.getTime()-86400000) : new Date();
+  if(!from){ const keys=Object.keys(byDay).sort(); from = keys.length ? new Date(keys[0]+'T00:00:00') : new Date(last); }
+  const days=[];
+  for(let d=new Date(last); days.length<31 && dayKey(d)>=dayKey(from); d.setDate(d.getDate()-1)) days.unshift(new Date(d));
+  const max = Math.max(1,...days.map(d=>byDay[dayKey(d)]||0));
+  el('dashRevChart').innerHTML = days.map(d=>{ const v=byDay[dayKey(d)]||0;
+    return `<div title="${d.toLocaleDateString('vi-VN')}: ${formatVND(v)}"><i style="height:${v?Math.max(4,Math.round(v/max*80)):1}px;opacity:${v?1:.25}"></i><span>${d.getDate()}/${d.getMonth()+1}</span></div>`; }).join('');
+
+  // Theo sản phẩm
+  const groups = new Map();
+  list.forEach(o=>{
+    const k=String(o.productId||o.name);
+    const g=groups.get(k) || {name:o.name, sold:0, pending:0, rev:0};
+    if(o.status==='approved'){ g.sold++; g.rev+=Number(o.price)||0; }
+    if(o.status==='pending') g.pending++;
+    groups.set(k,g);
+  });
+  const rows=[...groups].sort((a,b)=>b[1].rev-a[1].rev || b[1].sold-a[1].sold);
+  el('dashProdTable').innerHTML = rows.length ? rows.map(([k,g])=>{
+    const p=PRODUCTS.find(x=>String(x.id)===k);
+    const type = p ? `<span class="${p.type==='skillai'?'badge-ai':p.type==='webapp'?'badge-wb':'badge-gs'}">${escHtml(productTypeLabel(p.type))}</span>` : '—';
+    return `<tr><td>${escHtml(shortName(p?p.name:g.name))}</td><td>${type}</td><td>${p?(p.free?'Miễn phí':formatVND(p.price)):'—'}</td><td>${g.sold}</td><td>${g.pending}</td><td style="color:var(--gold);font-weight:700;white-space:nowrap;">${formatVND(g.rev)}</td></tr>`;
+  }).join('') : emptyRow(6);
+
+  el('dashOrderTable').innerHTML = list.length ? list.slice(0,100).map(o=>`<tr>
+      <td style="font-size:12px;color:var(--text2);">${formatDT(orderTime(o).toISOString())}</td>
+      <td>${buyerHtml(o)}</td>
+      <td>${escHtml(shortName(o.name))}</td>
+      <td style="color:var(--gold);font-weight:700;white-space:nowrap;">${Number(o.price)>0?formatVND(o.price):'Miễn phí'}</td>
+      <td>${statusHtml(o.status)}</td>
+      <td>${linkStateHtml(o)}</td>
+    </tr>`).join('') + (list.length>100?`<tr><td colspan="6" class="asub" style="text-align:center;">Đang hiện 100/${list.length} đơn mới nhất. Xem đủ ở mục Đơn hàng.</td></tr>`:'') : emptyRow(6);
+  renderDashViews();
 }
 
 function renderAdminProds(){
   const tb=document.getElementById('adminProdTable'); if(!tb) return;
-  tb.innerHTML=PRODUCTS.map((p,i)=>`<tr>
+  const q=admVal('prdQ').trim().toLowerCase(), type=admVal('prdType'), price=admVal('prdPrice'), sort=admVal('prdSort');
+  const [from,to]=admRange('prd');
+  const list=PRODUCTS.filter(p=>(!q||String(p.name).toLowerCase().includes(q)) && (!type||p.type===type) && (!price||(price==='free')===(!!p.free||!Number(p.price))))
+    .map(p=>{
+      const sold=ORDERS.filter(o=>{ const t=orderTime(o); return String(o.productId)===String(p.id)&&o.status==='approved'&&(!from||t>=from)&&(!to||t<to); });
+      return {p, sold:sold.length, rev:sold.reduce((s,o)=>s+(Number(o.price)||0),0)};
+    });
+  const by={sold:(a,b)=>b.sold-a.sold, rev:(a,b)=>b.rev-a.rev, priceUp:(a,b)=>a.p.price-b.p.price, priceDown:(a,b)=>b.p.price-a.p.price}[sort];
+  if(by) list.sort(by);
+  tb.innerHTML=list.length ? list.map(({p,sold,rev},i)=>`<tr>
     <td style="color:var(--text2);">${i+1}</td>
-    <td>${escHtml(p.name.split('|')[1]?.trim()||p.name)}</td>
-    <td><span class="${(p.type==='skillai'?'badge-ai':p.type==='webapp'?'badge-wb':'badge-gs')}">${productTypeLabel(p.type)}</span></td>
-    <td style="color:var(--gold);font-weight:600;">${p.free?'Miễn phí':formatVND(p.price)}</td>
+    <td>${escHtml(shortName(p.name))}</td>
+    <td><span class="${(p.type==='skillai'?'badge-ai':p.type==='webapp'?'badge-wb':'badge-gs')}">${escHtml(productTypeLabel(p.type))}</span></td>
+    <td style="color:var(--gold);font-weight:600;white-space:nowrap;">${p.free?'Miễn phí':formatVND(p.price)}</td>
+    <td>${sold}</td>
+    <td style="white-space:nowrap;">${formatVND(rev)}</td>
     <td><div class="tact"><button onclick="editProd('${p.id}')"><i class="bi bi-pencil-fill"></i> Sửa</button><button class="del" onclick="deleteProd(${p.id})"><i class="bi bi-trash3-fill"></i> Xoá</button></div></td>
-  </tr>`).join('');
+  </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text2);">Không có sản phẩm nào khớp bộ lọc.</td></tr>';
 }
 
 function editProd(id){
@@ -4743,6 +5003,7 @@ function editProd(id){
     document.getElementById('pName').dataset.editId=id;
     document.getElementById('pType').value=p.type;
     document.getElementById('pPrice').value=p.price;
+    document.getElementById('pricePreview').textContent=p.price?formatVND(p.price):'';
     document.getElementById('pIcon').value=p.icon||'';
     document.getElementById('pBadge').value=p.badge||'';
     if(document.getElementById('pDescShort')) document.getElementById('pDescShort').value=p.desc||'';
@@ -4843,6 +5104,7 @@ function clearProductForm(){
   const pim=document.getElementById('imagesPreview'); if(pim) pim.innerHTML='';
   const pimd=document.getElementById('pImages'); if(pimd) pimd.value='';
   const vlw=document.getElementById('versionLinksWrap'); if(vlw){vlw.innerHTML='';addVersionRow();}
+  { const pv=document.getElementById('pricePreview'); if(pv) pv.textContent=''; }
   ['pName','pPrice','pIcon','pVersions','pChangelog','pVideo','pDesc','pDescShort','pThumb','pDownloadUrl'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   document.getElementById('pType').value='webapp';
   document.getElementById('pBadge').value='';
@@ -4852,41 +5114,48 @@ function clearProductForm(){
 
 function renderAdminOrders(){
   const tb=document.getElementById('ordersTable'); if(!tb) return;
-  if(ORDERS.length===0){ tb.innerHTML='<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text2);">Chưa có đơn hàng nào.</td></tr>'; return; }
-  tb.innerHTML=[...ORDERS].reverse().map(o=>{
-    // Escape toan bo du lieu khach nhap (buyer/phone/name/version/link) truoc khi chen vao HTML
-    const oidShort=escHtml(o.id.toString().slice(-6));
-    const oidFull=escHtml(o.id);
-    const buyer=escHtml(o.buyer);
-    const phone=escHtml(o.phone);
-    const pname=escHtml(o.name);
-    const ver=escHtml(o.version||'');
-    const dl=escHtml(o.downloadUrl||'');
+  const el=id=>document.getElementById(id);
+  admFillProducts('ord');
+  const list = admFilterOrders('ord');
+  const approved = list.filter(o=>o.status==='approved');
+  el('ordCount').textContent = numVN(list.length);
+  el('ordPending').textContent = numVN(list.filter(o=>o.status==='pending').length);
+  el('statApproved').textContent = numVN(approved.length);
+  el('ordMissing').textContent = numVN(approved.filter(o=>!o.downloadUrl).length);
+  el('statRevenue').textContent = formatVND(approved.reduce((s,o)=>s+(Number(o.price)||0),0));
+  refreshPendingBadge();
+  if(!list.length){ tb.innerHTML=emptyRow(8); return; }
+  tb.innerHTML=list.map(o=>{
+    // Escape toan bo du lieu khach nhap truoc khi chen vao HTML
+    const id=Number(o.id)||0;
     return `
     <tr>
-      <td style="font-family:monospace;font-size:12px;color:var(--text2);">#${oidShort}</td>
-      <td><div style="font-size:13px;font-weight:600;">${buyer}</div><div style="font-size:11px;color:var(--text2);">${phone}</div></td>
-      <td><div style="font-size:13px;">${pname}</div>${o.version&&o.version!=='—'?`<div style="font-size:11px;color:var(--gold);">${ver}</div>`:''}</td>
-      <td style="color:var(--gold);font-weight:700;">${o.price>0?formatVND(o.price):'Miễn phí'}</td>
-      <td style="font-size:12px;color:var(--text2);">${formatDT(o.createdAt)}</td>
-      <td><span class="order-status ${o.status==='pending'?'os-pending':o.status==='approved'?'os-approved':'os-rejected'}"><i class="bi ${o.status==='pending'?'bi-clock-fill':o.status==='approved'?'bi-check-circle-fill':'bi-x-circle-fill'}"></i> ${o.status==='pending'?'Chờ duyệt':o.status==='approved'?'Đã duyệt':'Từ chối'}</span></td>
+      <td style="font-family:monospace;font-size:12px;color:var(--text2);">#${escHtml(String(o.id).slice(-6))}</td>
+      <td>${buyerHtml(o)}</td>
+      <td><div>${escHtml(shortName(o.name))}</div>${o.version&&o.version!=='—'?`<div style="font-size:11px;color:var(--gold);">${escHtml(o.version)}</div>`:''}</td>
+      <td style="color:var(--gold);font-weight:700;white-space:nowrap;">${Number(o.price)>0?formatVND(o.price):'Miễn phí'}</td>
+      <td style="font-size:12px;color:var(--text2);">${formatDT(orderTime(o).toISOString())}</td>
+      <td>${statusHtml(o.status)}</td>
+      <td style="min-width:200px;">
+        ${linkStateHtml(o)}
+        ${o.status==='approved'?`<input type="text" placeholder="Dán link tải (https://…)" value="${escHtml(o.downloadUrl||'')}" onchange="setDownloadUrl(${id},this.value)"
+          style="width:100%;margin-top:6px;padding:5px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:11px;font-family:var(--font);">`:''}
+      </td>
       <td>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          ${o.status==='pending'?`<div style="display:flex;gap:5px;">
-            <button onclick="approveOrder('${oidFull}')" style="padding:5px 10px;border-radius:6px;background:rgba(46,158,126,.1);border:1px solid rgba(46,158,126,.3);color:#2E9E7E;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:4px;"><i class="bi bi-check-circle-fill"></i>Duyệt</button>
-            <button onclick="rejectOrder('${oidFull}')" style="padding:5px 10px;border-radius:6px;background:rgba(232,64,64,.1);border:1px solid rgba(232,64,64,.3);color:#e84040;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:4px;"><i class="bi bi-x-circle-fill"></i>Từ chối</button>
-          </div>`:''}
-          ${o.status==='approved'?`<div>
-            <input type="text" placeholder="Link Google Drive tải xuống..." value="${dl}"
-              onchange="setDownloadUrl(${Number(o.id)||0},this.value)"
-              style="width:100%;padding:5px 8px;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:11px;font-family:var(--font);margin-bottom:4px;">
-            ${o.downloadUrl?`<a class="download-link" href="${dl}" target="_blank"><i class="bi bi-download"></i>Link tải</a>`:''}
-          </div>`:''}
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          ${o.status==='pending'?`<button class="abtn sm ok" onclick="approveOrder('${id}')"><i class="bi bi-check-circle-fill"></i>Duyệt</button>
+            <button class="abtn sm no" onclick="rejectOrder('${id}')"><i class="bi bi-x-circle-fill"></i>Từ chối</button>`:''}
+          ${o.status==='approved'?`<button class="abtn sm" onclick="resendLink('${id}')" ${o.downloadUrl&&o.email?'':'disabled'}><i class="bi bi-envelope-fill"></i>${o.linkSentAt?'Gửi lại':'Gửi email link'}</button>`:''}
         </div>
       </td>
     </tr>`;
   }).join('');
-  refreshPendingBadge();
+}
+async function resendLink(id){
+  const o=ORDERS.find(x=>String(x.id)===String(id)); if(!o) return;
+  if(!(await uiConfirm('Gửi email chứa link tải tới '+o.email+'?'))) return;
+  const ok = await sendApprovalEmailToCustomer(o);
+  showToast(ok?'Đã gửi email link tải':'Gửi email không thành công', ok?'success':'error');
 }
 
 async function approveOrder(id){
@@ -4928,6 +5197,12 @@ async function rejectOrder(id){
 
 async function setDownloadUrl(id,url){
   const o=ORDERS.find(x=>String(x.id)===String(id)); if(!o) return;
+  url=String(url||'').trim();
+  if(url && !safeUrl(url)){ showToast('Link phải bắt đầu bằng https://','error'); renderAdminOrders(); return; }
+  if(url!==o.downloadUrl && o.linkSentAt){
+    o.linkSentAt=null;
+    sb.from('orders').update({link_sent_at:null}).eq('id', id).then(()=>{});
+  }
   o.downloadUrl=url;
   await updateOrderRemote(id, {downloadUrl:url});
   const acc=ACCOUNTS.find(a=>a.username===o._userId);
@@ -4936,13 +5211,16 @@ async function setDownloadUrl(id,url){
     if(pu){ pu.downloadUrl=url; }
     await saveAccounts();
   }
-  renderAdminOrders();
+  renderAdminOrders(); renderAdminDash();
   showToast('Đã cập nhật link tải','success');
 }
 
 function renderAccTable(){
   const tb=document.getElementById('accTable'); if(!tb) return;
-  tb.innerHTML=ACCOUNTS.map(a=>`<tr>
+  const list=admFilterAccounts('af');
+  const cnt=document.getElementById('afCount'); if(cnt) cnt.textContent=list.length+'/'+ACCOUNTS.length+' tài khoản';
+  if(!list.length){ tb.innerHTML='<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text2);">Không có tài khoản nào khớp bộ lọc.</td></tr>'; return; }
+  tb.innerHTML=list.map(a=>`<tr>
     <td style="font-weight:600;">${escHtml(a.username)}</td>
     <td>${escHtml(a.name||'—')}</td>
     <td style="font-size:12px;color:var(--text2);">${escHtml(a.email||'—')}</td>
@@ -5226,7 +5504,8 @@ function hideNavResults(){ document.getElementById('navSearchResults').classList
 function clearNavSearch(){ document.getElementById('navSearchInput').value=''; hideNavResults(); }
 
 // ═══ HELPERS ═══
-function formatVND(n){ return n.toLocaleString('vi-VN')+'đ'; }
+function numVN(n){ return Math.round(Number(n)||0).toLocaleString('vi-VN'); }
+function formatVND(n){ return numVN(n)+'\u00a0₫'; }
 // Chuyển link Google Sheets thường thành link "Tạo bản sao" — Apps Script bound tự copy theo
 function toGSheetCopyLink(url){
   if(!url) return url;
@@ -5240,8 +5519,8 @@ function toGSheetCopyLink(url){
 function formatDT(iso){
   if(!iso) return '—';
   try{
-    const d = new Date(iso);
-    if(isNaN(d.getTime())) return String(iso);
+    const d = orderTime({createdAt:iso});
+    if(!d.getTime()) return String(iso);
     const hh = String(d.getHours()).padStart(2,'0');
     const mm = String(d.getMinutes()).padStart(2,'0');
     const dd = String(d.getDate()).padStart(2,'0');
@@ -5252,150 +5531,88 @@ function formatDT(iso){
 }
 
 // ═══════════════════════════════════════════════════
-//  ANALYTICS — ghi vào Google Sheet qua API
-//  Sheet "analytics": date | hour | views | clicks | uniq_sessions
-//  Sheet "clicks":    date | productId | count
+//  ANALYTICS — bảng analytics_events trên Supabase (xem supabase_thong_ke.sql)
 // ═══════════════════════════════════════════════════
 const AN = {
-  // ── Session ID (tab-unique, không track cá nhân) ──
+  _lastClick:{},
+  // ── Session ID (theo tab, không chứa thông tin cá nhân) ──
   _sid(){
-    let s = sessionStorage.getItem('aa_sid');
-    if(!s){ s='s'+Date.now()+'_'+Math.random().toString(36).slice(2,6); sessionStorage.setItem('aa_sid',s); }
-    return s;
+    try{
+      let s = sessionStorage.getItem('aa_sid');
+      if(!s){ s='s'+Date.now()+'_'+Math.random().toString(36).slice(2,8); sessionStorage.setItem('aa_sid',s); }
+      return s;
+    }catch(e){ return this._mem || (this._mem='s'+Date.now()+'_'+Math.random().toString(36).slice(2,8)); }
   },
-
-  // ── Ghi pageview — TODO: tạo bảng "analytics_views" trên Supabase nếu cần thống kê ──
-  trackPageView(){
-    // Tạm tắt — chưa có bảng analytics trên Supabase, tránh gọi hàm không tồn tại
+  _send(row){
+    if(LS.get('is_admin_device')) return;   // không đếm máy của admin
+    sb.from('analytics_events').insert(row).then(({error})=>{ if(error) console.warn('[analytics]', error.message); }, ()=>{});
   },
-
-  // ── Ghi click sản phẩm — TODO: tạo bảng "analytics_clicks" trên Supabase nếu cần ──
-  trackClick(productId){
-    // Tạm tắt — chưa có bảng analytics trên Supabase
+  trackPageView(){ this._send({kind:'view', session_id:this._sid()}); },
+  trackClick(key){
+    const m = String(key).match(/^prod_(.+)$/); if(!m) return;
+    const now = Date.now();
+    if(now-(this._lastClick[m[1]]||0) < 2000) return;   // một lần bấm chỉ đếm một lần
+    this._lastClick[m[1]] = now;
+    this._send({kind:'click', product_id:m[1], session_id:this._sid()});
   },
-
-  // ── Đọc analytics ──
-  async loadStats(){
-    return null; // Chưa cấu hình — bảng thống kê chưa tồn tại
+  async loadStats(from,to,product){
+    try{
+      const { data, error } = await sb.rpc('analytics_summary', { p_from: from?from.toISOString():null, p_to: to?to.toISOString():null, p_product: product||null });
+      if(error) throw error;
+      return data;
+    }catch(e){ console.warn('[analytics]', e.message); return null; }
   },
 };
 
 function trackClick(id){ AN.trackClick(id); }
 
+let _anSeq=0;
 async function renderAnalytics(){
   const el=id=>document.getElementById(id);
-  // Show loading state
-  ['anTodayVisits','anTotalVisits','anTodayClicks','anTotalClicks','anUniq'].forEach(id=>{
-    if(el(id)) el(id).textContent='…';
-  });
-
-  const stats = await AN.loadStats();
-  if(!stats){
-    ['anTodayVisits','anTotalVisits','anTodayClicks','anTotalClicks','anUniq'].forEach(id=>{
-      if(el(id)) el(id).textContent='—';
-    });
-    showToast('Chưa có API hoặc chưa deploy GS mới','info');
+  const boxes=['anViews','anClicks','anUniq','anTodayVisits','anTotalVisits'];
+  admFillProducts('an');
+  const product=admVal('anProduct'); const [from,to]=admRange('an');
+  const seq=++_anSeq;
+  boxes.forEach(id=>{ el(id).textContent='…'; });
+  const s = await AN.loadStats(from,to,product);
+  if(seq!==_anSeq) return;
+  if(!s){
+    boxes.forEach(id=>{ el(id).textContent='—'; });
+    el('hourlyChart').innerHTML=''; el('dailyChart').innerHTML='';
+    el('clicksTable').innerHTML='<tr><td colspan="4" style="text-align:center;color:#e84040;padding:20px;">Chưa đọc được dữ liệu. Hãy chạy file supabase_thong_ke.sql trong Supabase → SQL Editor rồi bấm "Làm mới".</td></tr>';
     return;
   }
+  el('anViews').textContent=numVN(s.views);
+  el('anClicks').textContent=numVN(s.clicks);
+  el('anUniq').textContent=numVN(s.visitors);
+  el('anTodayVisits').textContent=numVN(s.today_views);
+  el('anTotalVisits').textContent=numVN(s.total_views);
 
-  const todayKey = new Date().toISOString().slice(0,10);
-  const curH     = new Date().getHours();
+  const what = product ? 'Lượt click sản phẩm' : 'Lượt xem';
+  el('anHourTitle').textContent='📈 '+what+' theo giờ trong ngày';
+  el('anDayTitle').textContent='📅 '+what+' theo ngày (tối đa 31 ngày)';
+  const bar=(v,max,label,tip)=>`<div title="${tip}: ${v} lượt" style="flex:1;min-width:8px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;">
+      <span style="font-size:9px;color:var(--gold);font-weight:700;">${v||''}</span>
+      <div style="width:100%;background:var(--gold);opacity:${v?1:.2};border-radius:3px 3px 0 0;height:${v?Math.max(4,Math.round(v/max*80)):1}px;"></div>
+      <span style="font-size:9px;color:var(--text3);white-space:nowrap;height:12px;">${label}</span></div>`;
 
-  // ── Process view rows: [{date,hour,views,uniq}] ──
-  const viewRows = stats.views || [];
+  const hourly=Array(24).fill(0); (s.by_hour||[]).forEach(r=>hourly[r.h]=r.n);
+  const maxH=Math.max(1,...hourly);
+  el('hourlyChart').innerHTML=hourly.map((v,h)=>bar(v,maxH,'',h+'h')).join('');
 
-  // Today views per hour (array 24)
-  const hourly = Array(24).fill(0);
-  let todayViews=0, totalViews=0, todayUniq=new Set();
-  viewRows.forEach(r=>{
-    const v = Number(r.views)||0;
-    totalViews += v;
-    if(r.date===todayKey){
-      const h = Number(r.hour)||0;
-      if(h>=0&&h<24) hourly[h]+=v;
-      todayViews += v;
-      if(r.uniq_sessions){
-        String(r.uniq_sessions).split(',').filter(Boolean).forEach(s=>todayUniq.add(s));
-      }
-    }
-  });
+  const map={}; (s.by_day||[]).forEach(r=>map[r.d]=r.n);
+  const last = to ? new Date(to.getTime()-86400000) : new Date();
+  const first = from || (Object.keys(map).length ? new Date(Object.keys(map).sort()[0]+'T00:00:00') : last);
+  const days=[]; for(let d=new Date(last); days.length<31 && dayKey(d)>=dayKey(first); d.setDate(d.getDate()-1)) days.unshift({d:new Date(d),v:map[dayKey(d)]||0});
+  const maxD=Math.max(1,...days.map(x=>x.v));
+  el('dailyChart').innerHTML=days.map(x=>bar(x.v,maxD,x.d.getDate()+'/'+(x.d.getMonth()+1),x.d.toLocaleDateString('vi-VN'))).join('');
 
-  // Daily last 14 days
-  const daily14=[];
-  for(let i=13;i>=0;i--){
-    const dt=new Date(); dt.setDate(dt.getDate()-i);
-    const key=dt.toISOString().slice(0,10);
-    const label=`${dt.getDate()}/${dt.getMonth()+1}`;
-    const views=viewRows.filter(r=>r.date===key).reduce((s,r)=>s+(Number(r.views)||0),0);
-    daily14.push({key,label,views});
-  }
-
-  // ── Process clicks: [{date,productId,count}] ──
-  const clickRows = stats.clicks || [];
-  const todayClickTotal = clickRows.filter(r=>r.date===todayKey).reduce((s,r)=>s+(Number(r.count)||0),0);
-  const totalClickTotal = clickRows.reduce((s,r)=>s+(Number(r.count)||0),0);
-
-  // Top products by total clicks
-  const clickMap={};
-  clickRows.forEach(r=>{
-    if(!clickMap[r.productId]) clickMap[r.productId]=0;
-    clickMap[r.productId]+=Number(r.count)||0;
-  });
-  const topClicks=Object.entries(clickMap).sort((a,b)=>b[1]-a[1]).slice(0,10);
-
-  // ── Update stat boxes ──
-  if(el('anTodayVisits')) el('anTodayVisits').textContent=todayViews.toLocaleString();
-  if(el('anTotalVisits')) el('anTotalVisits').textContent=totalViews.toLocaleString();
-  if(el('anTodayClicks')) el('anTodayClicks').textContent=todayClickTotal.toLocaleString();
-  if(el('anTotalClicks')) el('anTotalClicks').textContent=totalClickTotal.toLocaleString();
-  if(el('anUniq'))        el('anUniq').textContent=todayUniq.size;
-
-  // ── Hourly bar chart ──
-  const maxH=Math.max(...hourly,1);
-  const hourChart=el('hourlyChart');
-  if(hourChart){
-    hourChart.innerHTML=hourly.map((v,h)=>`
-      <div title="${h}:00 — ${v} lượt" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:default;">
-        <span style="font-size:9px;color:${v>0?'var(--gold)':'transparent'};font-weight:700;">${v||''}</span>
-        <div style="width:100%;background:${h===curH?'var(--gold)':'rgba(230,201,138,.55)'};border-radius:3px 3px 0 0;height:${Math.max(Math.round(v/maxH*90),v>0?4:0)}px;transition:height .5s ease;"></div>
-        ${h%6===0?`<span style="font-size:8px;color:var(--text3);">${h}h</span>`:'<span style="height:11px;"></span>'}
-      </div>`).join('');
-  }
-
-  // ── Daily bar chart ──
-  const maxD=Math.max(...daily14.map(d=>d.views),1);
-  const dayChart=el('dailyChart');
-  if(dayChart){
-    dayChart.innerHTML=daily14.map(d=>`
-      <div title="${d.key} — ${d.views} lượt" style="flex:0 0 calc(100%/14 - 4px);min-width:28px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:default;">
-        <span style="font-size:9px;color:${d.views>0?(d.key===todayKey?'var(--gold)':'var(--accent)'):'transparent'};font-weight:600;">${d.views||''}</span>
-        <div style="width:100%;background:${d.key===todayKey?'var(--gold)':'rgba(230,201,138,.55)'};border-radius:3px 3px 0 0;height:${Math.max(Math.round(d.views/maxD*90),d.views>0?4:0)}px;transition:height .5s ease;"></div>
-        <span style="font-size:9px;color:var(--text3);white-space:nowrap;">${d.label}</span>
-      </div>`).join('');
-  }
-
-  // ── Top clicks table ──
-  const ct=el('clicksTable');
-  if(ct){
-    if(!topClicks.length){ ct.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--text2);padding:20px;">Chưa có dữ liệu click</td></tr>'; return; }
-    const tot=totalClickTotal||1;
-    ct.innerHTML=topClicks.map(([pid,cnt],i)=>{
-      const prod=PRODUCTS.find(p=>String(p.id)===String(pid));
-      const name=prod?(prod.name.includes('|')?prod.name.split('|')[1].trim():prod.name):('ID:'+pid);
-      const pct=Math.min(100,Math.round(cnt/tot*100));
-      return `<tr>
-        <td style="color:var(--text3);font-weight:600;">${i+1}</td>
-        <td style="font-weight:600;">${name}</td>
-        <td style="color:var(--gold);font-weight:700;">${cnt.toLocaleString()}</td>
-        <td><div style="display:flex;align-items:center;gap:8px;">
-          <div style="flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;">
-            <div style="height:100%;width:${pct}%;background:var(--gold);border-radius:3px;transition:width .5s;"></div>
-          </div>
-          <span style="font-size:12px;color:var(--text2);min-width:32px;text-align:right;">${pct}%</span>
-        </div></td>
-      </tr>`;
-    }).join('');
-  }
+  const tot=Number(s.clicks)||1;
+  el('clicksTable').innerHTML=(s.top||[]).length ? s.top.map((r,i)=>{
+    const prod=PRODUCTS.find(p=>String(p.id)===String(r.product_id));
+    return `<tr><td style="color:var(--text3);">${i+1}</td><td style="font-weight:600;">${escHtml(prod?shortName(prod.name):'ID: '+r.product_id)}</td>
+      <td style="color:var(--gold);font-weight:700;">${numVN(r.n)}</td><td>${Math.min(100,Math.round(r.n/tot*100))}%</td></tr>`;
+  }).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--text2);padding:20px;">Chưa có dữ liệu click</td></tr>';
 }
 
 // ═══ ADMIN OVERRIDE WRAPPERS (for backward compat with original HTML) ══
@@ -5403,6 +5620,7 @@ window.openAdmin=function(){
   const adm=ACCOUNTS.find(a=>a.role==='admin');
   if(!currentUser){ if(adm){ currentUser=adm; renderNavUser(); } }
   document.getElementById('adminPanel').classList.add('open');
+  LS.set('is_admin_device', true);
   renderAdminDash(); renderAdminProds(); renderAdminOrders(); renderAccTable();
   refreshPendingBadge();
   setTimeout(renderProdImgList,100);
@@ -5817,8 +6035,8 @@ function notifyAdminNewOrder(order){
 }
 
 // Gửi mail cảm ơn + thông tin sản phẩm cho khách khi admin duyệt
-function sendApprovalEmailToCustomer(order){
-  if(!order.email) return;
+async function sendApprovalEmailToCustomer(order){
+  if(!order.email) return false;
   const prod = PRODUCTS.find(p=>String(p.id)===String(order.productId));
   const dlUrl = order.downloadUrl || '';
   const htmlBody = `
@@ -5851,10 +6069,20 @@ function sendApprovalEmailToCustomer(order){
     ` : `<p style="text-align:center;color:#777777;font-size:13px;">Link tải sẽ được cập nhật trong ít phút, vui lòng kiểm tra lại trong mục "Sản phẩm của tôi" trên web.</p>`}
     <p style="margin:24px 0 0;font-size:13px;color:#777777;">Nếu cần hỗ trợ thêm, liên hệ Zalo <a href="https://zalo.me/0946770648" style="color:#93482F;font-weight:600;text-decoration:none;">0946 770 648</a></p>
   `;
-  API.post({
+  const res = await API.post({
     action:'sendEmail',
     data:{ email: order.email, subject: `[VDAPP] ✅ Đơn hàng #${String(order.id).slice(-6)} đã được duyệt — ${escHtml(order.name)}`, htmlBody }
-  }).catch(()=>{});
+  }).catch(()=>null);
+  const ok = !!(res && res.ok);
+  if(ok && dlUrl){
+    order.linkSentAt = new Date().toISOString();
+    const cur = ORDERS.find(x=>String(x.id)===String(order.id)); if(cur) cur.linkSentAt = order.linkSentAt;
+    LS.set('orders', ORDERS);
+    const { error } = await sb.from('orders').update({ link_sent_at: order.linkSentAt }).eq('id', order.id);
+    if(error) console.warn('[link_sent_at]', error.message);
+    renderAdminOrders(); renderAdminDash();
+  }
+  return ok;
 }
 
 // Gửi mail thông báo cập nhật sản phẩm cho danh sách email
@@ -6308,6 +6536,19 @@ function renderEmailMarketing(){
       </div>
     </label>`;
   }).join('') : '<div style="padding:16px;text-align:center;color:var(--text3);font-size:13px;">Không có tài khoản nào có email.<br>Khách cần điền email khi đăng ký.</div>';
+  admFilterRecipients();
+}
+
+// ẩn người không khớp lọc và bỏ chọn họ, để không gửi nhầm cho người đang bị ẩn
+function admFilterRecipients(){
+  admFillProducts('mk');
+  const byTime = admVal('mkRange')!=='all' || !!admVal('mkProduct');
+  const ok = new Set(admFilterAccounts('mk', byTime).map(a=>a.username));
+  document.querySelectorAll('.em-cb').forEach(cb=>{
+    const show = ok.has(cb.dataset.uid);
+    cb.closest('label').style.display = show?'flex':'none';
+    if(!show) cb.checked=false;
+  });
   emUpdateCount();
 }
 
@@ -6335,13 +6576,13 @@ ${prod.changelog&&prod.changelog.length?`<br><strong>Changelog:</strong> ${prod.
 }
 
 function emSelectAll(){
-  document.querySelectorAll('.em-cb').forEach(cb=>cb.checked=true);
+  document.querySelectorAll('.em-cb').forEach(cb=>cb.checked=cb.closest('label').style.display!=='none');
   emUpdateCount();
 }
 function emSelectBuyers(){
   document.querySelectorAll('.em-cb').forEach(cb=>{
     const uid = cb.dataset.uid;
-    cb.checked = ORDERS.some(o=>o._userId===uid&&o.status==='approved');
+    cb.checked = cb.closest('label').style.display!=='none' && ORDERS.some(o=>o._userId===uid&&o.status==='approved');
   });
   emUpdateCount();
 }
