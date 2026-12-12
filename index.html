@@ -1625,6 +1625,9 @@ tr:hover td { background: var(--bg3); }
 /* Quill */
 .ql-toolbar.ql-snow{border:1px solid var(--border)!important;border-radius:9px 9px 0 0!important;background:var(--bg3)!important;}
 .ql-container.ql-snow{border:1px solid var(--border)!important;border-radius:0 0 9px 9px!important;background:var(--input-bg)!important;color:var(--text)!important;font-family:var(--font)!important;}
+#view-add-product .ql-container{height:auto!important;}
+#view-add-product .ql-editor{max-height:420px;overflow-y:auto;}
+:where(.pcard-outer-type){display:inline-block;background:var(--gold-pale);color:var(--gold);border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;}
 .ql-editor{min-height:180px;font-family:var(--font);font-size:14px;color:var(--text);}
 .ql-editor.ql-blank::before{color:var(--text3)!important;}
 .ql-snow .ql-stroke{stroke:var(--text2)!important;}
@@ -1781,7 +1784,7 @@ footer{display:block !important;}
 <style id="vdapp-claude-theme">
 [data-theme="dark"]{--bg:#0F0F10;--bg2:#17181A;--bg3:#252629;--surface:#fff;--surface2:#202124;--border:#2A2C30;--text:#F5F1E8;--text2:#B8B2A8;--text3:#A39E95;--gold:#D4AF6A;--gold2:#B9924E;--accent:#E6C98A;--gold-pale:#30291F;--border-gold:#655338;--card-hover:#202124;--nav-bg:rgba(15,15,16,.97)}
 [data-theme="dark"] .logo-img,[data-theme="dark"] .footer-logo-img{filter:brightness(0) saturate(100%) invert(43%) sepia(43%) saturate(1090%) hue-rotate(331deg) brightness(91%) contrast(91%) !important;}
-#particles-canvas{opacity:0!important}#products{padding:100px 5vw 36px;scroll-margin-top:64px;min-height:55vh}.prod-header{text-align:left;margin-bottom:20px}.prod-header .s-sub{margin:8px 0 0;max-width:none}.prod-header .s-title{font-size:clamp(26px,4vw,38px)}#products .search-wrap{padding:0;justify-content:flex-start;margin-bottom:12px!important}#products .filter-bar{justify-content:flex-start;margin-top:12px}.prod-grid{gap:24px;margin-top:22px}.pcard-frame{box-shadow:0 3px 12px rgba(70,44,25,.07);border-radius:14px;will-change:auto}.pcard-frame:hover{transform:translateY(-3px);animation:none;box-shadow:0 9px 25px rgba(70,44,25,.12)}.pcard-frame:hover .pcard-thumb img{transform:none}.pcard-thumb{background:var(--bg3)!important}.pcard-outer-type.skillai,.pcard-type.skillai,.badge-ai{background:#30291F;color:#E6C98A;border:1px solid #655338;border-radius:6px;font-weight:700;padding:4px 8px;font-size:11px}.nsr-icon.skillai{background:#30291F;color:#E6C98A}.vd-thumb-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#211E19,#393025);color:#E6C98A}.vd-thumb-fallback i{font-size:42px}.vd-thumb-fallback span{font-size:12px;font-weight:700}.vd-cover,.vd-card-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover!important}.vd-card-video{opacity:0;pointer-events:none}.pcard-frame:hover .vd-card-video{opacity:1}.vd-play{position:absolute;bottom:10px;left:10px;z-index:4;border:0;border-radius:8px;background:rgba(0,0,0,.85);color:white;padding:8px 11px;cursor:pointer;font-size:12px!important;display:flex;align-items:center;gap:4px}.badge-row,.pcard-vchip{z-index:5}.btn-detail{color:#fff!important}.fb{font-size:13px!important;min-height:38px}.pcard-outer-btn{font-size:13px!important}.nav-links{gap:16px}.nav-links a{white-space:nowrap;font-size:13px}.pd-hero-media video{width:100%;height:100%;object-fit:contain}@media(max-width:1100px){.nav-links{gap:10px}.nav-links a{font-size:12px}.nav-search-inline{max-width:200px}}@media(max-width:680px){#products{padding:84px 16px 24px}.prod-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pcard-outer-name{font-size:13px}.pcard-outer-foot{flex-wrap:wrap}.pcard-outer-btn{min-height:38px}.vd-play{padding:7px 9px;font-size:11px!important}.prod-header{margin-bottom:14px}.filter-bar{gap:6px!important}.fb{padding:8px 10px}.pcard-frame:hover .vd-card-video{opacity:0}}@media(max-width:350px){.prod-grid{grid-template-columns:1fr}}
+#particles-canvas{opacity:0!important}#products{padding:100px 5vw 36px;scroll-margin-top:64px;min-height:55vh}.prod-header{text-align:left;margin-bottom:20px}.prod-header .s-sub{margin:8px 0 0;max-width:none}.prod-header .s-title{font-size:clamp(26px,4vw,38px)}#products .search-wrap{padding:0;justify-content:flex-start;margin-bottom:12px!important}#products .filter-bar{justify-content:flex-start;margin-top:12px}.prod-grid{gap:24px;margin-top:22px}.pcard-frame{box-shadow:0 3px 12px rgba(70,44,25,.07);border-radius:14px;will-change:auto}.pcard-frame:hover{transform:translateY(-3px);animation:none;box-shadow:0 9px 25px rgba(70,44,25,.12)}.pcard-frame:hover .pcard-thumb img{transform:none}.pcard-thumb{background:var(--bg3)!important}.pcard-outer-type.skillai,.pcard-type.skillai,.badge-ai,.pcard-outer-type.prompt,.pcard-type.prompt{background:#30291F;color:#E6C98A;border:1px solid #655338;border-radius:6px;font-weight:700;padding:4px 8px;font-size:11px}.nsr-icon.skillai,.nsr-icon.prompt{background:#30291F;color:#E6C98A}.vd-thumb-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#211E19,#393025);color:#E6C98A}.vd-thumb-fallback i{font-size:42px}.vd-thumb-fallback span{font-size:12px;font-weight:700}.vd-cover,.vd-card-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover!important}.vd-card-video{opacity:0;pointer-events:none}.pcard-frame:hover .vd-card-video{opacity:1}.vd-play{position:absolute;bottom:10px;left:10px;z-index:4;border:0;border-radius:8px;background:rgba(0,0,0,.85);color:white;padding:8px 11px;cursor:pointer;font-size:12px!important;display:flex;align-items:center;gap:4px}.badge-row,.pcard-vchip{z-index:5}.btn-detail{color:#fff!important}.fb{font-size:13px!important;min-height:38px}.pcard-outer-btn{font-size:13px!important}.nav-links{gap:16px}.nav-links a{white-space:nowrap;font-size:13px}.pd-hero-media video{width:100%;height:100%;object-fit:contain}@media(max-width:1100px){.nav-links{gap:10px}.nav-links a{font-size:12px}.nav-search-inline{max-width:200px}}@media(max-width:680px){#products{padding:84px 16px 24px}.prod-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pcard-outer-name{font-size:13px}.pcard-outer-foot{flex-wrap:wrap}.pcard-outer-btn{min-height:38px}.vd-play{padding:7px 9px;font-size:11px!important}.prod-header{margin-bottom:14px}.filter-bar{gap:6px!important}.fb{padding:8px 10px}.pcard-frame:hover .vd-card-video{opacity:0}}@media(max-width:350px){.prod-grid{grid-template-columns:1fr}}
 </style>
 
 <style id="vdapp-dark-champagne">
@@ -1795,7 +1798,7 @@ footer{display:block !important;}
 [data-theme="dark"] .modal,[data-theme="dark"] .pay-modal,[data-theme="dark"] .myprods-modal{background:var(--surface)!important}
 [data-theme="dark"] .qr-box{background:white!important;color:#17181A;color-scheme:light}
 [data-theme="dark"] .logo-img,[data-theme="dark"] .footer-logo-img{filter:brightness(0) saturate(100%) invert(76%) sepia(33%) saturate(644%) hue-rotate(358deg) brightness(94%) contrast(90%)!important}
-[data-theme="dark"] .pcard-outer-type.webapp,[data-theme="dark"] .pcard-outer-type.ggsheet,[data-theme="dark"] .pcard-outer-type.skillai,.pcard-type.skillai,.badge-ai,.nsr-icon.skillai{background:var(--gold-pale);color:var(--accent);border-color:var(--border-gold)}
+[data-theme="dark"] .pcard-outer-type.webapp,[data-theme="dark"] .pcard-outer-type.ggsheet,[data-theme="dark"] .pcard-outer-type.skillai,.pcard-type.skillai,.badge-ai,.nsr-icon.skillai,[data-theme="dark"] .pcard-outer-type.prompt,.pcard-type.prompt,.nsr-icon.prompt{background:var(--gold-pale);color:var(--accent);border-color:var(--border-gold)}
 [data-theme="dark"] .pcard-thumb-ph .type-tag{color:var(--text2);background:#ffffff0a;border-color:#ffffff18}
 .vd-thumb-fallback{background:linear-gradient(135deg,#211E19,#393025);color:var(--accent)}
 .pcard-frame{box-shadow:0 4px 16px #0004}.pcard-frame:hover{box-shadow:0 8px 24px #0007;border-color:var(--gold)}
@@ -2012,10 +2015,7 @@ footer{display:block !important;}
   <!-- FILTERS -->
   <div class="filter-bar" style="flex-wrap:wrap;gap:8px 6px;">
     <button class="fb active" onclick="filterP('all',this)"><i class="bi bi-grid-fill"></i> Tất cả</button>
-    <button class="fb" onclick="filterP('webapp',this)"><i class="bi bi-lightning-charge-fill"></i> Webapp</button>
-    <button class="fb" onclick="filterP('ggsheet',this)"><i class="bi bi-file-earmark-spreadsheet-fill"></i> Google Sheets</button>
-    <button class="fb" data-filter="skillai" onclick="filterP('skillai',this)"><i class="bi bi-stars"></i> Skill AI</button>
-    <button class="fb" onclick="filterP('free',this)"><i class="bi bi-gift-fill"></i> Miễn phí</button>
+    <button class="fb" id="fbFree" onclick="filterP('free',this)"><i class="bi bi-gift-fill"></i> Miễn phí</button>
     <div style="flex:1;min-width:0;"></div>
     <!-- Sort dropdown -->
     <div style="position:relative;">
@@ -2580,9 +2580,9 @@ footer{display:block !important;}
     <div>
       <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:14px;">Sản phẩm</div>
       <ul style="list-style:none;display:flex;flex-direction:column;gap:9px;">
-        <li><a href="#products" onclick="filterP('webapp',document.querySelectorAll('.fb')[1])" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">Webapp Quản Lý</a></li>
-        <li><a href="#products" onclick="filterP('ggsheet',document.querySelectorAll('.fb')[2])" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">Google Sheets</a></li>
-        <li><a href="#products" onclick="filterP('free',document.querySelectorAll('.fb')[4])" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">Sản phẩm miễn phí</a></li>
+        <li><a href="#products" onclick="filterP('webapp',document.querySelector('[data-filter=webapp]'))" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">Webapp Quản Lý</a></li>
+        <li><a href="#products" onclick="filterP('ggsheet',document.querySelector('[data-filter=ggsheet]'))" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">Google Sheets</a></li>
+        <li><a href="#products" onclick="filterP('free',document.getElementById('fbFree'))" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">Sản phẩm miễn phí</a></li>
         <li><a href="#pricing" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text2)'">Gói hội viên App</a></li>
         <li><a href="#products" onclick="filterP('skillai',document.querySelector('[data-filter=skillai]'))" style="font-size:13px;color:var(--text2);text-decoration:none">Skill AI</a></li>
         <li><a href="#learn-ai" style="font-size:13px;color:var(--text2);text-decoration:none">Học & ứng dụng AI</a></li>
@@ -2740,7 +2740,7 @@ footer{display:block !important;}
 
       <!-- PRODUCTS LIST -->
       <div class="admin-view" id="view-products-view">
-        <div class="afilter" id="prdFilter"><label class="grow">Tìm sản phẩm<input type="search" id="prdQ" placeholder="Tên sản phẩm" autocomplete="off" oninput="admFilterChange('prd')"></label><label>Loại<select id="prdType" onchange="admFilterChange('prd')"><option value="" selected>Tất cả</option><option value="webapp">Webapp</option><option value="ggsheet">Google Sheets</option><option value="skillai">Skill AI</option></select></label><label>Giá<select id="prdPrice" onchange="admFilterChange('prd')"><option value="" selected>Tất cả</option><option value="paid">Có phí</option><option value="free">Miễn phí</option></select></label><label>Thời gian bán<select id="prdRange" onchange="admFilterChange('prd')"><option value="today">Hôm nay</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option><option value="month">Tháng này</option><option value="all" selected>Tất cả</option><option value="custom">Tuỳ chọn…</option></select></label><label id="prdFromWrap" style="display:none;">Từ ngày<input type="date" id="prdFrom" onchange="admFilterChange('prd')"></label><label id="prdToWrap" style="display:none;">Đến ngày<input type="date" id="prdTo" onchange="admFilterChange('prd')"></label><label>Sắp xếp<select id="prdSort" onchange="admFilterChange('prd')"><option value="" selected>Mặc định</option><option value="sold">Bán nhiều nhất</option><option value="rev">Doanh thu cao</option><option value="priceUp">Giá thấp → cao</option><option value="priceDown">Giá cao → thấp</option></select></label><button class="abtn" onclick="admResetFilter('prd')"><i class="bi bi-x-lg"></i> Xoá lọc</button><button class="abtn" onclick="admReload(this)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button></div>
+        <div class="afilter" id="prdFilter"><label class="grow">Tìm sản phẩm<input type="search" id="prdQ" placeholder="Tên sản phẩm" autocomplete="off" oninput="admFilterChange('prd')"></label><label>Loại<select id="prdType" onchange="admFilterChange('prd')"><option value="" selected>Tất cả</option><option value="webapp">Webapp</option><option value="ggsheet">Google Sheets</option><option value="skillai">Skill AI</option><option value="prompt">Prompt AI</option></select></label><label>Giá<select id="prdPrice" onchange="admFilterChange('prd')"><option value="" selected>Tất cả</option><option value="paid">Có phí</option><option value="free">Miễn phí</option></select></label><label>Thời gian bán<select id="prdRange" onchange="admFilterChange('prd')"><option value="today">Hôm nay</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option><option value="month">Tháng này</option><option value="all" selected>Tất cả</option><option value="custom">Tuỳ chọn…</option></select></label><label id="prdFromWrap" style="display:none;">Từ ngày<input type="date" id="prdFrom" onchange="admFilterChange('prd')"></label><label id="prdToWrap" style="display:none;">Đến ngày<input type="date" id="prdTo" onchange="admFilterChange('prd')"></label><label>Sắp xếp<select id="prdSort" onchange="admFilterChange('prd')"><option value="" selected>Mặc định</option><option value="sold">Bán nhiều nhất</option><option value="rev">Doanh thu cao</option><option value="priceUp">Giá thấp → cao</option><option value="priceDown">Giá cao → thấp</option></select></label><button class="abtn" onclick="admResetFilter('prd')"><i class="bi bi-x-lg"></i> Xoá lọc</button><button class="abtn" onclick="admReload(this)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button></div>
         <div class="atable-wrap">
           <div class="atable-head">
             <h3>Danh sách sản phẩm</h3>
@@ -2756,6 +2756,8 @@ footer{display:block !important;}
         <div class="success-msg" id="addSuccessMsg"><i class="bi bi-check-circle-fill"></i> Sản phẩm đã được thêm thành công!</div>
         <div class="aform">
           <div class="aform-title">Thêm / Chỉnh sửa sản phẩm</div>
+          <button type="button" class="abtn" style="margin-bottom:14px;" onclick="const c=document.getElementById('catPanel');c.style.display=c.style.display==='none'?'grid':'none';"><i class="bi bi-gear-fill"></i> Cài đặt danh mục Loại &amp; Badge</button>
+          <div id="catPanel" style="display:none;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:18px;"></div>
           <div class="aform-grid">
             <div class="aform-full">
               <label>Tên sản phẩm</label>
@@ -2763,10 +2765,11 @@ footer{display:block !important;}
             </div>
             <div>
               <label>Loại</label>
-              <select id="pType">
+              <select id="pType" onchange="syncProductForm()">
                 <option value="webapp">Webapp</option>
                 <option value="ggsheet">Google Sheets</option>
                 <option value="skillai">Skill AI</option>
+                <option value="prompt">Prompt AI</option>
               </select>
             </div>
             <div>
@@ -2824,7 +2827,8 @@ footer{display:block !important;}
               <input type="hidden" id="pDesc">
             </div>
             <div class="aform-full" style="margin-top:8px;">
-              <label>Phiên bản & Link tải (mỗi version có link riêng)</label>
+              <label id="pLinkLabel">Phiên bản & Link tải (mỗi version có link riêng)</label>
+              <div class="asub" id="pLinkHint" style="display:none;margin-bottom:8px;line-height:1.6;">Đóng gói Skill / Prompt thành thư mục hoặc file .zip trên Google Drive. Nhập tên gói (ví dụ: v1.0). Link nhập ở đây <b>người chưa mua vẫn có thể lấy được</b>, nên hãy để trống, khi duyệt đơn thì dán link ở mục Đơn hàng. Trên Drive để chế độ "Hạn chế" và chia sẻ cho đúng Gmail người mua.</div>
               <div id="versionLinksWrap" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>
               <button type="button" onclick="addVersionRow()" style="padding:7px 14px;background:var(--gold-pale);border:1px solid var(--border-gold);color:var(--gold);border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);"><i class="bi bi-plus-circle"></i> Thêm version</button>
               <input type="hidden" id="pVersions">
@@ -3574,6 +3578,7 @@ async function loadData(){
   const saved_user = LS.get('session');
   if(saved_user){ const acc=ACCOUNTS.find(a=>a.username===saved_user.username); if(acc){currentUser=acc;renderNavUser();} }
   // Load promos
+  renderCategories();
   try{ PROMOS = (typeof SETTINGS.promos==='string') ? JSON.parse(SETTINGS.promos) : (SETTINGS.promos||[]); }catch(e){ PROMOS=[]; }
   renderPromoSlider();
   // Update favicon from settings
@@ -3822,9 +3827,26 @@ function setSortOrder(val){
 function onSearch(val){ searchQuery=val.toLowerCase(); renderProducts(); }
 function clearSearch(){ document.getElementById('searchInput').value=''; searchQuery=''; renderProducts(); }
 
-function productTypeLabel(t){return t==='skillai'?'Skill AI':t==='webapp'?'Webapp':t==='ggsheet'?'Google Sheets':String(t||'Sản phẩm');}
-function productTypeIcon(t){return t==='skillai'?'bi-stars':t==='webapp'?'bi-lightning-charge-fill':'bi-file-earmark-spreadsheet-fill';}
-function productExtraBadge(b){const names={skillai:'SKILL AI',claude:'CLAUDE',automation:'AUTOMATION'};return names[b]?`<div class="badge-ai">${names[b]}</div>`:'';}
+const DEFAULT_TYPES = [
+  {key:'webapp',label:'Webapp',drive:false},{key:'ggsheet',label:'Google Sheets',drive:false},
+  {key:'skillai',label:'Skill AI',drive:true},{key:'prompt',label:'Prompt AI',drive:true}];
+const DEFAULT_BADGES = [
+  {key:'hot',label:'Bán chạy'},{key:'new',label:'Mới'},{key:'skillai',label:'Skill AI'},{key:'claude',label:'Claude'},{key:'automation',label:'Automation'}];
+function _cleanText(v){ return String(v==null?'':v).replace(/[<>"'`\\]/g,'').trim().slice(0,40); }
+function _catList(name, fallback){
+  try{
+    const raw = SETTINGS[name]; const list = typeof raw==='string' ? JSON.parse(raw) : raw;
+    if(Array.isArray(list)) return list.map(x=>({key:String(x.key||'').replace(/[^a-z0-9_-]/g,''), label:_cleanText(x.label), drive:!!x.drive})).filter(x=>x.key&&x.label);
+  }catch(e){}
+  return fallback.map(x=>({...x}));
+}
+function getTypes(){ const l=_catList('catTypes',DEFAULT_TYPES); return l.length?l:DEFAULT_TYPES.map(x=>({...x})); }
+function getBadges(){ return _catList('catBadges',DEFAULT_BADGES); }
+function isAiType(t){ const c=getTypes().find(x=>x.key===t); return c ? c.drive : (t==='skillai'||t==='prompt'); }
+function productTypeLabel(t){ const c=getTypes().find(x=>x.key===t); return c?c.label:(_cleanText(t)||'Sản phẩm'); }
+function productTypeIcon(t){ return ({webapp:'bi-lightning-charge-fill',ggsheet:'bi-file-earmark-spreadsheet-fill',skillai:'bi-stars',prompt:'bi-chat-square-text-fill'})[t] || (isAiType(t)?'bi-stars':'bi-box-seam'); }
+function badgeLabel(b){ const c=getBadges().find(x=>x.key===b); return c?c.label:''; }
+function productExtraBadge(b){ const n=badgeLabel(b); return n?`<div class="badge-ai">${n.toUpperCase()}</div>`:''; }
 function productVideoInfo(value){try{const u=new URL(String(value||'').trim());if(u.protocol!=='https:')return null;let id='';const h=u.hostname.toLowerCase();if(h==='youtu.be')id=u.pathname.split('/')[1];else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(h))id=u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1]||'';if(/^[A-Za-z0-9_-]{11}$/.test(id))return {kind:'youtube',id};if(/\.(mp4|webm|ogg)$/i.test(u.pathname))return {kind:'file',url:u.href};return null;}catch(e){return null;}}
 function productSafeImage(value){try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:'';}catch(e){return '';}}
 function productThumb(p){const v=productVideoInfo(p.video),poster=productSafeImage(p.imgUrl||p.thumb||p.image),ph=`<div class="vd-thumb-fallback"><i class="bi ${productTypeIcon(p.type)}"></i><span>${escHtml(productTypeLabel(p.type))}</span></div>`;let html=ph;const cover=poster||(v?.kind==='youtube'?`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`:'');if(cover)html+=`<img class="vd-cover" loading="lazy" src="${escHtml(cover)}" alt="${escHtml(p.name)}" onerror="this.remove()">`;if(v?.kind==='file')html+=`<video class="vd-card-video" preload="none" muted playsinline loop src="${escHtml(v.url)}" ${poster?'poster="'+escHtml(poster)+'"':''} onerror="this.remove()"></video>`;if(v)html+=`<button type="button" class="vd-play" aria-label="Xem video demo" onclick="event.stopPropagation();openProdNew('${escHtml(p.id)}')"><i class="bi bi-play-fill"></i> Video demo</button>`;return html;}
@@ -3848,19 +3870,19 @@ function renderProducts(){
   empty.style.display='none';
   // Render hot products row
   _renderHotProds();
-  const tags={webapp:['Webapp','Không cần code','Vĩnh viễn'],ggsheet:['Google Sheets','Dashboard','Báo cáo'],skillai:['Skill AI','AI','Tự động hóa']};
+  const tags={webapp:['Webapp','Không cần code','Vĩnh viễn'],ggsheet:['Google Sheets','Dashboard','Báo cáo'],skillai:['Skill AI','AI','Tự động hóa'],prompt:['Prompt AI','AI','Google Drive']};
   g.innerHTML=list.map(p=>{
     const shortName=p.name.includes('|')?p.name.split('|')[1].trim():p.name;
     const ver=(p.versions&&p.versions[0])?p.versions[0]:'';
-    const leftBadge=p.badge==='hot'?'<div class="badge-hot"><i class="bi bi-fire"></i> Bán chạy</div>':p.badge==='new'?'<div class="badge-new"><i class="bi bi-stars"></i> Mới</div>':productExtraBadge(p.badge);
+    const leftBadge=p.badge==='hot'?'<div class="badge-hot"><i class="bi bi-fire"></i> '+(badgeLabel('hot')||'Bán chạy')+'</div>':p.badge==='new'?'<div class="badge-new"><i class="bi bi-stars"></i> '+(badgeLabel('new')||'Mới')+'</div>':productExtraBadge(p.badge);
     const rightBadge=p.free?'<div class="badge-free"><i class="bi bi-gift-fill"></i> Miễn phí</div>':'';
-    const ptags=(tags[p.type]||[]).map(t=>`<span class="pcard-tag">${t}</span>`).join('');
+    const ptags=(tags[p.type]||[productTypeLabel(p.type)]).map(t=>`<span class="pcard-tag">${t}</span>`).join('');
     const thumbHtml=productThumb(p);
     
     // Check if owned
     const owned=isOwned(p.id); const pendingP=!owned&&hasPendingOrder(p.id);
     // tags preview for back face
-    const tagsPreview = (tags[p.type]||[]).slice(0,3).map(t=>`<span style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);padding:3px 9px;border-radius:20px;font-size:10px;color:rgba(255,255,255,.7);">${t}</span>`).join('');
+    const tagsPreview = (tags[p.type]||[productTypeLabel(p.type)]).slice(0,3).map(t=>`<span style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);padding:3px 9px;border-radius:20px;font-size:10px;color:rgba(255,255,255,.7);">${t}</span>`).join('');
     const priceBack = p.free ? '<span style="color:#2E9E7E;font-size:22px;font-weight:900;">Miễn phí</span>' : `<span style="font-size:11px;color:rgba(255,255,255,.5);text-decoration:line-through;display:block;margin-bottom:2px;">${formatVND(p.price)}</span><span style="color:var(--gold);font-size:26px;font-weight:900;letter-spacing:-1px;">${(p.price/1000).toFixed(0)}<span style="font-size:13px;font-weight:600">K đ</span></span>`;
     const ownedBack = owned ? `<div style="padding:7px 16px;background:rgba(46,158,126,.15);border:1px solid rgba(46,158,126,.4);border-radius:10px;color:#2E9E7E;font-size:13px;font-weight:700;"><i class="bi bi-check-circle-fill"></i> Đã sở hữu</div>` :
       pendingP ? `<div style="padding:7px 16px;background:rgba(255,165,0,.12);border:1px solid rgba(255,165,0,.35);border-radius:10px;color:#FFA500;font-size:13px;font-weight:700;"><i class="bi bi-hourglass-split"></i> Đang chờ duyệt</div>` :
@@ -3958,8 +3980,8 @@ function _renderHotProds(){
           : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:48px;">${p.icon}</div>`
         }
         <div style="position:absolute;top:8px;left:8px;display:flex;gap:4px;">
-          ${p.badge==='hot'?'<span style="background:linear-gradient(90deg,#e84040,#ff4747);color:#fff;font-size:9px;font-weight:800;padding:3px 7px;border-radius:5px;">🔥 HOT</span>':''}
-          ${p.badge==='new'?'<span style="background:linear-gradient(90deg,var(--gold),#B9924E);color:#17181A;font-size:9px;font-weight:800;padding:3px 7px;border-radius:5px;">✨ MỚI</span>':''}
+          ${p.badge==='hot'?'<span style="background:linear-gradient(90deg,#e84040,#ff4747);color:#fff;font-size:9px;font-weight:800;padding:3px 7px;border-radius:5px;">🔥 '+(badgeLabel('hot')||'HOT').toUpperCase()+'</span>':''}
+          ${p.badge==='new'?'<span style="background:linear-gradient(90deg,var(--gold),#B9924E);color:#17181A;font-size:9px;font-weight:800;padding:3px 7px;border-radius:5px;">✨ '+(badgeLabel('new')||'MỚI').toUpperCase()+'</span>':''}
         </div>
         <div style="position:absolute;bottom:6px;right:8px;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);padding:2px 7px;border-radius:5px;font-size:9px;font-weight:700;color:${tc};">
           ${productTypeLabel(p.type)}
@@ -4217,7 +4239,7 @@ function openProdNew(id){
   document.getElementById('pmPriceNew').textContent=p.free?'Miễn phí':formatVND(effPrice(p));
   document.getElementById('pmPriceNew').className='detail-price'+(p.free?' free':'');
   document.getElementById('pmPNote').textContent=p.free?'Không cần thanh toán':(!isMemberProduct(p)?'Mua riêng · Không áp dụng hội viên':(effPrice(p)<p.price?('Giá hội viên −30% (giá gốc '+formatVND(p.price)+') · Sở hữu vĩnh viễn'):(_isFlagshipNew(p)?'Sở hữu vĩnh viễn · Không áp dụng ưu đãi flagship':'Sở hữu vĩnh viễn · Hội viên giảm 30%')));
-  const perks=document.querySelector('.pd-perks'); if(perks) perks.innerHTML=p.type==='skillai'?'<div class="pd-perk"><i class="bi bi-file-earmark-zip"></i><span>Sản phẩm số</span></div><div class="pd-perk"><i class="bi bi-info-circle"></i><span>Yêu cầu công cụ theo mô tả</span></div><div class="pd-perk"><i class="bi bi-headset"></i><span>Hỗ trợ theo sản phẩm</span></div>':'<div class="pd-perk"><i class="bi bi-infinity"></i><span>Dùng vĩnh viễn</span></div><div class="pd-perk"><i class="bi bi-headset"></i><span>Hỗ trợ theo chính sách</span></div><div class="pd-perk"><i class="bi bi-arrow-up-circle"></i><span>Cập nhật theo chính sách</span></div>';
+  const perks=document.querySelector('.pd-perks'); if(perks) perks.innerHTML=isAiType(p.type)?'<div class="pd-perk"><i class="bi bi-file-earmark-zip"></i><span>Sản phẩm số</span></div><div class="pd-perk"><i class="bi bi-info-circle"></i><span>Yêu cầu công cụ theo mô tả</span></div><div class="pd-perk"><i class="bi bi-headset"></i><span>Hỗ trợ theo sản phẩm</span></div>':'<div class="pd-perk"><i class="bi bi-infinity"></i><span>Dùng vĩnh viễn</span></div><div class="pd-perk"><i class="bi bi-headset"></i><span>Hỗ trợ theo chính sách</span></div><div class="pd-perk"><i class="bi bi-arrow-up-circle"></i><span>Cập nhật theo chính sách</span></div>';
   // Đồng bộ thanh mua ngay dính đáy trên mobile
   const pmMob=document.getElementById('pmPriceMobile'), pnMob=document.getElementById('pmPNoteMobile');
   if(pmMob){ pmMob.textContent=p.free?'Miễn phí':formatVND(effPrice(p)); pmMob.className='pd-mobile-price'+(p.free?' free':''); }
@@ -4315,7 +4337,7 @@ function openProdNew(id){
         return `<div onclick="openProdNew('${rp.id}')" style="cursor:pointer;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--surface);transition:all .2s;" onmouseover="this.style.borderColor='var(--border-gold)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform=''">
           <div style="aspect-ratio:16/9;background:var(--bg3);overflow:hidden;position:relative;">
             ${productThumb(rp)}
-            ${rp.badge==='hot'?`<div style="position:absolute;top:8px;left:8px;background:#e84040;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;">BÁN CHẠY</div>`:rp.badge==='new'?`<div style="position:absolute;top:8px;left:8px;background:var(--gold);color:#17181A;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;">MỚI</div>`:''}
+            ${rp.badge==='hot'?`<div style="position:absolute;top:8px;left:8px;background:#e84040;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;">${(badgeLabel('hot')||'BÁN CHẠY').toUpperCase()}</div>`:rp.badge==='new'?`<div style="position:absolute;top:8px;left:8px;background:var(--gold);color:#17181A;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;">MỚI</div>`:''}
           </div>
           <div style="padding:12px 14px;">
             <div style="font-size:10px;font-weight:700;color:${typeColor};margin-bottom:4px;">${typeLabel} | ${sn.split('(')[0].trim()}</div>
@@ -4957,7 +4979,7 @@ function renderAdminDash(){
   const rows=[...groups].sort((a,b)=>b[1].rev-a[1].rev || b[1].sold-a[1].sold);
   el('dashProdTable').innerHTML = rows.length ? rows.map(([k,g])=>{
     const p=PRODUCTS.find(x=>String(x.id)===k);
-    const type = p ? `<span class="${p.type==='skillai'?'badge-ai':p.type==='webapp'?'badge-wb':'badge-gs'}">${escHtml(productTypeLabel(p.type))}</span>` : '—';
+    const type = p ? `<span class="${isAiType(p.type)?'badge-ai':p.type==='webapp'?'badge-wb':'badge-gs'}">${escHtml(productTypeLabel(p.type))}</span>` : '—';
     return `<tr><td>${escHtml(shortName(p?p.name:g.name))}</td><td>${type}</td><td>${p?(p.free?'Miễn phí':formatVND(p.price)):'—'}</td><td>${g.sold}</td><td>${g.pending}</td><td style="color:var(--gold);font-weight:700;white-space:nowrap;">${formatVND(g.rev)}</td></tr>`;
   }).join('') : emptyRow(6);
 
@@ -4986,7 +5008,7 @@ function renderAdminProds(){
   tb.innerHTML=list.length ? list.map(({p,sold,rev},i)=>`<tr>
     <td style="color:var(--text2);">${i+1}</td>
     <td>${escHtml(shortName(p.name))}</td>
-    <td><span class="${(p.type==='skillai'?'badge-ai':p.type==='webapp'?'badge-wb':'badge-gs')}">${escHtml(productTypeLabel(p.type))}</span></td>
+    <td><span class="${(isAiType(p.type)?'badge-ai':p.type==='webapp'?'badge-wb':'badge-gs')}">${escHtml(productTypeLabel(p.type))}</span></td>
     <td style="color:var(--gold);font-weight:600;white-space:nowrap;">${p.free?'Miễn phí':formatVND(p.price)}</td>
     <td>${sold}</td>
     <td style="white-space:nowrap;">${formatVND(rev)}</td>
@@ -5001,15 +5023,16 @@ function editProd(id){
   setTimeout(()=>{
     document.getElementById('pName').value=p.name;
     document.getElementById('pName').dataset.editId=id;
-    document.getElementById('pType').value=p.type;
+    setSelectValue('pType',p.type);
     document.getElementById('pPrice').value=p.price;
     document.getElementById('pricePreview').textContent=p.price?formatVND(p.price):'';
     document.getElementById('pIcon').value=p.icon||'';
-    document.getElementById('pBadge').value=p.badge||'';
+    setSelectValue('pBadge',p.badge);
     if(document.getElementById('pDescShort')) document.getElementById('pDescShort').value=p.desc||'';
     document.getElementById('pDesc').value=p.descRich||p.desc||'';
     if(quillEditorInst){ try{ quillEditorInst.root.innerHTML=p.descRich||''; }catch(e){} }
     loadVersionLinksToForm(p.versionLinks, p.versions);
+    syncProductForm();
     document.getElementById('pChangelog').value=(p.changelog||[]).join('\n');
     // pVideo — set sau cùng, double-assign để chắc chắn
     const pv=document.getElementById('pVideo');
@@ -5106,7 +5129,8 @@ function clearProductForm(){
   const vlw=document.getElementById('versionLinksWrap'); if(vlw){vlw.innerHTML='';addVersionRow();}
   { const pv=document.getElementById('pricePreview'); if(pv) pv.textContent=''; }
   ['pName','pPrice','pIcon','pVersions','pChangelog','pVideo','pDesc','pDescShort','pThumb','pDownloadUrl'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
-  document.getElementById('pType').value='webapp';
+  document.getElementById('pType').value=getTypes()[0].key;
+  syncProductForm();
   document.getElementById('pBadge').value='';
   document.getElementById('pName').dataset.editId='';
   if(quillEditorInst) quillEditorInst.setText('');
@@ -5621,6 +5645,7 @@ window.openAdmin=function(){
   if(!currentUser){ if(adm){ currentUser=adm; renderNavUser(); } }
   document.getElementById('adminPanel').classList.add('open');
   LS.set('is_admin_device', true);
+  renderCategories();
   renderAdminDash(); renderAdminProds(); renderAdminOrders(); renderAccTable();
   refreshPendingBadge();
   setTimeout(renderProdImgList,100);
@@ -5937,6 +5962,92 @@ document.addEventListener('change', e => {
 // ═══════════════════════════════════════════════════
 //  VERSION-LINK BUILDER (admin form)
 // ═══════════════════════════════════════════════════
+function _fillSelect(id, items, first){
+  const sel=document.getElementById(id); if(!sel) return;
+  const cur=sel.value;
+  sel.innerHTML=(first?`<option value="">${first}</option>`:'')+items.map(x=>`<option value="${x.key}">${x.label}</option>`).join('');
+  if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
+}
+// đảm bảo giá trị cũ của sản phẩm vẫn chọn được dù đã xoá khỏi danh mục
+function setSelectValue(id, val){
+  const sel=document.getElementById(id); val=val||'';
+  if(val && ![...sel.options].some(o=>o.value===val)) sel.add(new Option(val,val));
+  sel.value=val;
+}
+function renderCategories(){
+  const types=getTypes(), badges=getBadges();
+  _fillSelect('pType',types); _fillSelect('pBadge',badges,'Không có'); _fillSelect('prdType',types,'Tất cả');
+  const free=document.getElementById('fbFree');
+  if(free){
+    document.querySelectorAll('.fb[data-type]').forEach(b=>b.remove());
+    types.forEach(t=>{
+      const b=document.createElement('button');
+      b.className='fb'+(pFilter===t.key?' active':''); b.dataset.type='1'; b.dataset.filter=t.key;
+      b.innerHTML=`<i class="bi ${productTypeIcon(t.key)}"></i> ${t.label}`;
+      b.onclick=()=>filterP(t.key,b);
+      free.parentElement.insertBefore(b,free);
+    });
+  }
+  renderCatPanel();
+  syncProductForm();
+}
+function renderCatPanel(){
+  const box=document.getElementById('catPanel'); if(!box) return;
+  const inp='height:34px;padding:0 10px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:var(--font);min-width:0;flex:1;';
+  const col=(kind,title,list,field)=>`<div><div style="font-weight:700;font-size:13px;margin-bottom:10px;">${title}</div>
+    ${list.map(x=>{ const used=PRODUCTS.filter(p=>p[field]===x.key).length;
+      return `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+        <input value="${x.label}" maxlength="40" style="${inp}" onchange="catRename('${kind}','${x.key}',this.value)">
+        ${kind==='type'?`<label style="display:flex;gap:4px;align-items:center;font-size:11px;text-transform:none;letter-spacing:0;margin:0;white-space:nowrap;"><input type="checkbox" ${x.drive?'checked':''} onchange="catDrive('${x.key}',this.checked)">Giao qua Drive</label>`:''}
+        <span class="asub" style="width:38px;text-align:right;" title="Số sản phẩm đang dùng">${used} SP</span>
+        <button type="button" class="abtn sm no" ${used?'disabled title="Đang có sản phẩm dùng, chưa xoá được"':''} onclick="catDelete('${kind}','${x.key}')"><i class="bi bi-trash3-fill"></i></button>
+      </div>`; }).join('')}
+    <div style="display:flex;gap:6px;margin-top:10px;">
+      <input id="catNew_${kind}" maxlength="40" placeholder="${kind==='type'?'Loại mới, vd: Template Canva':'Badge mới, vd: Giảm giá'}" style="${inp}" onkeydown="if(event.key==='Enter')catAdd('${kind}')">
+      <button type="button" class="abtn sm" onclick="catAdd('${kind}')"><i class="bi bi-plus-lg"></i> Thêm</button>
+    </div></div>`;
+  box.innerHTML=col('type','Loại sản phẩm',getTypes(),'type')+col('badge','Badge',getBadges(),'badge');
+}
+async function _catSave(kind, list){
+  const key = kind==='type'?'catTypes':'catBadges';
+  const before = SETTINGS[key];
+  SETTINGS[key]=JSON.stringify(list);
+  const { error } = await sb.from('settings').upsert([{key, value:SETTINGS[key]}], {onConflict:'key'});
+  if(error){ SETTINGS[key]=before; showToast('Không lưu được danh mục lên Supabase','error'); }
+  else { LS.set('settings',SETTINGS); showToast('Đã lưu danh mục','success'); }
+  renderCategories(); renderProducts(); renderAdminProds(); renderAdminDash();
+}
+const _catOf = kind => kind==='type'?getTypes():getBadges();
+function catRename(kind,k,label){
+  const list=_catOf(kind), x=list.find(i=>i.key===k); label=_cleanText(label);
+  if(!x||!label){ renderCatPanel(); return; }
+  x.label=label; _catSave(kind,list);
+}
+function catDrive(k,on){ const list=getTypes(), x=list.find(i=>i.key===k); if(x){ x.drive=on; _catSave('type',list); } }
+function catAdd(kind){
+  const label=_cleanText(document.getElementById('catNew_'+kind).value);
+  const k=label.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  if(!k){ showToast('Nhập tên danh mục','error'); return; }
+  const list=_catOf(kind);
+  if(['all','free'].includes(k) || list.some(i=>i.key===k || i.label.toLowerCase()===label.toLowerCase())){ showToast('Danh mục này đã có','error'); return; }
+  list.push({key:k,label,drive:false}); _catSave(kind,list);
+}
+async function catDelete(kind,k){
+  const list=_catOf(kind), x=list.find(i=>i.key===k); if(!x) return;
+  if(kind==='type' && list.length===1){ showToast('Cần giữ ít nhất 1 loại','error'); return; }
+  if(!(await uiConfirm('Xoá "'+x.label+'" khỏi danh mục?'))) return;
+  if(kind==='type' && pFilter===k) filterP('all',document.querySelector('.fb'));
+  _catSave(kind,list.filter(i=>i.key!==k));
+}
+function syncProductForm(){
+  const ai = isAiType(document.getElementById('pType').value);
+  document.getElementById('pLinkHint').style.display = ai?'':'none';
+  document.getElementById('pLinkLabel').textContent = ai ? 'Gói phiên bản & link Google Drive' : 'Phiên bản & Link tải (mỗi version có link riêng)';
+  document.querySelectorAll('#versionLinksWrap .ver-link-row').forEach(r=>{
+    r.querySelector('.vl-link').placeholder = ai ? 'Để trống, dán link khi duyệt đơn' : 'https://docs.google.com/spreadsheets/d/... hoặc link Drive';
+    r.querySelector('button').style.visibility = ai?'hidden':'visible';   // nút "tạo bản sao" chỉ dành cho Google Sheets
+  });
+}
 function addVersionRow(ver='', link=''){
   const wrap = document.getElementById('versionLinksWrap');
   if(!wrap) return;
@@ -5959,6 +6070,7 @@ function addVersionRow(ver='', link=''){
       <i class="bi bi-x"></i>
     </button>`;
   wrap.appendChild(row);
+  syncProductForm();
 }
 
 function _convertToCopyLink(btn){
@@ -6873,7 +6985,7 @@ window.addEventListener('DOMContentLoaded',()=>{
         'Pháp luật Việt Nam được áp dụng. Tranh chấp ưu tiên thương lượng; nếu không được, do Tòa án có thẩm quyền tại Việt Nam giải quyết.'
       ]) }),
 
-    skillai: b => ({ title:'Chính sách Skill AI', lead:'Skill AI là sản phẩm số mua riêng. Hội viên Vàng, Kim cương và ưu đãi hội viên không áp dụng cho Skill AI.', html:
+    skillai: b => ({ title:'Chính sách Skill AI', lead:'Skill AI và gói Prompt AI là sản phẩm số mua riêng. Hội viên Vàng, Kim cương và ưu đãi hội viên không áp dụng cho Skill AI.', html:
       '<h3>1. Sản phẩm và điều kiện sử dụng</h3>'+ul(['Nội dung, phiên bản, định dạng tệp, công cụ AI tương thích, yêu cầu phần mềm và cách cài đặt được xác định theo mô tả từng Skill.','Skill không bao gồm tài khoản AI, gói thuê bao, lượt sử dụng, API hoặc chi phí dịch vụ bên thứ ba, trừ khi mô tả ghi rõ.','Khách hàng cần kiểm tra môi trường tương thích và điều khoản của nền tảng AI trước khi mua.'])+
       '<h3>2. Quyền sử dụng và sở hữu trí tuệ</h3>'+ul(['Sử dụng Skill theo giấy phép và phạm vi công bố của sản phẩm. Không mặc nhiên chuyển giao quyền sở hữu trí tuệ hoặc quyền phân phối lại.','Không bán lại hoặc công khai tệp Skill khi chưa được phép. Tuân thủ quyền đối với dữ liệu, hình ảnh, âm thanh và nội dung đầu vào.'])+
       '<h3>3. Thanh toán và giao sản phẩm</h3>'+ul(['Giá Skill AI là giá riêng niêm yết tại trang sản phẩm, không áp dụng giảm giá hội viên 30%.','Nhận tệp hoặc link tải theo thông tin đơn hàng; liên hệ VDAPP nếu link không truy cập được.'])+
