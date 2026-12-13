@@ -1785,7 +1785,12 @@ footer{display:block !important;}
 <style id="vdapp-claude-theme">
 [data-theme="dark"]{--bg:#0F0F10;--bg2:#17181A;--bg3:#252629;--surface:#fff;--surface2:#202124;--border:#2A2C30;--text:#F5F1E8;--text2:#B8B2A8;--text3:#A39E95;--gold:#D4AF6A;--gold2:#B9924E;--accent:#E6C98A;--gold-pale:#30291F;--border-gold:#655338;--card-hover:#202124;--nav-bg:rgba(15,15,16,.97)}
 [data-theme="dark"] .logo-img,[data-theme="dark"] .footer-logo-img{filter:brightness(0) saturate(100%) invert(43%) sepia(43%) saturate(1090%) hue-rotate(331deg) brightness(91%) contrast(91%) !important;}
-#particles-canvas{opacity:0!important}#products{padding:100px 5vw 36px;scroll-margin-top:64px;min-height:55vh}.prod-header{text-align:left;margin-bottom:20px}.prod-header .s-sub{margin:8px 0 0;max-width:none}.prod-header .s-title{font-size:clamp(26px,4vw,38px)}#products .search-wrap{padding:0;justify-content:flex-start;margin-bottom:12px!important}#products .filter-bar{justify-content:flex-start;margin-top:12px}.prod-grid{gap:24px;margin-top:22px}.pcard-frame{box-shadow:0 3px 12px rgba(70,44,25,.07);border-radius:14px;will-change:auto}.pcard-frame:hover{transform:translateY(-3px);animation:none;box-shadow:0 9px 25px rgba(70,44,25,.12)}.pcard-frame:hover .pcard-thumb img{transform:none}.pcard-thumb{background:var(--bg3)!important}.pcard-outer-type.skillai,.pcard-type.skillai,.badge-ai,.pcard-outer-type.prompt,.pcard-type.prompt{background:#30291F;color:#E6C98A;border:1px solid #655338;border-radius:6px;font-weight:700;padding:4px 8px;font-size:11px}.nsr-icon.skillai,.nsr-icon.prompt{background:#30291F;color:#E6C98A}.vd-thumb-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#211E19,#393025);color:#E6C98A}.vd-thumb-fallback i{font-size:42px}.vd-thumb-fallback span{font-size:12px;font-weight:700}.vd-cover,.vd-card-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover!important}.vd-card-video{opacity:0;pointer-events:none}.pcard-frame:hover .vd-card-video{opacity:1}.vd-play{position:absolute;bottom:10px;left:10px;z-index:4;border:0;border-radius:8px;background:rgba(0,0,0,.85);color:white;padding:8px 11px;cursor:pointer;font-size:12px!important;display:flex;align-items:center;gap:4px}.badge-row,.pcard-vchip{z-index:5}.btn-detail{color:#fff!important}.fb{font-size:13px!important;min-height:38px}.pcard-outer-btn{font-size:13px!important}.nav-links{gap:16px}.nav-links a{white-space:nowrap;font-size:13px}.pd-hero-media video{width:100%;height:100%;object-fit:contain}@media(max-width:1100px){.nav-links{gap:10px}.nav-links a{font-size:12px}.nav-search-inline{max-width:200px}}@media(max-width:680px){#products{padding:84px 16px 24px}.prod-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pcard-outer-name{font-size:13px}.pcard-outer-foot{flex-wrap:wrap}.pcard-outer-btn{min-height:38px}.vd-play{padding:7px 9px;font-size:11px!important}.prod-header{margin-bottom:14px}.filter-bar{gap:6px!important}.fb{padding:8px 10px}.pcard-frame:hover .vd-card-video{opacity:0}}@media(max-width:350px){.prod-grid{grid-template-columns:1fr}}
+#particles-canvas{opacity:0!important}#products{padding:100px 5vw 36px;scroll-margin-top:64px;min-height:55vh}.prod-header{text-align:left;margin-bottom:20px}.prod-header .s-sub{margin:8px 0 0;max-width:none}.prod-header .s-title{font-size:clamp(26px,4vw,38px)}#products .search-wrap{padding:0;justify-content:flex-start;margin-bottom:12px!important}#products .filter-bar{justify-content:flex-start;margin-top:12px}.prod-grid{gap:24px;margin-top:22px}.pcard-frame{box-shadow:0 3px 12px rgba(70,44,25,.07);border-radius:14px;will-change:auto}.pcard-frame:hover{transform:translateY(-3px);animation:none;box-shadow:0 9px 25px rgba(70,44,25,.12)}.pcard-frame:hover .pcard-thumb img{transform:none}.pcard-thumb{background:var(--bg3)!important}.pcard-outer-type.skillai,.pcard-type.skillai,.badge-ai,.pcard-outer-type.prompt,.pcard-type.prompt{background:#30291F;color:#E6C98A;border:1px solid #655338;border-radius:6px;font-weight:700;padding:4px 8px;font-size:11px}.nsr-icon.skillai,.nsr-icon.prompt{background:#30291F;color:#E6C98A}.vd-thumb-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#211E19,#393025);color:#E6C98A}.vd-thumb-fallback i{font-size:42px}.vd-thumb-fallback span{font-size:12px;font-weight:700}.vd-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover!important}.vd-box{position:absolute;inset:0;pointer-events:none;overflow:hidden;transition:background .4s}
+.vd-bg{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;opacity:0;transition:opacity .4s;pointer-events:none}
+.vd-box.on .vd-bg{opacity:1}
+.vd-box[data-short].on{background:rgba(0,0,0,.78)}
+.vd-box[data-short] .vd-bg{left:34.18%;width:31.64%;object-fit:contain}
+.vd-play{position:absolute;bottom:10px;left:10px;z-index:4;border:0;border-radius:8px;background:rgba(0,0,0,.85);color:white;padding:8px 11px;cursor:pointer;font-size:12px!important;display:flex;align-items:center;gap:4px}.badge-row,.pcard-vchip{z-index:5}.btn-detail{color:#fff!important}.fb{font-size:13px!important;min-height:38px}.pcard-outer-btn{font-size:13px!important}.nav-links{gap:16px}.nav-links a{white-space:nowrap;font-size:13px}.pd-hero-media video{width:100%;height:100%;object-fit:contain}@media(max-width:1100px){.nav-links{gap:10px}.nav-links a{font-size:12px}.nav-search-inline{max-width:200px}}@media(max-width:680px){#products{padding:84px 16px 24px}.prod-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pcard-outer-name{font-size:13px}.pcard-outer-foot{flex-wrap:wrap}.pcard-outer-btn{min-height:38px}.vd-play{padding:7px 9px;font-size:11px!important}.prod-header{margin-bottom:14px}.filter-bar{gap:6px!important}.fb{padding:8px 10px}}@media(max-width:350px){.prod-grid{grid-template-columns:1fr}}
 </style>
 
 <style id="vdapp-dark-champagne">
@@ -3925,10 +3930,10 @@ function productTypeLabel(t){ const c=getTypes().find(x=>x.key===t); return c?c.
 function productTypeIcon(t){ return ({webapp:'bi-lightning-charge-fill',ggsheet:'bi-file-earmark-spreadsheet-fill',skillai:'bi-stars',prompt:'bi-chat-square-text-fill'})[t] || (isAiType(t)?'bi-stars':'bi-box-seam'); }
 function badgeLabel(b){ const c=getBadges().find(x=>x.key===b); return c?c.label:''; }
 function productExtraBadge(b){ const n=badgeLabel(b); return n?`<div class="badge-ai">${n.toUpperCase()}</div>`:''; }
-function productVideoInfo(value){try{const u=new URL(String(value||'').trim());if(u.protocol!=='https:')return null;let id='';const h=u.hostname.toLowerCase();if(h==='youtu.be')id=u.pathname.split('/')[1];else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(h))id=u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1]||'';if(/^[A-Za-z0-9_-]{11}$/.test(id))return {kind:'youtube',id};if(/\.(mp4|webm|ogg)$/i.test(u.pathname))return {kind:'file',url:u.href};return null;}catch(e){return null;}}
+function productVideoInfo(value){try{const u=new URL(String(value||'').trim());if(u.protocol!=='https:')return null;let id='';const h=u.hostname.toLowerCase();if(h==='youtu.be')id=u.pathname.split('/')[1];else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(h))id=u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1]||'';if(/^[A-Za-z0-9_-]{11}$/.test(id))return {kind:'youtube',id,short:u.pathname.startsWith('/shorts/')};if(/\.(mp4|webm|ogg)$/i.test(u.pathname))return {kind:'file',url:u.href};return null;}catch(e){return null;}}
 function productSafeImage(value){try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:'';}catch(e){return '';}}
-function productThumb(p){const v=productVideoInfo(p.video),poster=productSafeImage(p.imgUrl||p.thumb||p.image),ph=`<div class="vd-thumb-fallback"><i class="bi ${productTypeIcon(p.type)}"></i><span>${escHtml(productTypeLabel(p.type))}</span></div>`;let html=ph;const cover=poster||(v?.kind==='youtube'?`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`:'');if(cover)html+=`<img class="vd-cover" loading="lazy" src="${escHtml(cover)}" alt="${escHtml(p.name)}" onerror="this.remove()">`;if(v?.kind==='file')html+=`<video class="vd-card-video" preload="none" muted playsinline loop src="${escHtml(v.url)}" ${poster?'poster="'+escHtml(poster)+'"':''} onerror="this.remove()"></video>`;if(v)html+=`<button type="button" class="vd-play" aria-label="Xem video demo" onclick="event.stopPropagation();openProdNew('${escHtml(p.id)}')"><i class="bi bi-play-fill"></i> Video demo</button>`;return html;}
-function productVideoPlayer(value){const v=productVideoInfo(value);if(!v)return '<div class="vd-thumb-fallback">Video không được hỗ trợ.</div>';if(v.kind==='file')return `<video controls playsinline preload="metadata" src="${escHtml(v.url)}" style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML=\'<p>Không thể phát video. Hãy kiểm tra link.</p>\'"></video>`;return `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0" title="Video demo sản phẩm" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen style="width:100%;height:100%"></iframe>`;}
+function productThumb(p){const v=productVideoInfo(p.video),poster=productSafeImage(p.imgUrl||p.thumb||p.image),ph=`<div class="vd-thumb-fallback"><i class="bi ${productTypeIcon(p.type)}"></i><span>${escHtml(productTypeLabel(p.type))}</span></div>`;let html=ph;const cover=poster||(v?.kind==='youtube'?`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`:'');if(cover)html+=`<img class="vd-cover" loading="lazy" src="${escHtml(cover)}" alt="${escHtml(p.name)}" onerror="this.remove()">`;if(v)html+=`<div class="vd-box" data-vd="${v.kind}" data-src="${escHtml(v.kind==='youtube'?v.id:v.url)}"${v.short?' data-short="1"':''}></div>`;if(v)html+=`<button type="button" class="vd-play" aria-label="Xem video demo" onclick="event.stopPropagation();openProdNew('${escHtml(p.id)}')"><i class="bi bi-play-fill"></i> Video demo</button>`;return html;}
+function productVideoPlayer(value){const v=productVideoInfo(value);if(!v)return '<div class="vd-thumb-fallback">Video không được hỗ trợ.</div>';const auto=!VD.lite;if(v.kind==='file')return `<video controls playsinline ${auto?'autoplay muted loop':''} preload="metadata" src="${escHtml(v.url)}" style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML=\'<p>Không thể phát video. Hãy kiểm tra link.</p>\'"></video>`;return `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&playsinline=1${auto?'&autoplay=1&mute=1&loop=1&playlist='+v.id:''}" referrerpolicy="strict-origin-when-cross-origin" title="Video demo sản phẩm" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen style="width:100%;height:100%"></iframe>`;}
 // thẻ nghiêng theo vị trí con trỏ
 document.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch') return;
@@ -3938,8 +3943,70 @@ document.addEventListener('pointermove',e=>{
   card.style.setProperty('--rx',(-y*11).toFixed(1)+'deg');
   card.style.setProperty('--ry',(x*11).toFixed(1)+'deg');
 });
-document.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||!matchMedia('(hover:hover)').matches)return;const card=e.target.closest('.pcard-frame');if(!card||card.contains(e.relatedTarget))return;const v=card.querySelector('.vd-card-video');if(v){v.play().catch(()=>{});}});
-document.addEventListener('pointerout',e=>{const card=e.target.closest('.pcard-frame');if(!card||card.contains(e.relatedTarget))return;const v=card.querySelector('.vd-card-video');if(v)v.pause();});
+// ═══ Video demo chạy nền: chỉ tải khi thẻ nằm trên màn hình, rời đi thì gỡ ra ═══
+const VD=(()=>{
+  const net=navigator.connection||{};
+  // máy bật tiết kiệm dữ liệu, mạng 2G hoặc tắt hiệu ứng chuyển động: giữ ảnh bìa, không tự chạy
+  const lite=!!net.saveData||/2g$/.test(net.effectiveType||'')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const YT='https://www.youtube-nocookie.com';
+  const seen=new Map(); // khung video -> tỉ lệ đang hiển thị
+  let ready=false, timer=0;
+  const later=()=>{ clearTimeout(timer); timer=setTimeout(sync,250); };
+  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(seen.has(e.target)) seen.set(e.target,e.intersectionRatio); }); later(); },{threshold:[0,.6,1]});
+  const covered=()=>document.hidden||!!document.querySelector('.overlay.open,.modal-overlay.open,.pay-overlay.open,.myprods-ov.open,.prod-modal-ov.open,.policy-ov.open');
+
+  function start(box){
+    if(box.firstChild) return;
+    const src=box.dataset.src; let el;
+    if(box.dataset.vd==='youtube'){
+      el=document.createElement('iframe');
+      el.src=`${YT}/embed/${src}?autoplay=1&mute=1&loop=1&playlist=${src}&controls=0&playsinline=1&rel=0&disablekb=1&fs=0&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+      el.allow='autoplay; encrypted-media';
+      el.referrerPolicy='strict-origin-when-cross-origin';
+      el.title='Video demo';
+      el.addEventListener('load',()=>el.contentWindow?.postMessage(JSON.stringify({event:'listening',id:src}),YT));
+    }else{
+      el=document.createElement('video');
+      el.muted=el.loop=el.autoplay=el.playsInline=true;
+      el.addEventListener('playing',()=>box.classList.add('on'));
+      el.src=src;
+    }
+    el.className='vd-bg'; el.tabIndex=-1;
+    box.appendChild(el);
+  }
+  function stop(box){ if(box.firstChild){ box.classList.remove('on'); box.textContent=''; } }
+
+  function sync(){
+    const max=matchMedia('(max-width:700px)').matches?1:2;  // giới hạn số video chạy cùng lúc
+    for(const b of [...seen.keys()]) if(!b.isConnected){ io.unobserve(b); seen.delete(b); }
+    const want=(!ready||lite||covered())?[]:[...seen].filter(x=>x[1]>=.6).sort((a,b)=>b[1]-a[1]).slice(0,max).map(x=>x[0]);
+    seen.forEach((_,b)=>want.includes(b)?start(b):stop(b));
+  }
+  function scan(){
+    document.querySelectorAll('.vd-box').forEach(b=>{ if(!seen.has(b)){ seen.set(b,0); io.observe(b); } });
+    later();
+  }
+
+  // YouTube báo đang phát (state 1) thì mới hiện khung video, tránh chớp đen
+  addEventListener('message',e=>{
+    if(e.origin!==YT) return;
+    let d; try{ d=JSON.parse(e.data); }catch(_){ return; }
+    if(d?.info?.playerState!==1) return;
+    seen.forEach((_,b)=>{ if(b.firstChild?.contentWindow===e.source) b.classList.add('on'); });
+  });
+  document.addEventListener('visibilitychange',later);
+  addEventListener('DOMContentLoaded',()=>{
+    const detail=document.getElementById('prodModalOv');
+    // đóng trang chi tiết thì tắt hẳn video đang phát trong đó
+    new MutationObserver(()=>{ if(!detail.classList.contains('open')) document.querySelectorAll('#pmMedia iframe,#pmMedia video').forEach(n=>n.remove()); }).observe(detail,{attributes:true,attributeFilter:['class']});
+    const mo=new MutationObserver(later);
+    document.querySelectorAll('.overlay,.modal-overlay,.pay-overlay,.myprods-ov,.prod-modal-ov,.policy-ov').forEach(o=>mo.observe(o,{attributes:true,attributeFilter:['class']}));
+  });
+  // đợi trang tải xong rồi mới bắt đầu, để không làm chậm lúc mở web
+  const arm=()=>setTimeout(()=>{ ready=true; scan(); },1200);
+  if(document.readyState==='complete') arm(); else addEventListener('load',arm);
+  return {lite,scan};
+})();
 
 function renderProducts(){
   const g=document.getElementById('prodGrid');
@@ -4001,6 +4068,7 @@ function renderProducts(){
       </div>
     </div>`;
   }).join('');
+  VD.scan();
 }
 
 // Card click — zoom out effect then open detail
