@@ -1808,6 +1808,49 @@ footer{display:block !important;}
 [data-theme="dark"] .toast.info{background:#30291F!important;color:var(--accent)!important}
 [data-theme="dark"] ::selection{background:#655338;color:#fff}[data-theme="dark"] ::-webkit-scrollbar-track{background:var(--bg)}[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#45413A}
 [data-theme="dark"] .step-n{color:#655338}[data-theme="dark"] .badge-gs,.pcard-outer-price.free,.pd-mobile-price.free,.detail-price.free{color:#82D6B4}
+
+/* ═══ Thẻ sản phẩm: viền ánh sáng vàng + nhãn góc ═══ */
+@property --vd-ang { syntax:'<angle>'; initial-value:0deg; inherits:false; }
+@keyframes vdRing { to { --vd-ang:360deg; } }
+.prod-grid .pcard-frame{border:0;border-radius:14px;box-shadow:0 0 0 1px rgba(214,175,106,.18),0 0 14px rgba(214,175,106,.22);}
+.prod-grid .pcard-frame::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:6;
+  background:conic-gradient(from var(--vd-ang),
+    rgba(214,175,106,.45) 0deg, #FFE7AE 35deg, #FFF8E2 45deg, rgba(214,175,106,.45) 100deg,
+    rgba(214,175,106,.45) 180deg, #FFE7AE 215deg, #FFF8E2 225deg, rgba(214,175,106,.45) 280deg, rgba(214,175,106,.45) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+          mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:vdRing 5s linear infinite;
+}
+.prod-grid .pcard-frame:hover{box-shadow:0 0 0 1px rgba(255,224,160,.45),0 0 26px rgba(230,190,110,.5);}
+.prod-grid .pcard-frame:hover::after{animation-duration:2.2s;}
+@media (prefers-reduced-motion:reduce){ .prod-grid .pcard-frame::after{animation:none;} }
+
+.prod-grid .pcard-frame .badge-row{top:0;left:0;right:0;align-items:flex-start;}
+.prod-grid .pcard-frame .badge-row>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;}
+.prod-grid .pcard-frame .badge-row>div:last-child{align-items:flex-end;}
+.prod-grid .pcard-frame .badge-row>div>div{
+  --bg:linear-gradient(135deg,#FFF0C4 0%,#E9C578 45%,#C0934A 100%);--ink:#241A08;
+  position:relative;isolation:isolate;display:flex;align-items:center;gap:4px;margin:0;height:22px;white-space:nowrap;
+  font-size:9px;line-height:1;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
+  padding:0 17px 0 12px;color:var(--ink)!important;background:var(--bg)!important;border:0;border-radius:0;box-shadow:none;
+  clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);overflow:hidden;
+}
+.prod-grid .pcard-frame .badge-row>div:last-child>div{padding:0 12px 0 17px;clip-path:polygon(0 0,100% 0,100% 100%,9px 100%);}
+.prod-grid .pcard-frame .badge-row>div>div i{font-size:10px;line-height:1;}
+/* vệt sáng lướt qua tem */
+.prod-grid .pcard-frame .badge-row>div>div::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);animation:vdShine 4s ease-in-out infinite;}
+@keyframes vdShine{0%,55%{left:-60%}85%,100%{left:140%}}
+.prod-grid .pcard-frame .badge-row .badge-free{--bg:linear-gradient(135deg,#8CF2CC 0%,#35C79A 50%,#17916F 100%);--ink:#04241A;}
+.prod-grid .pcard-frame .badge-row .badge-hot{--bg:linear-gradient(135deg,#FF9A5C 0%,#F4503F 55%,#C9252F 100%);--ink:#fff;}
+/* bóng đổ theo đúng hình vát */
+.prod-grid .pcard-frame .badge-row>div{filter:drop-shadow(0 2px 5px rgba(0,0,0,.55));}
+@media (prefers-reduced-motion:reduce){ .prod-grid .pcard-frame .badge-row>div>div::after{animation:none;} }
+.prod-grid .pcard-frame .pcard-vchip{
+  right:0;bottom:0;font-size:8.5px;line-height:1;padding:5px 9px 5px 8px;border-radius:9px 0 0 0;
+  background:rgba(17,17,18,.86);color:#E9E2D2;border:solid rgba(230,201,138,.45);border-width:1px 0 0 1px;backdrop-filter:none;
+}
 </style>
 </head>
 <body>
