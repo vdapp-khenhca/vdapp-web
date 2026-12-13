@@ -2878,6 +2878,7 @@ footer{display:block !important;}
                   <i class="bi bi-images"></i> Chọn nhiều ảnh
                 </label>
                 <input type="file" id="pImagesFile" accept="image/*" multiple style="display:none;">
+                <button type="button" onclick="pickFromLibrary()" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--surface2);border:1px solid var(--border-gold);color:var(--gold);border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;font-family:var(--font);margin-left:6px;vertical-align:middle;"><i class="bi bi-cloud-check-fill"></i> Chọn từ thư viện cloud</button>
                 <span style="font-size:12px;color:var(--text3);margin-left:10px;">Có thể chọn nhiều ảnh cùng lúc · Kéo để sắp xếp</span>
               </div>
               <div id="imagesPreview" style="display:flex;gap:8px;flex-wrap:wrap;min-height:60px;padding:8px;background:var(--input-bg);border:1px dashed var(--border);border-radius:10px;"></div>
@@ -3090,6 +3091,22 @@ footer{display:block !important;}
         </div>
 
         <!-- Bank Settings -->
+        <!-- THƯ VIỆN ẢNH MẪU -->
+        <div class="aform" style="margin-bottom:20px;">
+          <div class="aform-title"><i class="bi bi-cloud-check-fill" style="color:var(--gold)"></i> Thư viện ảnh mẫu</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.7;">
+            Tải lên một lần, dùng lại cho mọi sản phẩm. Ảnh được đánh dấu <strong>Tự thêm</strong> sẽ có sẵn trong phần ảnh mô tả mỗi khi đăng sản phẩm mới.
+          </div>
+          <div id="libList" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <label for="libFiles" style="text-transform:none;letter-spacing:0;margin:0;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--gold-pale);border:1px solid var(--border-gold);color:var(--gold);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
+              <i class="bi bi-cloud-upload-fill"></i> Tải ảnh mẫu lên
+            </label>
+            <input type="file" id="libFiles" accept="image/*" multiple style="display:none;" onchange="addLibraryFiles(this)">
+            <button type="button" onclick="addLibraryFromProducts()" style="padding:8px 16px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:6px;"><i class="bi bi-images"></i> Lấy từ ảnh đã đăng</button>
+          </div>
+        </div>
+
         <!-- PROMO SLIDESHOW MANAGER -->
         <div class="aform" style="margin-bottom:20px;">
           <div class="aform-title"><i class="bi bi-collection-play-fill" style="color:var(--gold)"></i> Slideshow khuyến mãi / App mới</div>
@@ -3737,10 +3754,10 @@ async function updateOrderRemote(id, updates){
     if(error) console.warn('[updateOrder]', error.message);
   }catch(e){ console.warn('[updateOrder] failed:', e.message); }
 }
-async function uploadImageToDrive(file, productId, onProgress){
+async function uploadImageToDrive(file, productId, onProgress, maxSize=800){
   // Upload ảnh lên Supabase Storage (bucket: product-images) — thay cho Google Drive
   if (onProgress) onProgress(10);
-  const blob = await _resizeImage(file, 800, 0.82);
+  const blob = await _resizeImage(file, maxSize, 0.82);
   if (onProgress) onProgress(40);
   const res = await fetch(FN_URL+'upload-image?folder='+encodeURIComponent(productId||'misc'), {
     method:'POST', headers: authHeaders({ 'Content-Type':'image/jpeg' }), body: blob
@@ -4975,6 +4992,7 @@ function showAdView(id,btn){
   const titles={dashboard:'Dashboard','products-view':'Danh sách sản phẩm','add-product':'Thêm sản phẩm','orders-view':'Đơn hàng',accounts:'Quản lý tài khoản',analytics:'Thống kê truy cập','email-marketing':'Email & Marketing',profile:'Thông tin & Cài đặt'};
   document.getElementById('adminPageTitle').textContent=titles[id]||'';
   if(id==='dashboard') renderAdminDash();
+  if(id==='add-product') applyDefaultImages();
 }
 
 function refreshPendingBadge(){
@@ -5315,6 +5333,8 @@ function clearProductForm(){
   document.getElementById('pBadge').value='';
   document.getElementById('pName').dataset.editId='';
   if(quillEditorInst) quillEditorInst.setText('');
+  _pendingImages=[]; _defaultsTouched=false;
+  _updateImagesPreviewUI(); applyDefaultImages();
 }
 
 function renderAdminOrders(){
@@ -5518,6 +5538,7 @@ function loadSettingsToForm(){
   // Load promos
   try{ PROMOS=(typeof SETTINGS.promos==='string')?JSON.parse(SETTINGS.promos):(SETTINGS.promos||[]); }catch(e){ PROMOS=[]; }
   renderPromoAdminList();
+  renderLibraryPanel();
 }
 
 function renderPromoAdminList(){
@@ -5840,6 +5861,99 @@ window.addEventListener('DOMContentLoaded',async ()=>{
 
 let _pendingImages = []; // [{url, file, uploading}]
 
+// ═══ THƯ VIỆN ẢNH MẪU: ảnh đã ở trên cloud, chỉ dùng lại đường link ═══
+let _defaultsTouched=false;   // người đăng đã tự bỏ / sắp xếp ảnh thì không tự chèn lại
+function getLibrary(){
+  try{ const v=SETTINGS.imageLibrary, a=typeof v==='string'?JSON.parse(v):v;
+    return Array.isArray(a)?a.filter(x=>x&&productSafeImage(x.url)):[]; }catch(e){ return []; }
+}
+async function saveLibrary(list){
+  const before=SETTINGS.imageLibrary;
+  SETTINGS.imageLibrary=JSON.stringify(list);
+  const { error }=await sb.from('settings').upsert([{key:'imageLibrary',value:SETTINGS.imageLibrary}],{onConflict:'key'});
+  if(error){ SETTINGS.imageLibrary=before; showToast('Không lưu được thư viện ảnh lên Supabase','error'); }
+  renderLibraryPanel();
+  return !error;
+}
+function renderLibraryPanel(){
+  const box=document.getElementById('libList'); if(!box) return;
+  const list=getLibrary();
+  box.innerHTML=list.length?list.map((x,i)=>`
+    <div style="width:130px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--bg2);position:relative;">
+      <img src="${escHtml(x.url)}" loading="lazy" alt="" style="width:100%;height:110px;object-fit:contain;display:block;background:var(--bg3);cursor:zoom-in;" onclick="window.open(this.src,'_blank','noopener')">
+      <button type="button" onclick="removeLibrary(${i})" title="Bỏ khỏi thư viện" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(232,64,64,.9);color:#fff;cursor:pointer;">×</button>
+      <label style="display:flex;gap:6px;align-items:center;padding:7px 8px;margin:0;font-size:11px;text-transform:none;letter-spacing:0;cursor:pointer;"><input type="checkbox" style="width:auto;margin:0;padding:0;" ${x.auto?'checked':''} onchange="setLibraryAuto(${i},this.checked)"> Tự thêm</label>
+    </div>`).join(''):'<div style="padding:14px;color:var(--text3);font-size:13px;border:1px dashed var(--border);border-radius:10px;width:100%;text-align:center;">Chưa có ảnh mẫu</div>';
+}
+function setLibraryAuto(i,on){ const list=getLibrary(); if(list[i]){ list[i].auto=on; saveLibrary(list); } }
+async function removeLibrary(i){
+  const list=getLibrary(); if(!list[i]) return;
+  if(!(await uiConfirm('Bỏ ảnh này khỏi thư viện? Sản phẩm đang dùng ảnh vẫn giữ nguyên.'))) return;
+  list.splice(i,1); saveLibrary(list);
+}
+async function addLibraryFiles(input){
+  const files=Array.from(input.files); if(!files.length) return;
+  const urls=[];
+  for(let i=0;i<files.length;i++){
+    showLoading(`Đang tải ảnh ${i+1}/${files.length}...`);
+    try{ urls.push(await uploadImageToDrive(files[i],'library',null,1600)); }
+    catch(e){ showToast('Tải ảnh '+(i+1)+' thất bại: '+e.message,'error'); }
+  }
+  hideLoading(); input.value='';
+  if(urls.length && await saveLibrary([...getLibrary(), ...urls.map(url=>({url,auto:true}))])) showToast('Đã lưu '+urls.length+' ảnh vào thư viện','success');
+}
+function productImageUrls(){
+  return [...new Set(PRODUCTS.flatMap(p=>[...(p.images||[]), p.imgUrl]).filter(u=>productSafeImage(u)))];
+}
+function addLibraryFromProducts(){
+  const have=new Set(getLibrary().map(x=>x.url));
+  openImagePicker({groups:[['Ảnh đã đăng ở sản phẩm', productImageUrls()]], used:have, okText:'Lưu vào thư viện',
+    onOk:async urls=>{ if(await saveLibrary([...getLibrary(), ...urls.map(url=>({url,auto:true}))])) showToast('Đã lưu '+urls.length+' ảnh vào thư viện','success'); }});
+}
+function pickFromLibrary(){
+  const lib=getLibrary().map(x=>x.url);
+  openImagePicker({groups:[['Ảnh mẫu trong thư viện', lib], ['Ảnh đã đăng ở sản phẩm khác', productImageUrls().filter(u=>!lib.includes(u))]],
+    used:new Set(_pendingImages.map(i=>i.url)), okText:'Thêm vào sản phẩm',
+    onOk:urls=>{ urls.forEach(url=>_pendingImages.push({url,file:null,uploading:false})); _defaultImagesLast(); _updateImagesPreviewUI(); }});
+}
+function openImagePicker({groups,used,okText,onOk}){
+  document.getElementById('imgPicker')?.remove();
+  const picked=[];
+  const ov=document.createElement('div'); ov.id='imgPicker';
+  ov.style.cssText='position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px;';
+  const tile=u=>{ const has=used.has(u); return `<button type="button" data-u="${escHtml(u)}" ${has?'disabled':''} style="position:relative;width:130px;height:110px;padding:0;border:2px solid var(--border);border-radius:10px;overflow:hidden;background:var(--bg3);cursor:${has?'default':'pointer'};opacity:${has?.4:1};"><img src="${escHtml(u)}" loading="lazy" alt="" style="width:100%;height:100%;object-fit:contain;"><span style="position:absolute;top:4px;left:4px;min-width:20px;padding:2px 6px;border-radius:10px;background:var(--gold);color:#17181A;font-size:11px;font-weight:800;display:${has?'block':'none'};">${has?'Đã có':''}</span></button>`; };
+  ov.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Thư viện ảnh" style="background:var(--bg2);border:1px solid var(--border-gold);border-radius:14px;width:min(760px,100%);max-height:85vh;display:flex;flex-direction:column;">
+    <div style="padding:14px 18px;border-bottom:1px solid var(--border);font-weight:700;">Thư viện ảnh trên cloud</div>
+    <div style="padding:14px 18px;overflow:auto;">${groups.map(([name,urls])=>`<div style="font-size:12px;color:var(--text2);font-weight:600;margin:0 0 8px;">${name}</div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;">${urls.length?urls.map(tile).join(''):'<span style="color:var(--text3);font-size:12px;">Chưa có ảnh. Tải ảnh mẫu lên ở mục Thông tin.</span>'}</div>`).join('')}</div>
+    <div style="padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;">
+      <button type="button" data-act="close" class="abtn sm">Huỷ</button>
+      <button type="button" data-act="ok" class="btn-asave" disabled>${okText}</button>
+    </div></div>`;
+  ov.addEventListener('click',e=>{
+    if(e.target===ov || e.target.closest('[data-act="close"]')) return ov.remove();
+    if(e.target.closest('[data-act="ok"]')){ ov.remove(); onOk(picked); return; }
+    const t=e.target.closest('[data-u]'); if(!t||t.disabled) return;
+    const k=picked.indexOf(t.dataset.u);
+    if(k<0) picked.push(t.dataset.u); else picked.splice(k,1);
+    ov.querySelectorAll('[data-u]:not([disabled])').forEach(b=>{ const n=picked.indexOf(b.dataset.u), sp=b.querySelector('span');
+      b.style.borderColor=n<0?'var(--border)':'var(--gold)'; sp.style.display=n<0?'none':'block'; sp.textContent=n+1; });
+    const ok=ov.querySelector('[data-act="ok"]'); ok.disabled=!picked.length; ok.textContent=picked.length?`${okText} (${picked.length})`:okText;
+  });
+  document.body.appendChild(ov);
+}
+// ảnh mẫu tự thêm luôn nằm sau ảnh riêng của sản phẩm
+function _defaultImagesLast(){
+  if(_defaultsTouched || _pendingImages.some(i=>i.uploading)) return;
+  _pendingImages=[..._pendingImages.filter(i=>!i.auto), ..._pendingImages.filter(i=>i.auto)];
+}
+function applyDefaultImages(){
+  const name=document.getElementById('pName');
+  if(!name || name.dataset.editId || _defaultsTouched || _pendingImages.some(i=>!i.auto)) return;
+  _pendingImages=getLibrary().filter(x=>x.auto).map(x=>({url:x.url,file:null,uploading:false,auto:true}));
+  _updateImagesPreviewUI();
+}
+
+
 function renderImagesPreview(urls){
   _pendingImages = (urls||[]).map(u => ({url:u, file:null, uploading:false}));
   _updateImagesPreviewUI();
@@ -5865,7 +5979,7 @@ function _updateImagesPreviewUI(){
            </div>`
         : `<img src="${img.url}" style="width:100%;height:100%;object-fit:cover;">`
       }
-      ${i===0 ? '<span style="position:absolute;top:3px;left:3px;background:var(--gold);color:#000;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;">THUMB</span>' : ''}
+      ${img.auto ? '<span style="position:absolute;top:3px;left:3px;background:#2E9E7E;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;">MẪU</span>' : i===0 ? '<span style="position:absolute;top:3px;left:3px;background:var(--gold);color:#000;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;">THUMB</span>' : ''}
       <button onclick="removeImage(${i})" style="position:absolute;top:2px;right:2px;width:18px;height:18px;background:rgba(232,64,64,.9);border:none;border-radius:50%;color:#fff;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;">×</button>
       <div style="position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:9px;color:rgba(255,255,255,.7);">⠿ ${i+1}</div>
     </div>`).join('');
@@ -5882,7 +5996,7 @@ function _updateImagesPreviewUI(){
       if(dragIdx === null || dragIdx === dropIdx) return;
       const moved = _pendingImages.splice(dragIdx, 1)[0];
       _pendingImages.splice(dropIdx, 0, moved);
-      dragIdx = null;
+      dragIdx = null; _defaultsTouched = true;
       _updateImagesPreviewUI();
       _syncImagesHidden();
     });
@@ -5898,6 +6012,7 @@ function _syncImagesHidden(){
 }
 
 function removeImage(idx){
+  _defaultsTouched = true;
   _pendingImages.splice(idx, 1);
   _updateImagesPreviewUI();
 }
@@ -6076,6 +6191,8 @@ document.addEventListener('change', async e => {
       }
       _updateImagesPreviewUI();
     }));
+    _defaultImagesLast(); _updateImagesPreviewUI();
+    e.target.value='';
     showToast('✅ Đã upload '+files.length+' ảnh','success');
   }
 });
