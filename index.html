@@ -2765,6 +2765,7 @@ footer{display:block !important;}
           <label class="grow">Người mua<input type="search" id="dashBuyer" placeholder="Tên, SĐT, email hoặc mã đơn" autocomplete="off" oninput="admFilterChange('dash')"></label>
           <label>Trạng thái đơn<select id="dashStatus" onchange="admFilterChange('dash')">
             <option value="">Tất cả</option><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Từ chối</option></select></label>
+          <label>Loại đơn<select id="dashPay" onchange="admFilterChange('dash')"><option value="">Tất cả</option><option value="paid">Có phí</option><option value="free">Miễn phí</option></select></label>
           <label>Link tải<select id="dashLink" onchange="admFilterChange('dash')">
             <option value="">Tất cả</option><option value="has">Đã trả link</option><option value="sent">Đã gửi email link</option><option value="none">Chưa trả link</option></select></label>
           <button class="abtn" onclick="admResetFilter('dash')"><i class="bi bi-x-lg"></i> Xoá lọc</button>
@@ -2918,6 +2919,7 @@ footer{display:block !important;}
           <label class="grow">Người mua<input type="search" id="ordBuyer" placeholder="Tên, SĐT, email hoặc mã đơn" autocomplete="off" oninput="admFilterChange('ord')"></label>
           <label>Trạng thái đơn<select id="ordStatus" onchange="admFilterChange('ord')">
             <option value="">Tất cả</option><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Từ chối</option></select></label>
+          <label>Loại đơn<select id="ordPay" onchange="admFilterChange('ord')"><option value="">Tất cả</option><option value="paid">Có phí</option><option value="free">Miễn phí</option></select></label>
           <label>Link tải<select id="ordLink" onchange="admFilterChange('ord')">
             <option value="">Tất cả</option><option value="has">Đã trả link</option><option value="sent">Đã gửi email link</option><option value="none">Chưa trả link</option></select></label>
           <button class="abtn" onclick="admResetFilter('ord')"><i class="bi bi-x-lg"></i> Xoá lọc</button>
@@ -3404,9 +3406,14 @@ const API = {
         return (data||[]).map(_prodFromRow);
       }
       if(action === 'getOrders'){
-        const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending:false });
-        if(error) throw error;
-        return (data||[]).map(_orderFromRow);
+        const all=[];
+        for(let from=0; ; from+=1000){
+          const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending:false }).order('id', { ascending:false }).range(from, from+999);
+          if(error) throw error;
+          all.push(...(data||[]));
+          if(!data || data.length<1000) break;
+        }
+        return all.map(_orderFromRow);
       }
       if(action === 'getAccounts'){
         const { data, error } = await sb.from('accounts').select('*');
@@ -4438,11 +4445,11 @@ function renderPmActions(p){
   let extraHtml = '';     // link phụ — chỉ hiện trên sidebar PC
 
   if(p.free){
-    let freeLink = p.downloadUrl || vl[p.versions?.[0]] || '#';
+    let freeLink = p.downloadUrl || vl[selVer] || vl[p.versions?.[0]] || '#';
     const convertedFree = toGSheetCopyLink(freeLink);
     const isGSheetLink = convertedFree !== freeLink;
     freeLink = convertedFree;
-    mainBtnHtml = `<a class="btn-buy-main download" href="${freeLink}" target="_blank">
+    mainBtnHtml = `<a class="btn-buy-main download" href="${freeLink}" target="_blank" onclick="recordFreeDownload('${p.id}')">
         <i class="bi bi-cloud-arrow-down-fill"></i> ${isGSheetLink?'Tạo bản sao miễn phí':'Tải xuống miễn phí'}
       </a>`;
   } else if(owned && dlUrl){
@@ -4692,6 +4699,26 @@ function ensureGuestAccount(email, phone){
   renderNavUser();
 }
 
+// Mỗi lần bấm tải sản phẩm miễn phí = một đơn 0 ₫ đã duyệt (bấm bao nhiêu tính bấy nhiêu)
+function recordFreeDownload(prodId){
+  const p=PRODUCTS.find(x=>String(x.id)===String(prodId)); if(!p || !p.free) return;
+  if(LS.get('is_admin_device')) return;                    // admin tải thử thì không tính
+  const vl=p.versionLinks||{}, ver=_activeVer||p.versions?.[0]||'';
+  const link=p.downloadUrl||vl[ver]||vl[p.versions?.[0]]||'';
+  if(!link) return;                                        // chưa có link thì không có gì để tải
+  const id=Date.now();
+  const order={
+    id, type:'product', name:p.name.includes('|')?p.name.split('|')[1].trim():p.name,
+    version:ver||'—', price:0,
+    buyer:currentUser ? (currentUser.name||currentUser.username) : 'Khách vãng lai',
+    phone:currentUser?.phone||'', email:currentUser?.email||'', _userId:currentUser?.username||'',
+    productId:p.id, note:'Tải miễn phí', orderCode:'DH'+String(id).slice(-6),
+    status:'approved', createdAt:new Date().toISOString(), downloadUrl:link, versionLinks:{}
+  };
+  ORDERS.push(order);
+  saveOrderRemote(order);
+}
+
 function createOrder(){
   if(PAY._orderCreated) return; // chống tạo trùng nếu bấm nhiều lần / quay lại bước trước rồi tiến tới
   const em=document.getElementById('pBuyerEmail').value.trim();
@@ -4904,7 +4931,7 @@ function admRange(p){
 }
 function admFilterOrders(p){
   const [from,to] = admRange(p);
-  const prod = admVal(p+'Product'), st = admVal(p+'Status'), link = admVal(p+'Link');
+  const prod = admVal(p+'Product'), st = admVal(p+'Status'), link = admVal(p+'Link'), pay = admVal(p+'Pay');
   const q = admVal(p+'Buyer').trim().toLowerCase();
   return ORDERS.filter(o=>{
     const t = orderTime(o);
@@ -4912,6 +4939,7 @@ function admFilterOrders(p){
     if(to && t>=to) return false;
     if(prod && String(o.productId||o.name)!==prod) return false;
     if(st && o.status!==st) return false;
+    if(pay && (pay==='paid') !== (Number(o.price)>0)) return false;
     const has = o.status==='approved' && !!o.downloadUrl;
     if(link==='has' && !has) return false;
     if(link==='sent' && !(has && o.linkSentAt)) return false;
@@ -4968,7 +4996,7 @@ async function admReload(btn){
   btn.disabled = false;
 }
 function admOpenOrders(){
-  ['Range','From','To','Product','Buyer','Status','Link'].forEach(x=>{
+  ['Range','From','To','Product','Buyer','Status','Pay','Link'].forEach(x=>{
     const a=document.getElementById('dash'+x), b=document.getElementById('ord'+x);
     if(a && b){ if(x==='Product') admFillProducts('ord'); b.value=a.value; }
   });
@@ -4985,6 +5013,7 @@ function linkStateHtml(o){
   if(o.status==='pending') return '<span style="color:var(--text3);">Chưa trả (chờ duyệt)</span>';
   if(!o.downloadUrl) return '<span style="color:#e84040;font-weight:700;">⚠ Thiếu link</span>';
   const u = safeUrl(o.downloadUrl);
+  if(!(Number(o.price)>0) && !o.linkSentAt) return `<span style="color:#2E9E7E;font-weight:700;">✓ Đã trả link</span><div class="asub">Miễn phí · tải trên web</div>${u?`<a href="${escHtml(u)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--gold);">Mở link</a>`:''}`;
   return `<span style="color:#2E9E7E;font-weight:700;">✓ Đã trả link</span>
     <div class="asub">${o.linkSentAt ? 'Email lúc '+formatDT(o.linkSentAt) : 'Có trên web · chưa ghi nhận email'}</div>
     ${u?`<a href="${escHtml(u)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--gold);">Mở link</a>`:''}`;
