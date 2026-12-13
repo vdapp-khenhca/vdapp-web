@@ -1277,6 +1277,8 @@ tr:hover td { background: var(--bg3); }
 }
 #pBuyerEmail:focus, #pBuyerPhone:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,106,.12); }
 #pBuyerEmail::placeholder, #pBuyerPhone::placeholder { color:var(--text3); }
+.pay-modal.no-qr .pay-single-right{display:none}
+.pay-modal.no-qr .pay-single-body{grid-template-columns:1fr}
 .pay-single-right {
   background: var(--bg2);
   border: 1px solid var(--border);
@@ -3267,7 +3269,7 @@ footer{display:block !important;}
 
         <div class="pay-note" style="margin-bottom:16px;">
           <i class="bi bi-info-circle-fill" style="color:var(--gold);"></i>
-          Sau khi chuyển khoản, nhấn <strong>"Xác nhận đã chuyển khoản"</strong> để gửi đơn hàng. Admin sẽ duyệt và gửi file trong <strong>15–30 phút</strong> (hoặc tự động duyệt nếu hệ thống nhận diện được giao dịch).
+          Nhập Gmail và số điện thoại, rồi nhấn <strong>"Tạo đơn &amp; hiện mã QR"</strong> để thanh toán. Đơn được <strong>tự động duyệt</strong> khi nhận đủ tiền đúng nội dung; nếu chưa, admin sẽ duyệt trong <strong>15–30 phút</strong>.
         </div>
 
         <label style="display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--text2);line-height:1.6;margin-bottom:14px;cursor:pointer;">
@@ -4699,7 +4701,7 @@ function renderPaySingle(){
   document.querySelectorAll('.pay-single-left > *:not(#paySingleWait)').forEach(function(el){el.style.display='';});
   document.getElementById('paySingleSubmitBtn').style.display = 'flex';
   document.getElementById('paySingleSubmitBtn').disabled = false;
-  document.getElementById('paySingleSubmitBtn').innerHTML = '<i class="bi bi-check-circle-fill"></i> Xác nhận đăng ký';
+  document.getElementById('paySingleSubmitBtn').innerHTML = paySubmitLabel();
 
   // Version box — chỉ hiện cho sản phẩm có nhiều phiên bản
   const vBox = document.getElementById('payVersionBox');
@@ -4715,6 +4717,8 @@ function renderPaySingle(){
     vBox.style.display = 'none';
   }
 
+  // chưa tạo đơn thì chưa cho thấy QR: khách trả tiền trước khi có đơn là mất dấu
+  document.querySelector('#payOverlay .pay-modal').classList.add('no-qr');
   renderPlanBox();
   const _ag=document.getElementById('payAgree'); if(_ag) _ag.checked=false;
   updatePaySinglePrice();
@@ -4765,6 +4769,9 @@ function updateEmailNotice(){
   }
 }
 
+function paySubmitLabel(){
+  return PAY.price>0 ? '<i class="bi bi-qr-code"></i> Tạo đơn &amp; hiện mã QR' : '<i class="bi bi-check-circle-fill"></i> Xác nhận đăng ký';
+}
 async function submitSingleOrder(){
   if(PAY._orderCreated) return;
   const em = document.getElementById('pBuyerEmail').value.trim();
@@ -4779,7 +4786,7 @@ async function submitSingleOrder(){
 
   if(!(await createOrder())){
     btn.disabled = false;
-    btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Xác nhận đăng ký';
+    btn.innerHTML = paySubmitLabel();
     return;
   }
 
@@ -4798,7 +4805,7 @@ async function submitSingleOrder(){
     </div>
     <div style="display:flex;align-items:center;gap:8px;color:var(--text2);font-size:13px;">
       <div style="width:8px;height:8px;background:var(--gold);border-radius:50%;animation:pulse 1.5s infinite;"></div>
-      Đang chờ admin xác nhận thanh toán...
+      Quét mã QR để thanh toán. Hệ thống đang chờ nhận tiền...
     </div>`;
 
   if(amount===0){
@@ -4806,8 +4813,12 @@ async function submitSingleOrder(){
     return;
   }
 
+  // đơn đã có trên máy chủ → giờ mới hiện QR
+  document.querySelector('#payOverlay .pay-modal').classList.remove('no-qr');
+  buildPaySingleQR();
   startPayTimer();
   startGhostPoll(PAY._orderId);
+  document.querySelectorAll('#payOverlay, #payOverlay .pay-modal, #payOverlay .pay-single-body').forEach(el=>el.scrollTop=0);
 }
 
 // Mỗi lần bấm tải sản phẩm miễn phí = một đơn 0 ₫ đã duyệt (bấm bao nhiêu tính bấy nhiêu)
