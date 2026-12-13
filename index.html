@@ -1947,7 +1947,8 @@ footer{display:block !important;}
       <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
       Tiếp tục với Google
     </button>
-    <p style="font-size:11px;color:var(--text3);text-align:center;margin-top:16px;line-height:1.6;">
+    <p style="text-align:center;margin-top:14px;"><a href="#" onclick="event.preventDefault();openAdminLogin()" style="font-size:11px;color:var(--text3);">Đăng nhập quản trị bằng mật khẩu</a></p>
+    <p style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;line-height:1.6;">
       Chưa từng mua hàng? Cứ chọn sản phẩm và bấm "Mua ngay" — không cần đăng nhập trước.
     </p>
   </div>
@@ -1965,7 +1966,6 @@ footer{display:block !important;}
     <div class="login-err" id="adminLoginErr"></div>
     <div class="form-field"><label>Mật khẩu Admin</label><input type="text" name="username" autocomplete="username" value="admin" tabindex="-1" aria-hidden="true" readonly style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;"><input type="password" autocomplete="current-password" id="adminLoginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAdminLogin()"></div>
     <button class="btn-login-submit" onclick="doAdminLogin()"><i class="bi bi-shield-lock-fill"></i> Vào Admin</button>
-    <p style="text-align:center;margin-top:12px;font-size:12px;color:var(--text3);">Demo: <strong style="color:var(--gold)">admin123</strong></p>
   </div>
 </div>
 
@@ -2987,15 +2987,8 @@ footer{display:block !important;}
           <div class="aform-title">Thêm tài khoản người dùng</div>
           <div class="aform-grid">
             <div><label>Tên đăng nhập</label><input type="text" autocomplete="off" id="accUser" placeholder="user123"></div>
-            <div>
-              <label>Mật khẩu</label>
-              <div style="position:relative;">
-                <input type="password" autocomplete="new-password" id="accPass" placeholder="••••••••" style="padding-right:38px;width:100%;box-sizing:border-box;">
-                <button type="button" onclick="togglePassVis('accPass','eyeAccPass')" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:15px;"><i class="bi bi-eye-fill" id="eyeAccPass"></i></button>
-              </div>
-            </div>
             <div><label>Họ và tên</label><input type="text" id="accName" placeholder="Nguyễn Văn A"></div>
-            <div><label>Gmail (dùng để lấy lại mật khẩu)</label><input type="email" id="accEmail" placeholder="example@gmail.com"></div>
+            <div><label>Gmail (dùng để đăng nhập Google)</label><input type="email" id="accEmail" placeholder="example@gmail.com"></div>
             <div><label>Số điện thoại</label><input type="text" id="accPhone" placeholder="0901234567"></div>
             <div><label>Vai trò</label>
               <select id="accRole">
@@ -3013,7 +3006,7 @@ footer{display:block !important;}
           <div class="atable-head"><h3>Danh sách tài khoản</h3><span class="asub" id="afCount"></span></div>
           <div style="overflow-x:auto;">
           <table style="min-width:820px;"><thead><tr>
-            <th>Tên đăng nhập</th><th>Họ tên</th><th>Gmail</th><th>Mật khẩu</th><th>Vai trò</th><th>Hạng</th><th>Thao tác</th>
+            <th>Tên đăng nhập</th><th>Họ tên</th><th>Gmail</th><th>Đăng nhập bằng</th><th>Vai trò</th><th>Hạng</th><th>Thao tác</th>
           </tr></thead>
           <tbody id="accTable"></tbody></table>
           </div>
@@ -3039,13 +3032,6 @@ footer{display:block !important;}
             <div class="aform-full"><label>Giờ làm việc</label><input type="text" id="prHours" value="8:00 – 18:00, Thứ Hai đến Thứ Bảy (trừ ngày lễ)"></div>
             <div class="aform-full"><label>Địa chỉ</label><input type="text" id="prAddr" value="TP. Hồ Chí Minh, Việt Nam"></div>
             <div class="aform-full"><label>Mô tả website</label><textarea id="prDesc">Template Webapp & Google Sheets chuyên nghiệp, sẵn dùng ngay.</textarea></div>
-            <div>
-              <label>Mật khẩu Admin hiện tại</label>
-              <div style="position:relative;">
-                <input type="text" name="username" autocomplete="username" value="admin" tabindex="-1" aria-hidden="true" readonly style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;"><input type="password" autocomplete="current-password" id="adminPassInput" placeholder="admin123" style="padding-right:40px;width:100%;box-sizing:border-box;">
-                <button type="button" onclick="togglePassVis('adminPassInput','eyeAdmin')" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:15px;"><i class="bi bi-eye-fill" id="eyeAdmin"></i></button>
-              </div>
-            </div>
             <div>
               <label>Đổi mật khẩu mới (để trống = không đổi)</label>
               <div style="position:relative;">
@@ -3325,7 +3311,30 @@ footer{display:block !important;}
 const SUPABASE_URL = 'https://xnbcnrrcgkazmlexozzl.supabase.co'; // <-- Kiểm tra lại đúng chưa (Settings → General → Project URL)
 const SUPABASE_KEY = 'sb_publishable_dw7kprI5dNwj4OGO4Bw2Wg_fc8xhOhA';
 
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Phiên đăng nhập do máy chủ cấp; mọi quyền được Supabase kiểm tra theo mã này
+function sessionToken(){ try{ return localStorage.getItem('aa_token')||''; }catch(e){ return ''; } }
+function setSessionToken(t){ try{ t ? localStorage.setItem('aa_token',t) : localStorage.removeItem('aa_token'); }catch(e){} }
+// Khoá các đơn đặt trên máy này (khách không cần đăng nhập vẫn theo dõi được đơn của mình)
+function orderKeys(){ try{ return JSON.parse(localStorage.getItem('aa_okeys'))||[]; }catch(e){ return []; } }
+function newOrderKey(){
+  const k=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  try{ localStorage.setItem('aa_okeys', JSON.stringify([k,...orderKeys()].slice(0,30))); }catch(e){}
+  return k;
+}
+function authHeaders(h){
+  const t=sessionToken(), k=orderKeys();
+  if(t) h['x-vdapp-token']=t;
+  if(k.length) h['x-vdapp-orders']=k.join(',');
+  return h;
+}
+const FN_URL = SUPABASE_URL+'/functions/v1/';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global:{ fetch:(url,opts={})=>{
+  const h=new Headers(opts.headers||{});
+  Object.entries(authHeaders({})).forEach(([k,v])=>h.set(k,v));
+  return fetch(url,{...opts,headers:h});
+}}});
+// xoá bản cache cũ từng chứa mật khẩu và đơn hàng của người khác
+try{ ['aa_accounts','aa_orders','aa_settings'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
 
 // ── Đánh dấu phiên bản build — kiểm tra nhanh xem đang chạy bản Supabase mới hay bản Google Sheet cũ ──
 const BUILD_VERSION = 'supabase-v1 · ' + new Date().toISOString().slice(0,10);
@@ -3348,14 +3357,14 @@ const LS = {
 // ── Mapping: cột Supabase (snake_case) <-> object JS (camelCase) dùng trong toàn bộ UI ──
 function _accFromRow(r){
   return {
-    username:r.username, password:r.password, name:r.name, email:r.email, phone:r.phone,
+    username:r.username, name:r.name, email:r.email, phone:r.phone,
     role:r.role, memberType:r.member_type, memberExpiry:r.member_expiry,
     purchases:r.purchases||[], createdAt:r.created_at
   };
 }
 function _accToRow(a){
   return {
-    username:a.username, password:String(a.password), name:a.name||'', email:a.email||null,
+    username:a.username, name:a.name||'', email:a.email||null,
     phone:a.phone||'', role:a.role||'user', member_type:a.memberType||'free',
     member_expiry:a.memberExpiry||null, purchases:a.purchases||[]
   };
@@ -3373,7 +3382,7 @@ function _prodToRow(p){
   return {
     id:p.id, name:p.name||'', description:p.desc||'', price:p.price||0, type:p.type||'',
     tags:p.tags||'', image_url:p.imgUrl||p.image||'', versions:p.versions||[],
-    version_links:p.versionLinks||{}, changelog:p.changelog||[],
+    version_links:{}, changelog:p.changelog||[],   // link nằm ở bảng product_links
     icon:p.icon||'📦', badge:p.badge||'', is_free:!!p.free,
     images:p.images||[], desc_rich:p.descRich||'', video:p.video||''
   };
@@ -3403,7 +3412,10 @@ const API = {
       if(action === 'getProducts'){
         const { data, error } = await sb.from('products').select('*').order('created_at', { ascending:false });
         if(error) throw error;
-        return (data||[]).map(_prodFromRow);
+        const l = await sb.from('product_links').select('product_id,version_links');
+        if(l.error) throw l.error;
+        const links = new Map((l.data||[]).map(x=>[String(x.product_id), x.version_links||{}]));
+        return (data||[]).map(r=>({..._prodFromRow(r), versionLinks:links.get(String(r.id))||{}}));
       }
       if(action === 'getOrders'){
         const all=[];
@@ -3416,7 +3428,7 @@ const API = {
         return all.map(_orderFromRow);
       }
       if(action === 'getAccounts'){
-        const { data, error } = await sb.from('accounts').select('*');
+        const { data, error } = await sb.from('accounts').select('username,name,email,phone,role,member_type,member_expiry,purchases,created_at');
         if(error) throw error;
         return (data||[]).map(_accFromRow);
       }
@@ -3436,6 +3448,7 @@ const API = {
       if(action === 'saveProduct'){
         const { error } = await sb.from('products').upsert(_prodToRow(data));
         if(error) throw error;
+        await saveProductLinks([data]);
       } else if(action === 'saveAccount'){
         const { error } = await sb.from('accounts').upsert(_accToRow(data), { onConflict:'username' });
         if(error) throw error;
@@ -3452,7 +3465,6 @@ const API = {
         const row = {};
         if(data.memberType!==undefined) row.member_type = data.memberType;
         if(data.memberExpiry!==undefined) row.member_expiry = data.memberExpiry;
-        if(data.password!==undefined) row.password = String(data.password);
         if(data.purchases!==undefined){
           row.purchases = (typeof data.purchases === 'string') ? JSON.parse(data.purchases) : data.purchases;
         }
@@ -3467,9 +3479,9 @@ const API = {
         if(error) throw error;
       } else if(action === 'sendEmail' || action === 'sendResetEmail'){
         try{
-          const res = await fetch('https://xnbcnrrcgkazmlexozzl.supabase.co/functions/v1/send-email', {
+          const res = await fetch(FN_URL+'send-email', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({ email: data?.email || body.email, subject: data?.subject || body.subject, htmlBody: data?.htmlBody || body.htmlBody })
           });
           const j = await res.json();
@@ -3520,8 +3532,9 @@ let ACCOUNTS = [];
 let SETTINGS = {
   bankAcc:'25088888999999', bankOwner:'NGUYEN VAN DAM',
   bankName:'MB Bank – Quân Đội', bankNote:'Họ tên + SĐT + Tên sản phẩm',
-  qrUrl:'', driveFolder:'', adminPass:'admin123',
+  qrUrl:'', driveFolder:'',
 };
+let SALES = {};   // số lượt bán theo sản phẩm (công khai, không kèm người mua)
 let currentUser = null;
 let pFilter = 'all';
 let sortOrder = 'newest';
@@ -3618,28 +3631,28 @@ async function loadData(){
   // Hiện skeleton ngay — không block UI
   showProductSkeleton();
   try {
-    const [prods, orders, accs, settings] = await Promise.all([
+    const [prods, orders, accs, settings, me, sales] = await Promise.all([
       API.get('getProducts'), API.get('getOrders'),
       API.get('getAccounts'), API.get('getSettings'),
+      sb.rpc('whoami'), sb.rpc('sales_counts'),
     ]);
-    PRODUCTS  = (prods  && prods.length)  ? prods  : [];
-    ORDERS    = orders  || [];
-    ACCOUNTS  = (accs   && accs.length)   ? accs   : [];
-    if(!ACCOUNTS.find(a=>a.role==='admin')){
-      // Chưa có admin trong Supabase — tạo 1 tài khoản admin mặc định và lưu lên luôn
-      const adminAcc = {username:'admin',password:'admin123',name:'Nguyễn Văn Đảm',role:'admin',purchases:[],memberType:'free'};
-      ACCOUNTS.push(adminAcc);
-      API.post({action:'saveAccount', data:adminAcc}).catch(()=>{});
-    }
+    PRODUCTS  = prods  || [];
+    ORDERS    = orders || [];
+    ACCOUNTS  = accs   || [];
+    SALES     = sales.data || {};
     if(settings && Object.keys(settings).length) SETTINGS = {...SETTINGS, ...settings};
-    LS.set('products', PRODUCTS); LS.set('orders', ORDERS);
-    LS.set('accounts', ACCOUNTS); LS.set('settings', SETTINGS);
+    delete SETTINGS.adminPass;
+    LS.set('products', PRODUCTS.map(p=>p.free?p:{...p, versionLinks:{}}));
+    if(!me.error){
+      currentUser = me.data ? _accFromRow(me.data) : null;
+      if(!me.data) setSessionToken('');
+      else if(!ACCOUNTS.some(a=>a.username===currentUser.username)) ACCOUNTS.push(currentUser);
+    }
+    renderNavUser();
   } catch(err) {
     console.warn('Supabase load failed, using local cache:', err);
     _loadFromLocalStorage();
   }
-  const saved_user = LS.get('session');
-  if(saved_user){ const acc=ACCOUNTS.find(a=>a.username===saved_user.username); if(acc){currentUser=acc;renderNavUser();} }
   // Load promos
   renderCategories();
   try{ PROMOS = (typeof SETTINGS.promos==='string') ? JSON.parse(SETTINGS.promos) : (SETTINGS.promos||[]); }catch(e){ PROMOS=[]; }
@@ -3650,6 +3663,8 @@ async function loadData(){
     if(fav) fav.href=SETTINGS.logoUrl;
   }
 }
+// Sau khi đăng nhập / đăng xuất: tải lại đúng phần dữ liệu mình được xem
+async function refreshAfterAuth(){ await loadData(); renderProducts(); }
 
 function showProductSkeleton(){
   const g = document.getElementById('prodGrid');
@@ -3666,45 +3681,38 @@ function showProductSkeleton(){
 }
 function _loadFromLocalStorage(){
   const saved=LS.get('products'); PRODUCTS=(saved&&saved.length)?saved:DEFAULT_PRODUCTS;
-  ACCOUNTS=LS.get('accounts')||[{username:'admin',password:'admin123',name:'Nguyễn Văn Đảm',role:'admin',purchases:[]}];
-  ORDERS=LS.get('orders')||[];
-  const ss=LS.get('settings'); if(ss) SETTINGS={...SETTINGS,...ss};
-  const su=LS.get('session'); if(su){const a=ACCOUNTS.find(x=>x.username===su.username);if(a){currentUser=a;renderNavUser();}}
+}
+async function saveProductLinks(list){
+  const rows = list.map(p=>({ product_id:p.id, version_links:p.versionLinks||{}, copied:false }));
+  if(!rows.length) return;
+  const { error } = await sb.from('product_links').upsert(rows);
+  if(error) throw error;
 }
 async function saveProducts(){
-  LS.set('products',PRODUCTS);
   try{
-    const rows = PRODUCTS.map(_prodToRow);
-    const { error } = await sb.from('products').upsert(rows);
+    const { error } = await sb.from('products').upsert(PRODUCTS.map(_prodToRow));
     if(error) console.warn('[saveProducts]', error.message);
+    else await saveProductLinks(PRODUCTS.filter(p=>Object.keys(p.versionLinks||{}).length));
   }catch(e){ console.warn('[saveProducts]', e.message); }
 }
 async function saveAccounts(){
-  LS.set('accounts',ACCOUNTS);
   try{
     const rows = ACCOUNTS.map(_accToRow);
     const { error } = await sb.from('accounts').upsert(rows, { onConflict:'username' });
     if(error) console.warn('[saveAccounts]', error.message);
   }catch(e){ console.warn('[saveAccounts]', e.message); }
 }
-async function saveOrders(){ LS.set('orders',ORDERS); }
+async function saveOrders(){}
 async function saveSettings(){
-  LS.set('settings',SETTINGS);
+  delete SETTINGS.adminPass;
   try{
     const rows = Object.keys(SETTINGS).map(k => ({ key:k, value:SETTINGS[k] }));
     const { error } = await sb.from('settings').upsert(rows, { onConflict:'key' });
     if(error) console.warn('[saveSettings]', error.message);
   }catch(e){ console.warn('[saveSettings]', e.message); }
 }
-async function saveOrderRemote(order){
-  LS.set('orders',ORDERS);
-  try{
-    const { error } = await sb.from('orders').insert(_orderToRow(order));
-    if(error) console.warn('[saveOrder]', error.message);
-  }catch(e){ console.warn('[saveOrder] failed:', e.message); }
-}
+
 async function updateOrderRemote(id, updates){
-  LS.set('orders',ORDERS);
   try{
     const row = {};
     if('status' in updates) row.status = updates.status;
@@ -3720,18 +3728,14 @@ async function uploadImageToDrive(file, productId, onProgress){
   // Upload ảnh lên Supabase Storage (bucket: product-images) — thay cho Google Drive
   if (onProgress) onProgress(10);
   const blob = await _resizeImage(file, 800, 0.82);
-  const fileName = 'img_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)+'.jpg';
-  const path = String(productId||'misc') + '/' + fileName;
   if (onProgress) onProgress(40);
-  const { data, error } = await sb.storage.from('product-images').upload(path, blob, {
-    contentType: 'image/jpeg', upsert: true
+  const res = await fetch(FN_URL+'upload-image?folder='+encodeURIComponent(productId||'misc'), {
+    method:'POST', headers: authHeaders({ 'Content-Type':'image/jpeg' }), body: blob
   });
-  if (error) throw new Error('Upload thất bại: ' + error.message);
-  if (onProgress) onProgress(90);
-  const { data: pub } = sb.storage.from('product-images').getPublicUrl(path);
+  const j = await res.json().catch(()=>({}));
+  if (!res.ok || !j.url) throw new Error('Upload thất bại: ' + (j.error||res.status));
   if (onProgress) onProgress(100);
-  if (!pub || !pub.publicUrl) throw new Error('Không lấy được URL ảnh');
-  return pub.publicUrl;
+  return j.url;
 }
 
 
@@ -3814,24 +3818,27 @@ function closeLogin(){ document.getElementById('loginOverlay').classList.remove(
 
 function openAdminLogin(){ closeLogin(); document.getElementById('adminLoginOverlay').classList.add('open'); }
 
-function doAdminLogin(){
-  const p=document.getElementById('adminLoginPass').value;
-  if(p!==SETTINGS.adminPass){ document.getElementById('adminLoginErr').textContent='Mật khẩu không đúng'; return; }
+async function doAdminLogin(){
+  const inp=document.getElementById('adminLoginPass'), err=document.getElementById('adminLoginErr');
+  err.textContent='Đang kiểm tra...';
+  const { data, error } = await sb.rpc('admin_login', { p_password: inp.value });
+  if(error || !data || data.error){ err.textContent=data?.error || 'Không kết nối được máy chủ'; return; }
+  setSessionToken(data.token);
+  inp.value=''; err.textContent='';
   document.getElementById('adminLoginOverlay').classList.remove('open');
-  document.getElementById('adminLoginPass').value='';
-  // create admin user if not logged in
-  if(!currentUser){
-    const adm=ACCOUNTS.find(a=>a.role==='admin');
-    if(adm){ currentUser=adm; renderNavUser(); }
-  }
+  await refreshAfterAuth();
   openAdmin();
 }
 
-function logout(){
-  currentUser=null;
-  LS.set('session',null);
+async function endSession(){
+  try{ await sb.rpc('logout'); }catch(e){}
+  setSessionToken(''); currentUser=null; ORDERS=[]; ACCOUNTS=[];
   renderNavUser();
+  await refreshAfterAuth();
+}
+function logout(){
   hideUserDropdown();
+  endSession();
   showToast('Đã đăng xuất','info');
 }
 
@@ -4028,7 +4035,7 @@ function _renderHotProds(){
   stage.innerHTML = hotList.map((p, i) => {
     const sn  = p.name.includes('|') ? p.name.split('|')[1].trim() : p.name;
     const img = p.imgUrl || '';
-    const sold = ORDERS.filter(o=>String(o.productId)===String(p.id)&&o.status==='approved').length;
+    const sold = SALES[p.id] || 0;
     const tc = p.type==='webapp' ? 'var(--accent)' : '#2E9E7E';
     const rank = i < RANK_BADGES.length ? RANK_BADGES[i] : null;
     return `<div class="hcv-card" data-idx="${i}" onclick="_hotCoverClick(${i})"
@@ -4633,7 +4640,7 @@ function updateEmailNotice(){
   }
 }
 
-function submitSingleOrder(){
+async function submitSingleOrder(){
   if(PAY._orderCreated) return;
   const em = document.getElementById('pBuyerEmail').value.trim();
   if(!document.getElementById('payAgree').checked){ showToast('Vui lòng tích đồng ý Điều khoản trước khi tiếp tục','error'); return; }
@@ -4645,8 +4652,11 @@ function submitSingleOrder(){
   btn.disabled = true;
   btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Đang xử lý...';
 
-  ensureGuestAccount(em, ph);
-  createOrder();
+  if(!(await createOrder())){
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Xác nhận đăng ký';
+    return;
+  }
 
   const amount = PAY.price;
 
@@ -4674,31 +4684,6 @@ function submitSingleOrder(){
   startGhostPoll(PAY._orderId);
 }
 
-// Tự động tạo tài khoản "khách" theo Gmail nếu chưa có, hoặc dùng lại tài khoản cũ nếu Gmail đã tồn tại.
-// Không yêu cầu mật khẩu — chỉ dùng để gắn đơn hàng vào đúng người, xem lại qua Google Sign-In sau này.
-function ensureGuestAccount(email, phone){
-  let acc = ACCOUNTS.find(a => a.email && a.email.toLowerCase() === email.toLowerCase());
-  if(!acc){
-    let username = email.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g,'_');
-    if(ACCOUNTS.find(a=>a.username===username)) username = username+'_'+Math.floor(Math.random()*9000+1000);
-    acc = {
-      username, password: Math.random().toString(36).slice(2,12),
-      name: email.split('@')[0], phone, email,
-      role:'user', purchases:[],
-      createdAt: new Date().toLocaleDateString('vi-VN'),
-      memberType:'free', memberExpiry:null
-    };
-    ACCOUNTS.push(acc);
-    saveAccounts();
-  } else if(phone && acc.phone !== phone){
-    acc.phone = phone;
-    saveAccounts();
-  }
-  currentUser = acc;
-  LS.set('session', {username: acc.username});
-  renderNavUser();
-}
-
 // Mỗi lần bấm tải sản phẩm miễn phí = một đơn 0 ₫ đã duyệt (bấm bao nhiêu tính bấy nhiêu)
 function recordFreeDownload(prodId){
   const p=PRODUCTS.find(x=>String(x.id)===String(prodId)); if(!p || !p.free) return;
@@ -4716,49 +4701,39 @@ function recordFreeDownload(prodId){
     status:'approved', createdAt:new Date().toISOString(), downloadUrl:link, versionLinks:{}
   };
   ORDERS.push(order);
-  saveOrderRemote(order);
+  SALES[p.id]=(SALES[p.id]||0)+1;
+  sb.rpc('free_download', { p_id:id, p_product_id:p.id, p_version:ver }).then(({error})=>{ if(error) console.warn('[free_download]', error.message); });
 }
 
-function createOrder(){
-  if(PAY._orderCreated) return; // chống tạo trùng nếu bấm nhiều lần / quay lại bước trước rồi tiến tới
-  const em=document.getElementById('pBuyerEmail').value.trim();
-  const nm=currentUser?.name || em.split('@')[0] || 'Khách';
-  const ph=document.getElementById('pBuyerPhone').value.trim()||'—';
+async function createOrder(){
+  if(PAY._orderCreated) return true; // chống tạo trùng
+  if(PAY._creating) return false;
+  PAY._creating = true;
   const orderId=PAY._orderId || Date.now();      // dùng mã đã sinh khi mở modal
-  const orderCode=PAY._orderCode || ('DH'+String(orderId).slice(-6));
-  const _prod = PRODUCTS.find(x=>String(x.id)===String(PAY.productId));
-  const _versionLinks = _prod?.versionLinks || {};
-  const _autoLink = _versionLinks[PAY.selectedVer] || '';
-  const order={
-    id:orderId, type:PAY.type, name:PAY.name,
-    version:PAY.selectedVer||'—', price:PAY.price,
-    buyer:nm, phone:ph, email:em, _userId:currentUser?.username||'',
-    productId:PAY.productId||null,
-    note:`APPAUTO ${orderCode}`, orderCode:orderCode,
-    status:'pending', createdAt:new Date().toLocaleString('vi-VN'),
-    downloadUrl:_autoLink,
-    versionLinks:_versionLinks,
-  };
+  const key=newOrderKey();
+  const { data, error } = await sb.rpc('create_order', {
+    p_id:orderId, p_type:PAY.type, p_product_id:PAY.type==='plan'?null:PAY.productId,
+    p_version:PAY.type==='plan'?null:(PAY.selectedVer||null),
+    p_plan:PAY.type==='plan'?PAY.planId:null, p_months:PAY.type==='plan'?PAY.months:null,
+    p_email:document.getElementById('pBuyerEmail').value.trim(),
+    p_phone:document.getElementById('pBuyerPhone').value.trim(), p_guest_key:key
+  });
+  PAY._creating = false;
+  if(error){
+    showToast(error.code==='P0001' ? error.message : 'Không tạo được đơn, vui lòng thử lại','error');
+    return false;
+  }
+  const order=_orderFromRow(data);
+  if(order.price!==PAY.price){ PAY.price=order.price; updatePaySinglePrice(); buildPaySingleQR(); }  // giá của máy chủ là giá đúng
   ORDERS.push(order);
-  LS.set('orders',ORDERS);
-  saveOrderRemote(order); // async, fire-and-forget
   watchOrderId(orderId);  // SyncEngine bắt đầu theo dõi ngay
   PAY._orderCreated = true;
   PAY._orderId = orderId;
   PAY._orderCode = 'DH'+String(orderId).slice(-6); // dùng để SePay đối chiếu tự động
-
-  // Register purchase for user
-  if(currentUser){
-    const acc=ACCOUNTS.find(a=>a.username===currentUser.username);
-    if(acc){
-      if(!acc.purchases) acc.purchases=[];
-      acc.purchases.push({productId:PAY.productId,orderId,status:'pending',downloadUrl:''});
-      saveAccounts(); currentUser=acc;
-    }
-  }
-
   refreshPendingBadge();
-  notifyAdminNewOrder(order);
+  fetch(FN_URL+'send-email', { method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ type:'new_order', id:orderId, key }) }).catch(()=>{});   // máy chủ báo cho admin
+  return true;
 }
 
 function copyText(elId){
@@ -4781,8 +4756,8 @@ function openMyProds(){
   // Sync ngầm và re-render nếu có thay đổi
   if(API_URL && !API_URL.includes('PASTE_YOUR')){
     Promise.all([API.get('getOrders'), API.get('getAccounts')]).then(([freshOrders, freshAccs])=>{
-      ORDERS = freshOrders; LS.set('orders', ORDERS);
-      ACCOUNTS = freshAccs; LS.set('accounts', ACCOUNTS);
+      ORDERS = freshOrders;
+      ACCOUNTS = freshAccs;
       const upd = ACCOUNTS.find(a=>a.username===currentUser.username);
       if(upd) currentUser=upd;
       _renderMyProds(); // re-render sau khi sync
@@ -4878,7 +4853,7 @@ function openAdmin(){
     quillEditorInst.on('text-change',()=>{ document.getElementById('pDesc').value=quillEditorInst.root.innerHTML; });
   }
 }
-function logoutAdmin(){ document.getElementById('adminPanel').classList.remove('open'); currentUser=null; LS.set('session',null); renderNavUser(); showToast('Đã đăng xuất admin','info'); }
+function logoutAdmin(){ document.getElementById('adminPanel').classList.remove('open'); endSession(); showToast('Đã đăng xuất admin','info'); }
 
 function showAdView(id,btn){
   document.querySelectorAll('.admin-view').forEach(v=>v.classList.remove('active'));
@@ -4987,7 +4962,7 @@ async function admReload(btn){
   try{
     const [prods,orders,accs] = await Promise.all([API.get('getProducts'), API.get('getOrders'), API.get('getAccounts')]);
     PRODUCTS=prods; ORDERS=orders; ACCOUNTS=accs;
-    LS.set('products',PRODUCTS); LS.set('orders',ORDERS); LS.set('accounts',ACCOUNTS);
+    LS.set('products',PRODUCTS);
     renderAdminDash(); renderAdminOrders(); renderAdminProds(); renderAccTable(); refreshPendingBadge();
     if(document.getElementById('view-analytics').classList.contains('active')) renderAnalytics();
     if(document.getElementById('view-email-marketing').classList.contains('active')) renderEmailMarketing();
@@ -5280,10 +5255,9 @@ async function approveOrder(id){
   const o=ORDERS.find(x=>String(x.id)===String(id)); if(!o) return;
   o.status='approved';
   if(!o.downloadUrl){
-    const vl = (typeof o.versionLinks==='object' && o.versionLinks) ? o.versionLinks : {};
+    const vl = PRODUCTS.find(p=>String(p.id)===String(o.productId))?.versionLinks || {};
     o.downloadUrl = vl[o.version] || '';
   }
-  LS.set('orders', ORDERS);
   updateOrderRemote(id, {status:'approved', downloadUrl:o.downloadUrl});
   // Nâng cấp memberType nếu là gói hội viên — không còn ghi accounts.purchases nữa,
   // vì orders là nguồn sự thật duy nhất cho quyền sở hữu sản phẩm
@@ -5291,7 +5265,6 @@ async function approveOrder(id){
     const acc = ACCOUNTS.find(a=>a.username===o._userId);
     if(acc){
       _applyPlanToAccount(acc, o);
-      LS.set('accounts', ACCOUNTS);
       if(API_URL&&!API_URL.includes('PASTE_YOUR')){
         API.post({action:'updateAccount', username:acc.username,
           data:{memberType:acc.memberType, memberExpiry:acc.memberExpiry||null}}).catch(()=>{});
@@ -5307,7 +5280,6 @@ async function rejectOrder(id){
   if(!(await uiConfirm('Từ chối đơn hàng này?'))) return;
   const o=ORDERS.find(x=>String(x.id)===String(id)); if(!o) return;
   o.status='rejected';
-  LS.set('orders', ORDERS);
   updateOrderRemote(id, {status:'rejected'}); // fire & forget
   renderAdminOrders(); renderAdminDash(); refreshPendingBadge();
   showToast('Đã từ chối đơn hàng','info');
@@ -5323,12 +5295,6 @@ async function setDownloadUrl(id,url){
   }
   o.downloadUrl=url;
   await updateOrderRemote(id, {downloadUrl:url});
-  const acc=ACCOUNTS.find(a=>a.username===o._userId);
-  if(acc&&acc.purchases){
-    const pu=acc.purchases.find(p=>p.orderId===id);
-    if(pu){ pu.downloadUrl=url; }
-    await saveAccounts();
-  }
   renderAdminOrders(); renderAdminDash();
   showToast('Đã cập nhật link tải','success');
 }
@@ -5342,20 +5308,7 @@ function renderAccTable(){
     <td style="font-weight:600;">${escHtml(a.username)}</td>
     <td>${escHtml(a.name||'—')}</td>
     <td style="font-size:12px;color:var(--text2);">${escHtml(a.email||'—')}</td>
-    <td>
-      <div style="display:flex;align-items:center;gap:5px;">
-        <input type="text" value="${escHtml(a.password||'')}" id="pw_${escHtml(a.username)}"
-          style="width:110px;padding:5px 8px;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:16px;font-family:var(--font);">
-        <button onclick="resetUserPass('${escHtml(a.username)}')" title="Cấp lại mật khẩu ngẫu nhiên"
-          style="padding:5px 8px;background:rgba(230,201,138,.1);border:1px solid rgba(230,201,138,.3);color:var(--accent);border-radius:6px;font-size:11px;cursor:pointer;font-family:var(--font);white-space:nowrap;">
-          <i class="bi bi-arrow-repeat"></i> Cấp lại
-        </button>
-        <button onclick="saveUserPass('${escHtml(a.username)}')" title="Lưu mật khẩu"
-          style="padding:5px 8px;background:rgba(46,158,126,.1);border:1px solid rgba(46,158,126,.3);color:#2E9E7E;border-radius:6px;font-size:11px;cursor:pointer;font-family:var(--font);">
-          <i class="bi bi-floppy-fill"></i>
-        </button>
-      </div>
-    </td>
+    <td style="font-size:12px;color:var(--text2);white-space:nowrap;">${a.role==='admin'?'Google / mật khẩu quản trị':'Google'}</td>
     <td><span class="${a.role==='admin'?'badge-hot':'badge-free'}" style="text-transform:uppercase;">${a.role==='admin'?'Admin':'Thành viên'}</span></td>
     <td>
       <select onchange="setUserMember('${escHtml(a.username)}',this.value)"
@@ -5373,28 +5326,9 @@ function renderAccTable(){
   </tr>`).join('');
 }
 
-async function resetUserPass(username){
-  const chars='abcdefghijklmnopqrstuvwxyz0123456789';
-  const newPass = Array.from({length:8}, ()=>chars[Math.floor(Math.random()*chars.length)]).join('');
-  const inp = document.getElementById('pw_'+username);
-  if(inp) inp.value = newPass;
-  await saveUserPass(username, newPass);
-  showToast('✅ Đã cấp mật khẩu mới: '+newPass,'success');
-}
 
-async function saveUserPass(username, pass){
-  const inp = document.getElementById('pw_'+username);
-  const newPass = String(pass || inp?.value);
-  if(!newPass){ showToast('Nhập mật khẩu trước','error'); return; }
-  const acc = ACCOUNTS.find(a=>a.username===username);
-  if(!acc) return;
-  acc.password = newPass;
-  LS.set('accounts',ACCOUNTS);
-  if(API_URL&&!API_URL.includes('PASTE_YOUR')){
-    try{ await API.post({action:'updateAccount',username,data:{password:newPass}}); }catch(e){}
-  }
-  showToast('✅ Đã lưu mật khẩu cho '+username,'success');
-}
+
+
 
 async function setUserMember(username, memberType){
   const acc = ACCOUNTS.find(a=>a.username===username);
@@ -5402,7 +5336,6 @@ async function setUserMember(username, memberType){
   acc.memberType = memberType;
   if(memberType==='gold'||memberType==='diamond'){ if(!acc.memberExpiry || acc.memberExpiry<todayISO()) acc.memberExpiry = addMonthsISO(todayISO(),1); }
   else acc.memberExpiry = null;
-  LS.set('accounts',ACCOUNTS);
   try{ await API.post({action:'updateAccount',username,data:{memberType, memberExpiry:acc.memberExpiry||null}}); }catch(e){}
   showToast((memberType==='free'?'Đã hạ về Free':'Đã nâng hạng '+memberLabel(acc))+' cho '+username,'success');
   if(typeof renderAccTable==='function') renderAccTable();
@@ -5410,22 +5343,22 @@ async function setUserMember(username, memberType){
 async function setUserExpiry(username, iso){
   const acc = ACCOUNTS.find(a=>a.username===username); if(!acc) return;
   acc.memberExpiry = iso||null;
-  LS.set('accounts',ACCOUNTS);
   try{ await API.post({action:'updateAccount',username,data:{memberExpiry:acc.memberExpiry}}); }catch(e){}
   showToast('Đã cập nhật hạn hội viên của '+username,'success');
 }
 
-function saveAccount(){
+async function saveAccount(){
   const u=document.getElementById('accUser').value.trim();
-  const p=document.getElementById('accPass').value;
   const n=document.getElementById('accName').value.trim();
   const r=document.getElementById('accRole').value;
   const email=document.getElementById('accEmail')?.value.trim()||'';
   const phone=document.getElementById('accPhone')?.value.trim()||'';
-  if(!u||!p||!n){ showToast('Vui lòng điền đầy đủ','error'); return; }
+  if(!u||!n||!email){ showToast('Vui lòng điền tên đăng nhập, họ tên và Gmail','error'); return; }
   if(ACCOUNTS.find(a=>a.username===u)){ showToast('Tên đăng nhập đã tồn tại','error'); return; }
-  ACCOUNTS.push({username:u,password:String(p),name:n,email,phone,role:r,purchases:[],createdAt:new Date().toLocaleDateString('vi-VN'),memberType:'free'});
-  saveAccounts(); renderAccTable();
+  const acc={username:u,name:n,email,phone,role:r,purchases:[],memberType:'free'};
+  const { error } = await sb.from('accounts').insert(_accToRow(acc));
+  if(error){ showToast('Không lưu được tài khoản','error'); return; }
+  ACCOUNTS.push({...acc,createdAt:new Date().toISOString()}); renderAccTable();
   document.getElementById('accSuccessMsg').classList.add('show');
   setTimeout(()=>document.getElementById('accSuccessMsg').classList.remove('show'),3000);
 }
@@ -5434,7 +5367,6 @@ async function deleteAcc(u){
   if(u==='admin'){ showToast('Không thể xoá tài khoản admin chính','error'); return; }
   if(!(await uiConfirm('Xoá tài khoản '+u+'?'))) return;
   ACCOUNTS=ACCOUNTS.filter(a=>a.username!==u);
-  LS.set('accounts',ACCOUNTS);
   try{
     const { error } = await sb.from('accounts').delete().eq('username', u);
     if(error) throw error;
@@ -5448,11 +5380,9 @@ async function saveProfile(){
   const np2=document.getElementById('prNewPass2').value;
   if(np){
     if(np!==np2){ showToast('Mật khẩu xác nhận không khớp','error'); return; }
-    const a=ACCOUNTS.find(a=>a.username==='admin');
-    if(a) a.password=np; await saveAccounts();
-    SETTINGS.adminPass=np;
+    const { error } = await sb.rpc('admin_set_password', { p_password: np });
+    if(error){ showToast(error.code==='P0001'?error.message:'Không đổi được mật khẩu','error'); return; }
     document.getElementById('prNewPass').value=''; document.getElementById('prNewPass2').value='';
-    const api=document.getElementById('adminPassInput'); if(api) api.value=np;
   }
   const _pf = {prName:'prName', prPhone:'prPhone', prFb:'prFb', prYt:'prYt', prZalo:'prZalo', prSite:'prSite', prAddr:'prAddr', prEmail:'prEmail', taxCode:'prTax', workHours:'prHours'};
   Object.keys(_pf).forEach(k=>{ const el=document.getElementById(_pf[k]); if(el) SETTINGS[k]=el.value.trim(); });
@@ -5469,7 +5399,6 @@ function loadSettingsToForm(){
   const bnote=document.getElementById('bankNote'); if(bnote) bnote.value=SETTINGS.bankNote||'';
   const df=document.getElementById('driveFolder'); if(df) df.value=SETTINGS.driveFolder||'';
   const qr=document.getElementById('qrDriveLink'); if(qr){ qr.value=SETTINGS.qrUrl||''; previewQR(qr.value); }
-  const ap=document.getElementById('adminPassInput'); if(ap) ap.value=SETTINGS.adminPass||'';
   const lu=document.getElementById('logoUrl'); if(lu) lu.value=SETTINGS.logoUrl||'';
   const _pf = {prName:'prName', prPhone:'prPhone', prFb:'prFb', prYt:'prYt', prZalo:'prZalo', prSite:'prSite', prAddr:'prAddr', prEmail:'prEmail', taxCode:'prTax', workHours:'prHours'};
   Object.keys(_pf).forEach(k=>{ const el=document.getElementById(_pf[k]); if(el && SETTINGS[k]!==undefined) el.value=SETTINGS[k]; });
@@ -5735,8 +5664,7 @@ async function renderAnalytics(){
 
 // ═══ ADMIN OVERRIDE WRAPPERS (for backward compat with original HTML) ══
 window.openAdmin=function(){
-  const adm=ACCOUNTS.find(a=>a.role==='admin');
-  if(!currentUser){ if(adm){ currentUser=adm; renderNavUser(); } }
+  if(currentUser?.role!=='admin'){ openAdminLogin(); return; }
   document.getElementById('adminPanel').classList.add('open');
   LS.set('is_admin_device', true);
   renderCategories();
@@ -6223,22 +6151,7 @@ function loadVersionLinksToForm(versionLinks, versions){
 const ADMIN_EMAIL = 'nguyenvandamchp@gmail.com';
 
 // Gửi mail thông báo cho admin khi có đơn mới
-function notifyAdminNewOrder(order){
-  API.post({
-    action:'sendEmail',
-    data:{ email: ADMIN_EMAIL, subject: `[VDAPP] 🔔 Đơn mới #${String(order.id).slice(-6)} — ${escHtml(order.buyer)}`, htmlBody: `
-      <h2 style="margin:0 0 8px;font-size:18px;font-weight:800;color:#0a0a0a;">🔔 Đơn hàng mới cần duyệt</h2>
-      <p style="margin:0 0 20px;color:#777777;">Thời gian: ${order.createdAt}</p>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f9f9f9;border-radius:10px;overflow:hidden;">
-        <tr><td style="padding:12px 18px;border-bottom:1px solid #ececec;font-size:12px;font-weight:700;color:#777777;width:38%;">Mã đơn</td><td style="padding:12px 18px;border-bottom:1px solid #ececec;font-weight:700;color:#93482F;font-family:monospace;">#${String(order.id).slice(-6)}</td></tr>
-        <tr><td style="padding:12px 18px;border-bottom:1px solid #ececec;font-size:12px;font-weight:700;color:#777777;">Sản phẩm</td><td style="padding:12px 18px;border-bottom:1px solid #ececec;">${escHtml(order.name)}</td></tr>
-        <tr><td style="padding:12px 18px;border-bottom:1px solid #ececec;font-size:12px;font-weight:700;color:#777777;">Người mua</td><td style="padding:12px 18px;border-bottom:1px solid #ececec;">${escHtml(order.buyer)}</td></tr>
-        <tr><td style="padding:12px 18px;border-bottom:1px solid #ececec;font-size:12px;font-weight:700;color:#777777;">SĐT / Zalo</td><td style="padding:12px 18px;border-bottom:1px solid #ececec;">${escHtml(order.phone)}</td></tr>
-        <tr><td style="padding:12px 18px;font-size:12px;font-weight:700;color:#777777;">Số tiền</td><td style="padding:12px 18px;font-weight:800;font-size:16px;color:#e84040;">${order.price>0?formatVND(order.price):'Miễn phí'}</td></tr>
-      </table>
-    `}
-  }).catch(()=>{});
-}
+
 
 // Gửi mail cảm ơn + thông tin sản phẩm cho khách khi admin duyệt
 async function sendApprovalEmailToCustomer(order){
@@ -6283,7 +6196,6 @@ async function sendApprovalEmailToCustomer(order){
   if(ok && dlUrl){
     order.linkSentAt = new Date().toISOString();
     const cur = ORDERS.find(x=>String(x.id)===String(order.id)); if(cur) cur.linkSentAt = order.linkSentAt;
-    LS.set('orders', ORDERS);
     const { error } = await sb.from('orders').update({ link_sent_at: order.linkSentAt }).eq('id', order.id);
     if(error) console.warn('[link_sent_at]', error.message);
     renderAdminOrders(); renderAdminDash();
@@ -6360,7 +6272,6 @@ async function _syncTick() {
     });
 
     ORDERS = newOrders;
-    LS.set('orders', ORDERS);
 
     // ── ADMIN: cập nhật panel nếu đang mở ──
     const adminOpen = document.getElementById('adminPanel')?.classList.contains('open');
@@ -6428,7 +6339,7 @@ function _onOrderApproved(order) {
           <div style="font-size:44px;margin-bottom:10px;">🎉</div>
           <div style="font-size:18px;font-weight:700;color:#2E9E7E;margin-bottom:6px;">Đơn hàng đã được duyệt!</div>
           ${dlUrl
-            ? `<a href="${dlUrl}" target="_blank"
+            ? `<a href="${escHtml(safeUrl(toGSheetCopyLink(dlUrl)))}" target="_blank"
                 style="display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:14px 28px;
                   background:linear-gradient(135deg,#2E9E7E,#3AAE8D);border-radius:12px;color:#fff;
                   font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 4px 20px rgba(46,158,126,.4);">
@@ -6441,7 +6352,7 @@ function _onOrderApproved(order) {
     PAY._orderCreated = false;
     // Sync account purchases
     API.get('getAccounts').then(accs => {
-      if(accs){ ACCOUNTS=accs; LS.set('accounts',ACCOUNTS);
+      if(accs){ ACCOUNTS=accs;
         if(currentUser){ const fr=ACCOUNTS.find(a=>a.username===currentUser.username); if(fr) currentUser=fr; }
       }
     }).catch(()=>{});
@@ -6452,8 +6363,8 @@ function _onOrderApproved(order) {
       if(ap) renderPmActions(ap);
     }
     showToast('✅ Đơn #' + String(order.id).slice(-6) + ' đã duyệt!', 'success');
-    // Mở "Sản phẩm của tôi" sau 2.5s
-    setTimeout(() => {
+    // Mở "Sản phẩm của tôi" sau 2.5s (khách chưa đăng nhập thì giữ nguyên nút tải ở đây)
+    if(currentUser) setTimeout(() => {
       closePayment && closePayment();
       _renderMyProds && _renderMyProds();
       const ov = document.getElementById('myProdsOv');
@@ -6889,12 +6800,9 @@ async function doGoogleLogin(){
           return;
         }
         try {
-          const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: {Authorization: 'Bearer '+tokenResp.access_token} });
-          if(!res.ok) throw new Error('HTTP '+res.status);
-          const info = await res.json();
-          _handleGoogleUser(info);
+          await _googleSignIn({ access_token: tokenResp.access_token });
         } catch(e){
-          if(err) err.textContent='Không lấy được thông tin tài khoản Google. Vui lòng thử lại.';
+          if(err) err.textContent='Máy chủ chưa xác minh được tài khoản Google. Vui lòng thử lại.';
           showToast('Đăng nhập Google thất bại','error');
         } finally { _setGoogleBtnBusy(false); }
       },
@@ -6912,43 +6820,15 @@ async function doGoogleLogin(){
   }
 }
 
-function _handleGoogleUser(info){
-  // info: { email, name, picture, sub }
-  const email = info.email;
-  const name  = info.name || email.split('@')[0];
-  if(!email){ showToast('Không lấy được email từ Google','error'); return; }
-  const ADMIN_EMAILS = ['nguyenvandamchp@gmail.com', 'vdapp.vn@gmail.com'];
-  const shouldBeAdmin = ADMIN_EMAILS.includes(email.toLowerCase());
-  // Tìm account đã tồn tại
-  let acc = ACCOUNTS.find(a => a.email && a.email.toLowerCase()===email.toLowerCase());
-  if(!acc){
-    // Tạo tài khoản mới tự động
-    let username = email.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g,'_');
-    if(ACCOUNTS.find(a=>a.username===username)) username = username+'_'+Math.floor(Math.random()*9000+1000);
-    const randPass = Math.random().toString(36).slice(2,10); // mật khẩu ngẫu nhiên
-    acc = {
-      username, password:randPass,
-      name, email, phone:'',
-      role: shouldBeAdmin ? 'admin' : 'user', purchases:[],
-      createdAt: new Date().toLocaleDateString('vi-VN'),
-      memberType:'free', memberExpiry:null,
-      googleId: info.sub || ''
-    };
-    ACCOUNTS.push(acc);
-    saveAccounts();
-    showToast('Tài khoản mới đã được tạo! Chào mừng '+name+' 🎉','success');
-  } else {
-    if(shouldBeAdmin && acc.role !== 'admin'){
-      acc.role = 'admin';
-      saveAccounts();
-    }
-    showToast('Đăng nhập thành công! Chào '+acc.name+' 👋','success');
-  }
-  currentUser = acc;
-  LS.set('session',{username:acc.username});
+async function _googleSignIn(payload){
+  const res = await fetch(FN_URL+'auth-google', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  const j = await res.json();
+  if(!res.ok || !j.token) throw new Error(j.error||'HTTP '+res.status);
+  setSessionToken(j.token);
   closeLogin();
-  renderNavUser();
-  if(acc.role==='admin') openAdmin();
+  await refreshAfterAuth();
+  showToast('Đăng nhập thành công! Chào '+escHtml(j.account.name||j.account.username)+' 👋','success');
+  if(currentUser?.role==='admin') openAdmin();
 }
 
 // Google One Tap — tự động hiện nếu có Client ID
@@ -6959,10 +6839,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     client_id: GOOGLE_CLIENT_ID,
     callback: (resp) => {
       // Decode JWT credential
-      try {
-        const payload = JSON.parse(atob(resp.credential.split('.')[1]));
-        _handleGoogleUser(payload);
-      } catch(e){}
+      _googleSignIn({ credential: resp.credential }).catch(()=>showToast('Đăng nhập Google thất bại','error'));
     },
     auto_select: false,
   });
@@ -7266,4 +7143,4 @@ window.addEventListener('DOMContentLoaded',()=>{
   </div>
 </div>
 </body>
-</html>
+</html>
