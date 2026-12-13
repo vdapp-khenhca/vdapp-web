@@ -4152,7 +4152,6 @@ function _pcardOpen(e, id){
   }
   setTimeout(()=>{
     openProdNew(id);
-    history.pushState({page:'product', id}, '', '#product-'+id);
   }, card ? 180 : 0);
 }
 
@@ -4301,7 +4300,7 @@ function _hotCoverNav(dir){
 function _hotCoverClick(idx){
   if(idx === window._hotIdx){
     const p = (window._hotList||[])[idx];
-    if(p){ openProdNew(p.id); history.pushState({page:'product',id:p.id},'','#product-'+p.id); }
+    if(p) openProdNew(p.id);
   } else {
     _hotCoverGoto(idx);
   }
@@ -4397,20 +4396,6 @@ function _promoResetProgress(){
 }
 
 // ── BROWSER HISTORY (back button support) ──────────────────
-window.addEventListener('popstate', e => {
-  const state = e.state;
-  if(!state || state.page === 'home'){
-    // Close product modal if open
-    const ov = document.getElementById('prodModalOv');
-    if(ov && ov.classList.contains('open')){
-      ov.classList.remove('open');
-      document.body.style.overflow='';
-    }
-  } else if(state.page === 'product' && state.id){
-    openProdNew(state.id);
-  }
-});
-// Push initial home state
 history.replaceState({page:'home'},'','');
 
 function isOwned(prodId){
@@ -7441,12 +7426,12 @@ window.addEventListener('DOMContentLoaded',()=>{
     document.getElementById('policyMain').scrollTop = 0;
     document.getElementById('policyOv').classList.add('open');
     document.body.style.overflow = 'hidden';
-    try{ history.replaceState(null,'','#policy-'+id); }catch(_){}
+    try{ history.replaceState(history.state,'','#policy-'+id); }catch(_){}
   };
   window.closePolicy = function(){
     document.getElementById('policyOv').classList.remove('open');
     document.body.style.overflow = '';
-    try{ if(location.hash.indexOf('#policy-')===0) history.replaceState(null,'',location.pathname+location.search); }catch(_){}
+    try{ if(location.hash.indexOf('#policy-')===0) history.replaceState(history.state,'',location.pathname+location.search); }catch(_){}
   };
   document.addEventListener('keydown', ev=>{ if(ev.key==='Escape' && document.getElementById('policyOv').classList.contains('open')) closePolicy(); });
   function fromHash(){ const m=/^#policy-(\w+)/.exec(location.hash); if(m) openPolicy(m[1]); }
@@ -7465,5 +7450,61 @@ window.addEventListener('DOMContentLoaded',()=>{
     </div>
   </div>
 </div>
+<script>
+// ═══ NÚT QUAY LẠI CỦA TRÌNH DUYỆT: đóng màn đang mở trên cùng, không thoát web ═══
+(function(){
+  const has=(id)=>!!document.getElementById(id)?.classList.contains('open');
+  const unlock=()=>{ document.body.style.overflow=''; };
+  const LAYERS={
+    adminPanel:     {open:()=>has('adminPanel'),     close:()=>{ document.getElementById('adminPanel').classList.remove('open'); unlock(); }},
+    myProdsOv:      {open:()=>has('myProdsOv'),      close:()=>{ closeMyProds(); unlock(); }},
+    prodModalOv:    {open:()=>has('prodModalOv'),    close:()=>{ document.getElementById('prodModalOv').classList.remove('open'); unlock(); }},
+    payOverlay:     {open:()=>has('payOverlay'),     close:()=>closePayment()},
+    loginOverlay:   {open:()=>has('loginOverlay'),   close:()=>closeLogin()},
+    adminLoginOverlay:{open:()=>has('adminLoginOverlay'), close:()=>document.getElementById('adminLoginOverlay').classList.remove('open')},
+    policyOv:       {open:()=>has('policyOv'),       close:()=>closePolicy()},
+    confirmOv:      {open:()=>has('confirmOv'),      close:()=>document.getElementById('confirmNo').click()},
+    imgPicker:      {open:()=>!!document.getElementById('imgPicker'), close:()=>document.getElementById('imgPicker').remove()},
+    appLightbox:    {open:()=>{ const e=document.getElementById('appLightbox'); return !!e && e.style.display!=='none'; }, close:()=>_closeLightbox()}
+  };
+  let stack=[], moving=false;               // stack: các màn đang mở theo thứ tự mở
+  const depth=()=>(history.state && history.state.vdDepth) || 0;
+  function refresh(){
+    stack=stack.filter(k=>LAYERS[k].open());
+    for(const k in LAYERS) if(LAYERS[k].open() && !stack.includes(k)) stack.push(k);
+  }
+  // giữ số bước lịch sử bằng đúng số màn đang mở
+  function sync(){
+    refresh();
+    if(moving) return;
+    const d=depth();
+    if(stack.length>d){ for(let i=d+1;i<=stack.length;i++) history.pushState({page:'home',vdDepth:i},''); }
+    else if(stack.length<d){ moving=true; history.go(stack.length-d); }
+  }
+  window.addEventListener('popstate',()=>{
+    const mine=moving; moving=false;
+    if(!mine){
+      refresh();
+      let guard=10;
+      while(stack.length>depth() && guard--){ const k=stack.pop(); try{ LAYERS[k].close(); }catch(e){ console.warn('[back]',k,e); } }
+    }
+    if(depth()===0 && location.hash.indexOf('#policy-')===0 && !has('policyOv'))
+      history.replaceState(history.state,'',location.pathname+location.search);
+    sync();
+  });
+  const watch=new MutationObserver(sync), seen=new WeakSet();
+  function attach(){
+    for(const id in LAYERS){
+      const el=document.getElementById(id);
+      if(el && !seen.has(el)){ seen.add(el); watch.observe(el,{attributes:true,attributeFilter:['class','style']}); }
+    }
+  }
+  function init(){
+    attach(); sync();
+    new MutationObserver(()=>{ attach(); sync(); }).observe(document.body,{childList:true});   // ảnh phóng to, thư viện ảnh tạo sau
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
 </body>
 </html>
