@@ -1884,6 +1884,35 @@ footer{display:block !important;}
   .prod-grid .pcard-frame:active .pcard-thumb img{transform:scale(1.06);}
 }
 </style>
+<style>
+/* ── ĐIỆN THOẠI: sản phẩm lên ngay đầu trang ── */
+.sort-ico{display:none}
+@media (max-width:700px){
+  #products{display:flex;flex-direction:column;padding:74px 12px 28px}
+  #products .prod-header{order:9;margin:24px 0 0;text-align:left}
+  #products .prod-header .s-label{display:none}
+  #products .prod-header .s-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #products .prod-header .s-sub{font-size:13px;margin:0 0 6px}
+  #products .search-wrap{gap:8px;align-items:center;margin-bottom:8px!important}
+  #products .search-box{flex:1;min-width:0;max-width:none}
+  #products .search-box input{padding-top:9px;padding-bottom:9px}
+  #products .filter-bar{flex-wrap:nowrap!important;justify-content:flex-start;overflow-x:auto;gap:6px!important;margin:0 -12px;padding:0 12px 2px;scrollbar-width:none}
+  #products .filter-bar::-webkit-scrollbar{display:none}
+  #products .filter-bar>div:not([data-sort]){display:none}
+  #products .fb{flex:0 0 auto;padding:7px 13px}
+  #products [data-sort]{flex:0 0 44px;width:44px;height:42px}
+  #products [data-sort] select{width:44px;height:42px;padding:0!important;color:transparent!important}
+  #products [data-sort] option{color:#111}
+  #products [data-sort] .bi-chevron-down{display:none}
+  #products [data-sort] .sort-ico{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--gold);pointer-events:none;font-size:16px}
+  #products .prod-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;margin-top:10px}
+  #products .pcard-outer{gap:7px;min-width:0}
+  #products .pcard-outer-type{display:none}   /* loại đã có nhãn trên ảnh */
+  #products .pcard-outer-name{font-size:13px;line-height:1.35}
+  #products .pcard-outer-price{font-size:14px}
+  #products .pcard-outer-btn{padding:6px 10px;font-size:12px}
+}
+</style>
 </head>
 <body>
 
@@ -2093,8 +2122,9 @@ footer{display:block !important;}
     <button class="fb" id="fbFree" onclick="filterP('free',this)"><i class="bi bi-gift-fill"></i> Miễn phí</button>
     <div style="flex:1;min-width:0;"></div>
     <!-- Sort dropdown -->
-    <div style="position:relative;">
-      <select id="sortSelect" onchange="setSortOrder(this.value)"
+    <div data-sort style="position:relative;">
+      <i class="bi bi-arrow-down-up sort-ico" aria-hidden="true"></i>
+      <select id="sortSelect" aria-label="Sắp xếp sản phẩm" onchange="setSortOrder(this.value)"
         style="padding:7px 32px 7px 12px;border-radius:980px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:13px;font-family:var(--font);cursor:pointer;appearance:none;-webkit-appearance:none;outline:none;transition:border-color .2s;">
         <option value="newest">🕐 Mới nhất</option>
         <option value="popular">🔥 Bán chạy</option>
@@ -2112,6 +2142,16 @@ footer{display:block !important;}
   </div>
 </section>
 
+<script>
+// điện thoại: đưa nút sắp xếp lên cạnh ô tìm kiếm; màn rộng trả về thanh lọc
+(function(){
+  var sort=document.querySelector('#products [data-sort]'), search=document.querySelector('#products .search-wrap'), bar=document.querySelector('#products .filter-bar');
+  if(!sort||!search||!bar||!window.matchMedia) return;
+  var mq=matchMedia('(max-width:700px)');
+  function place(){ (mq.matches?search:bar).appendChild(sort); }
+  place(); if(mq.addEventListener) mq.addEventListener('change',place); else mq.addListener(place);
+})();
+</script>
 <!-- FEATURES BAR -->
 <div class="feat-bar">
   <div class="feat-item">
