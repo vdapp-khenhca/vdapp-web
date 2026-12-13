@@ -22,6 +22,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" id="biCss1">
 <script>
+// F5 hoặc mới vào web: luôn đứng ở đầu trang (không để trình duyệt nhớ vị trí cuộn hay nhảy theo #mục)
+(function(){
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
+  try{
+    var h=location.hash;
+    // giữ lại link sản phẩm, chính sách và dữ liệu đăng nhập; chỉ bỏ neo mục trong trang
+    if(/^#[a-zA-Z][\w-]*$/.test(h) && !/^#(product|policy)-/.test(h)) history.replaceState(history.state,'',location.pathname+location.search);
+  }catch(e){}
+})();
+</script>
+<script>
 (function(){
   function testLoaded(){
     var span=document.createElement('span');
