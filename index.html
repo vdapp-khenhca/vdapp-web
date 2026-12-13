@@ -3946,8 +3946,8 @@ document.addEventListener('pointermove',e=>{
 // ═══ Video demo chạy nền: chỉ tải khi thẻ nằm trên màn hình, rời đi thì gỡ ra ═══
 const VD=(()=>{
   const net=navigator.connection||{};
-  // máy bật tiết kiệm dữ liệu, mạng 2G hoặc tắt hiệu ứng chuyển động: giữ ảnh bìa, không tự chạy
-  const lite=!!net.saveData||/2g$/.test(net.effectiveType||'')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // máy bật tiết kiệm dữ liệu hoặc mạng 2G: giữ ảnh bìa, không tự chạy
+  const lite=!!net.saveData||/2g$/.test(net.effectiveType||'');
   const YT='https://www.youtube-nocookie.com';
   const seen=new Map(); // khung video -> tỉ lệ đang hiển thị
   let ready=false, timer=0;
