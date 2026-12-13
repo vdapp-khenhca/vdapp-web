@@ -4090,7 +4090,6 @@ function renderProducts(){
 
 // Card click — zoom out effect then open detail
 function _pcardOpen(e, id){
-  AN.trackClick('prod_'+id);
   // Tìm card từ event target hoặc closest .pcard-wrap
   const card = (e && e.target) ? (e.target.closest('.pcard-wrap') || e.target.closest('.pcard') || document.querySelector('.pcard[data-ptype]')) : null;
   if(card) {
@@ -4248,7 +4247,7 @@ function _hotCoverNav(dir){
 function _hotCoverClick(idx){
   if(idx === window._hotIdx){
     const p = (window._hotList||[])[idx];
-    if(p){ AN.trackClick('prod_'+p.id); openProdNew(p.id); history.pushState({page:'product',id:p.id},'','#product-'+p.id); }
+    if(p){ openProdNew(p.id); history.pushState({page:'product',id:p.id},'','#product-'+p.id); }
   } else {
     _hotCoverGoto(idx);
   }
@@ -4403,6 +4402,7 @@ function openProdNew(id){
   // id có thể là string hoặc number từ Sheets
   const p=PRODUCTS.find(x=>String(x.id)===String(id));
   if(!p){ console.warn('Product not found:', id, PRODUCTS.map(x=>x.id)); return; }
+  AN.trackClick('prod_'+p.id);   // đếm ở đây để mọi cách mở sản phẩm đều được tính
   _activeProdId=id;
   _activeVer=(p.versions&&p.versions[0])||'';
 
