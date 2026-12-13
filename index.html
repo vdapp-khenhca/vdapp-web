@@ -2772,7 +2772,7 @@ footer{display:block !important;}
           <label>Sản phẩm<select id="dashProduct" onchange="admFilterChange('dash')"><option value="">Tất cả sản phẩm</option></select></label>
           <label class="grow">Người mua<input type="search" id="dashBuyer" placeholder="Tên, SĐT, email hoặc mã đơn" autocomplete="off" oninput="admFilterChange('dash')"></label>
           <label>Trạng thái đơn<select id="dashStatus" onchange="admFilterChange('dash')">
-            <option value="">Tất cả</option><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Từ chối</option><option value="expired">Hết hạn</option></select></label>
+            <option value="">Tất cả</option><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Từ chối</option><option value="expired">Hết hạn</option><option value="cancelled">Đã huỷ</option></select></label>
           <label>Loại đơn<select id="dashPay" onchange="admFilterChange('dash')"><option value="">Tất cả</option><option value="paid">Có phí</option><option value="free">Miễn phí</option></select></label>
           <label>Link tải<select id="dashLink" onchange="admFilterChange('dash')">
             <option value="">Tất cả</option><option value="has">Đã trả link</option><option value="sent">Đã gửi email link</option><option value="none">Chưa trả link</option></select></label>
@@ -2927,7 +2927,7 @@ footer{display:block !important;}
           <label>Sản phẩm<select id="ordProduct" onchange="admFilterChange('ord')"><option value="">Tất cả sản phẩm</option></select></label>
           <label class="grow">Người mua<input type="search" id="ordBuyer" placeholder="Tên, SĐT, email hoặc mã đơn" autocomplete="off" oninput="admFilterChange('ord')"></label>
           <label>Trạng thái đơn<select id="ordStatus" onchange="admFilterChange('ord')">
-            <option value="">Tất cả</option><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Từ chối</option><option value="expired">Hết hạn</option></select></label>
+            <option value="">Tất cả</option><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Từ chối</option><option value="expired">Hết hạn</option><option value="cancelled">Đã huỷ</option></select></label>
           <label>Loại đơn<select id="ordPay" onchange="admFilterChange('ord')"><option value="">Tất cả</option><option value="paid">Có phí</option><option value="free">Miễn phí</option></select></label>
           <label>Link tải<select id="ordLink" onchange="admFilterChange('ord')">
             <option value="">Tất cả</option><option value="has">Đã trả link</option><option value="sent">Đã gửi email link</option><option value="none">Chưa trả link</option></select></label>
@@ -3289,6 +3289,7 @@ footer{display:block !important;}
 
       <!-- ── RIGHT: QR ── -->
       <div class="pay-single-right">
+        <button type="button" id="payBackBtn" onclick="editPaymentInfo(this)" style="display:none;align-items:center;gap:6px;margin-bottom:12px;padding:8px 12px;background:transparent;border:1px solid var(--border);border-radius:9px;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);"><i class="bi bi-arrow-left"></i> Quay lại sửa thông tin</button>
         <div style="font-size:14px;font-weight:700;color:var(--text2);text-align:center;margin-bottom:14px;"><i class="bi bi-qr-code" style="color:var(--gold);"></i> Quét QR để thanh toán</div>
         <div class="qr-box" id="payQrBox" style="margin:0 auto;">
           <div class="qr-box-ph" id="payQrPh">
@@ -4661,18 +4662,19 @@ function startPayTimer(){
   stopPayTimer();
   const box=document.getElementById('payQrBox'), el=document.createElement('div');
   el.id='payCountdown';
-  el.style.cssText='text-align:center;margin:10px 0 0;font-size:13px;color:var(--text2);';
-  box.insertAdjacentElement('afterend', el);
+  el.style.cssText='text-align:center;margin:0 auto 12px;padding:8px 14px;max-width:320px;font-size:14px;color:var(--text2);border:1px solid var(--border-gold);background:var(--gold-pale);border-radius:10px;';
+  box.insertAdjacentElement('beforebegin', el);
   const end=Date.now()+PAY_TTL;
   const tick=()=>{
     const left=Math.max(0, Math.round((end-Date.now())/1000));
     if(!left) return expirePayment();
-    el.innerHTML='Mã QR còn hiệu lực <strong style="color:var(--gold);font-variant-numeric:tabular-nums;">'+String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')+'</strong>';
+    el.innerHTML='<i class="bi bi-stopwatch"></i> Mã QR còn hiệu lực <strong style="display:block;color:var(--gold);font-size:28px;line-height:1.3;font-variant-numeric:tabular-nums;">'+String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')+'</strong>';
   };
   _payTimer=setInterval(tick,1000); tick();
 }
 function expirePayment(){
   stopPayTimer();
+  document.getElementById('payBackBtn').style.display='none';
   document.getElementById('payQrBox').innerHTML='<div class="qr-box-ph"><i class="bi bi-hourglass-bottom" style="color:var(--text3);font-size:40px;"></i><span>Mã QR đã hết hạn</span></div>';
   const st=document.getElementById('ghostWaitStatus'); if(!st) return;
   st.innerHTML=`<div style="text-align:center;padding:20px 0;">
@@ -4680,6 +4682,25 @@ function expirePayment(){
     <div style="color:var(--text2);font-size:13px;line-height:1.6;">Đừng chuyển khoản theo mã cũ. Nếu bạn đã chuyển, liên hệ Zalo <a href="https://zalo.me/0946770648" target="_blank" style="color:var(--gold);">0946 770 648</a> để được duyệt.</div>
     <button class="btn-prim" style="margin-top:14px;border:none;cursor:pointer;font-family:var(--font);" onclick="retryPayment()">Đặt lại</button>
   </div>`;
+}
+// quay lại sửa thông tin: huỷ đơn đang chờ, giữ sẵn những gì khách đã nhập
+async function editPaymentInfo(btn){
+  const id=PAY._orderId, key=PAY._key;
+  if(!(await uiConfirm('Huỷ đơn DH'+String(id).slice(-6)+' và quay lại sửa thông tin?\nNếu bạn ĐÃ chuyển khoản thì đừng huỷ.'))) return;
+  if(btn) btn.disabled=true;
+  const { data, error } = await sb.rpc('cancel_order', { p_id:id, p_key:key });
+  if(btn) btn.disabled=false;
+  if(error || !data){ showToast('Chưa huỷ được đơn, vui lòng thử lại','error'); return; }
+  if(data!=='cancelled'){ showToast(data==='approved'?'Đơn đã được duyệt, không cần huỷ':'Đơn này không huỷ được','info'); return; }
+  const em=document.getElementById('pBuyerEmail').value, ph=document.getElementById('pBuyerPhone').value;
+  const old=ORDERS.find(o=>String(o.id)===String(id)); if(old) old.status='cancelled';
+  _watchOrderId=null;
+  const { type, planId, months, name, price, selectedVer, productId, versions, free } = PAY;
+  openPayment({ type, planId, months, name, price, selectedVer, productId, versions, free });
+  document.getElementById('pBuyerEmail').value=em;
+  document.getElementById('pBuyerPhone').value=ph;
+  updateEmailNotice();
+  renderProducts();
 }
 function retryPayment(){
   const { type, planId, months, name, price, selectedVer, productId, versions, free } = PAY;
@@ -4719,6 +4740,7 @@ function renderPaySingle(){
 
   // chưa tạo đơn thì chưa cho thấy QR: khách trả tiền trước khi có đơn là mất dấu
   document.querySelector('#payOverlay .pay-modal').classList.add('no-qr');
+  document.getElementById('payBackBtn').style.display='none';
   renderPlanBox();
   const _ag=document.getElementById('payAgree'); if(_ag) _ag.checked=false;
   updatePaySinglePrice();
@@ -4817,6 +4839,7 @@ async function submitSingleOrder(){
   document.querySelector('#payOverlay .pay-modal').classList.remove('no-qr');
   buildPaySingleQR();
   startPayTimer();
+  document.getElementById('payBackBtn').style.display='flex';
   startGhostPoll(PAY._orderId);
   document.querySelectorAll('#payOverlay, #payOverlay .pay-modal, #payOverlay .pay-single-body').forEach(el=>el.scrollTop=0);
 }
@@ -4865,6 +4888,7 @@ async function createOrder(){
   ORDERS.push(order);
   watchOrderId(orderId);  // SyncEngine bắt đầu theo dõi ngay
   PAY._orderCreated = true;
+  PAY._key = key;
   PAY._orderId = orderId;
   PAY._orderCode = 'DH'+String(orderId).slice(-6); // dùng để SePay đối chiếu tự động
   refreshPendingBadge();
@@ -4958,6 +4982,8 @@ function _renderMyProds(){
       action=`<span class="mpi-dl" style="background:rgba(46,158,126,.1);cursor:default;"><i class="bi bi-check-circle-fill"></i> Đã duyệt</span>`;
     else if(status==='rejected')
       action=`<span class="mpi-wait" style="color:#e84040;border-color:rgba(232,64,64,.3);background:rgba(232,64,64,.1);"><i class="bi bi-x-circle-fill"></i> Từ chối</span>`;
+    else if(status==='cancelled')
+      action=`<span class="mpi-wait" style="color:var(--text3);border-color:var(--border);background:transparent;"><i class="bi bi-slash-circle"></i> Đã huỷ</span>`;
     else if(status==='expired')
       action=`<span class="mpi-wait" style="color:var(--text3);border-color:var(--border);background:transparent;"><i class="bi bi-hourglass-bottom"></i> Hết hạn</span>`;
     else
@@ -5059,7 +5085,7 @@ function admFilterOrders(p){
     const has = o.status==='approved' && !!o.downloadUrl;
     if(link==='has' && !has) return false;
     if(link==='sent' && !(has && o.linkSentAt)) return false;
-    if(link==='none' && (has || o.status==='rejected' || o.status==='expired')) return false;
+    if(link==='none' && (has || o.status==='rejected' || o.status==='expired' || o.status==='cancelled')) return false;
     if(q && ![o.buyer,o.phone,o.email,o.orderCode,o.id].join(' ').toLowerCase().includes(q)) return false;
     return true;
   }).sort((a,b)=>orderTime(b)-orderTime(a));
@@ -5121,11 +5147,11 @@ function admOpenOrders(){
 }
 
 function statusHtml(st){
-  const c = st==='expired' ? ['os-expired','bi-hourglass-bottom','Hết hạn'] : st==='pending' ? ['os-pending','bi-clock-fill','Chờ duyệt'] : st==='approved' ? ['os-approved','bi-check-circle-fill','Đã duyệt'] : ['os-rejected','bi-x-circle-fill','Từ chối'];
+  const c = st==='cancelled' ? ['os-expired','bi-slash-circle','Đã huỷ'] : st==='expired' ? ['os-expired','bi-hourglass-bottom','Hết hạn'] : st==='pending' ? ['os-pending','bi-clock-fill','Chờ duyệt'] : st==='approved' ? ['os-approved','bi-check-circle-fill','Đã duyệt'] : ['os-rejected','bi-x-circle-fill','Từ chối'];
   return `<span class="order-status ${c[0]}" style="white-space:nowrap;"><i class="bi ${c[1]}"></i> ${c[2]}</span>`;
 }
 function linkStateHtml(o){
-  if(o.status==='rejected' || o.status==='expired') return '<span style="color:var(--text3);">—</span>';
+  if(o.status==='rejected' || o.status==='expired' || o.status==='cancelled') return '<span style="color:var(--text3);">—</span>';
   if(o.status==='pending') return '<span style="color:var(--text3);">Chưa trả (chờ duyệt)</span>';
   if(!o.downloadUrl) return '<span style="color:#e84040;font-weight:700;">⚠ Thiếu link</span>';
   const u = safeUrl(o.downloadUrl);
@@ -5159,7 +5185,7 @@ function renderAdminDash(){
   const sum = a => a.reduce((s,o)=>s+(Number(o.price)||0),0);
   el('statRevDash').textContent = formatVND(sum(approved));
   el('statTotalOrders').textContent = numVN(list.length);
-  el('statOrderSplit').textContent = approved.length+' duyệt · '+list.filter(o=>o.status==='rejected').length+' từ chối · '+list.filter(o=>o.status==='expired').length+' hết hạn';
+  el('statOrderSplit').textContent = approved.length+' duyệt · '+list.filter(o=>o.status==='rejected').length+' từ chối · '+list.filter(o=>o.status==='expired').length+' hết hạn · '+list.filter(o=>o.status==='cancelled').length+' huỷ';
   el('statPendingDash').textContent = numVN(list.filter(o=>o.status==='pending').length);
   el('statLinkSent').textContent = numVN(approved.filter(o=>o.downloadUrl).length);
   el('statLinkMissing').textContent = approved.filter(o=>!o.downloadUrl).length+' đơn đã duyệt thiếu link';
@@ -5381,7 +5407,7 @@ function renderAdminOrders(){
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           ${o.status==='pending'?`<button class="abtn sm ok" onclick="approveOrder('${id}')"><i class="bi bi-check-circle-fill"></i>Duyệt</button>
             <button class="abtn sm no" onclick="rejectOrder('${id}')"><i class="bi bi-x-circle-fill"></i>Từ chối</button>`:''}
-          ${o.status==='expired'?`<button class="abtn sm ok" onclick="approveOrder('${id}')" title="Khách đã chuyển khoản muộn"><i class="bi bi-check-circle-fill"></i>Duyệt</button>`:''}
+          ${o.status==='expired'||o.status==='cancelled'?`<button class="abtn sm ok" onclick="approveOrder('${id}')" title="Khách đã chuyển khoản muộn"><i class="bi bi-check-circle-fill"></i>Duyệt</button>`:''}
           ${o.status==='approved'?`<button class="abtn sm" onclick="resendLink('${id}')" ${o.downloadUrl&&o.email?'':'disabled'}><i class="bi bi-envelope-fill"></i>${o.linkSentAt?'Gửi lại':'Gửi email link'}</button>`:''}
         </div>
       </td>
@@ -6571,6 +6597,7 @@ function _notifyAdmin(order) {
 }
 
 function _onOrderApproved(order) {
+  const back=document.getElementById('payBackBtn'); if(back) back.style.display='none';
   const vl = (typeof order.versionLinks==='object' && order.versionLinks) ? order.versionLinks : {};
   const dlUrl = order.downloadUrl || vl[order.version] || '';
   const waitStatus = document.getElementById('ghostWaitStatus');
