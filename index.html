@@ -1899,6 +1899,11 @@ footer{display:block !important;}
 .promo-track{height:6px;border-radius:6px;background:rgba(214,175,106,.16);overflow:hidden;}
 .promo-track span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#FF8A3D,#F3CE7A);transition:width .5s ease;}
 .promo-bar.out{opacity:.6;}
+.promo-txt.hot{color:var(--text);font-weight:600;}
+.promo-now{color:#FF7A45;font-weight:900;}
+.promo-old{font-size:.62em;font-weight:500;color:var(--text3);}
+.promo-off{display:inline-block;vertical-align:middle;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,#e84040,#ff6a3d);border-radius:6px;padding:3px 7px;letter-spacing:0;}
+.pcard-outer-price .promo-off{display:none;}
 
 /* ═══ Nghiêng 3D + zoom nhẹ ═══ */
 .prod-grid .pcard-outer{perspective:900px;}
@@ -2919,16 +2924,16 @@ footer{display:block !important;}
               </select>
             </div>
             <div>
-              <label>Giá (VNĐ) — nhập 0 nếu miễn phí</label>
+              <label>Giá gốc (VNĐ) — nhập 0 nếu miễn phí</label>
               <input type="number" id="pPrice" placeholder="399000" oninput="document.getElementById('pricePreview').textContent=this.value?formatVND(this.value):''"><div class="asub" id="pricePreview"></div>
             </div>
             <div class="aform-full" style="border:1px solid var(--border-gold);border-radius:10px;padding:12px;">
               <label><i class="bi bi-gift-fill"></i> Suất khuyến mãi / miễn phí (bỏ trống nếu không dùng)</label>
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
                 <input type="number" id="pPromoSlots" min="0" placeholder="Số suất, ví dụ 10" aria-label="Số suất" style="flex:1;min-width:140px;">
-                <input type="number" id="pPromoPrice" min="0" placeholder="Giá trong suất (0 = miễn phí)" aria-label="Giá trong suất" style="flex:1;min-width:140px;">
+                <input type="number" id="pPromoPrice" min="0" placeholder="Giá khuyến mãi (0 = miễn phí)" aria-label="Giá khuyến mãi" style="flex:1;min-width:140px;">
               </div>
-              <div class="asub" id="pPromoInfo" style="line-height:1.6;">Hết suất, sản phẩm tự về đúng giá ở ô Giá phía trên.</div>
+              <div class="asub" id="pPromoInfo" style="line-height:1.6;">Hết suất, sản phẩm tự về giá gốc.</div>
               <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:400;"><input type="checkbox" id="pPromoReset" style="width:auto;"> Mở đợt mới (đếm lại từ đầu)</label>
             </div>
             <div>
@@ -3717,10 +3722,28 @@ function promoInfo(p){
   return {slots:p.promoSlots, left, price:p.promoPrice, active:left>0};
 }
 function isFreeNow(p){ return !!p && (p.free || effPrice(p)===0); }
+function promoOff(p){ const i=promoInfo(p); return i&&i.active ? Math.round((1-effPrice(p)/p.price)*100) : 0; }
 function promoBar(p){
   const i=promoInfo(p); if(!i) return '';
-  const text=i.active?`<i class="bi bi-gift-fill"></i> Còn <b>${i.left}/${i.slots}</b> suất ${i.price?'giá '+formatVND(i.price):'miễn phí'}`:'Đã hết suất ưu đãi';
-  return `<div class="promo-bar${i.active?'':' out'}"><div class="promo-txt">${text}</div><div class="promo-track" role="progressbar" aria-label="Số suất còn lại" aria-valuemin="0" aria-valuemax="${i.slots}" aria-valuenow="${i.left}"><span style="width:${Math.round(i.left/i.slots*100)}%"></span></div></div>`;
+  if(!i.active) return '<div class="promo-bar out"><div class="promo-txt">Đã hết suất ưu đãi</div></div>';
+  const used=i.slots-i.left;
+  // chưa ai nhận thì không vẽ thanh trống
+  if(!used) return `<div class="promo-bar"><div class="promo-txt hot">🔥 Ưu đãi cho <b>${i.slots}</b> khách đầu tiên</div></div>`;
+  const pct=Math.round(used/i.slots*100);
+  const text=i.left<=3?`⚡ Sắp hết! Chỉ còn <b>${i.left}</b> suất`:`🔥 Đã nhận ${pct}% · còn <b>${i.left}</b> suất`;
+  return `<div class="promo-bar"><div class="promo-txt hot">${text}</div><div class="promo-track" role="progressbar" aria-label="Suất ưu đãi đã nhận" aria-valuemin="0" aria-valuemax="${i.slots}" aria-valuenow="${used}"><span style="width:${pct}%"></span></div></div>`;
+}
+// dữ liệu có cấu trúc cho Google: tên, ảnh, giá đang bán của từng sản phẩm
+function updateProductSchema(){
+  let el=document.getElementById('ldProducts');
+  if(!el){ el=document.createElement('script'); el.type='application/ld+json'; el.id='ldProducts'; document.head.appendChild(el); }
+  const site='https://www.vdapp.io.vn/';
+  el.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',itemListElement:PRODUCTS.map((p,n)=>{
+    const i=promoInfo(p), url=site+'#product-'+p.id;
+    return {'@type':'ListItem',position:n+1,item:{'@type':'Product',name:p.name.includes('|')?p.name.split('|')[1].trim():p.name,
+      ...(/^https:/.test(p.imgUrl||'')?{image:p.imgUrl}:{}), description:String(p.desc||productTypeLabel(p.type)).slice(0,300), url,
+      offers:{'@type':'Offer',price:p.free?0:(i&&i.active?i.price:p.price)||0,priceCurrency:'VND',availability:'https://schema.org/InStock',url}}};
+  })});
 }
 async function refreshPromo(){
   const r=await sb.rpc('promo_used'); if(!r?.data) return;
@@ -3740,7 +3763,7 @@ function memberPrice(p){
 function priceHtml(p){
   if(p.free) return 'Miễn phí';
   const e = effPrice(p);
-  if(e===0 && promoInfo(p)) return `Miễn phí <s style="font-size:.6em;font-weight:500;color:var(--text3);">${formatVND(p.price)}</s>`;
+  if(promoInfo(p)?.active) return `<span class="promo-now">${e?formatVND(e):'Miễn phí'}</span> <s class="promo-old">${formatVND(p.price)}</s> <span class="promo-off">-${promoOff(p)}%</span>`;
   return e<p.price ? `${formatVND(e)} <s style="font-size:.6em;font-weight:500;color:var(--text3);">${formatVND(p.price)}</s>` : formatVND(p.price);
 }
 function renderPlanBox(){
@@ -4181,6 +4204,7 @@ function renderProducts(){
   else if(sortOrder==='name_az')    list.sort((a,b)=>a.name.localeCompare(b.name,'vi'));
   if(!list.length){ g.innerHTML=''; empty.style.display='block'; document.getElementById('searchEmptyMsg').textContent=searchQuery?`Không tìm thấy sản phẩm cho "${searchQuery}"`:'Không có sản phẩm trong danh mục này.'; return; }
   empty.style.display='none';
+  updateProductSchema();
   // Render hot products row
   _renderHotProds();
   const tags={webapp:['Webapp','Không cần code','Vĩnh viễn'],ggsheet:['Google Sheets','Dashboard','Báo cáo'],skillai:['Skill AI','AI','Tự động hóa'],prompt:['Prompt AI','AI','Google Drive']};
@@ -4188,7 +4212,7 @@ function renderProducts(){
     const shortName=p.name.includes('|')?p.name.split('|')[1].trim():p.name;
     const ver=(p.versions&&p.versions[0])?p.versions[0]:'';
     const leftBadge=p.badge==='hot'?'<div class="badge-hot"><i class="bi bi-fire"></i> '+(badgeLabel('hot')||'Bán chạy')+'</div>':p.badge==='new'?'<div class="badge-new"><i class="bi bi-stars"></i> '+(badgeLabel('new')||'Mới')+'</div>':productExtraBadge(p.badge);
-    const rightBadge=isFreeNow(p)?'<div class="badge-free"><i class="bi bi-gift-fill"></i> Miễn phí</div>':'';
+    const rightBadge=isFreeNow(p)?'<div class="badge-free"><i class="bi bi-gift-fill"></i> Miễn phí</div>':promoOff(p)?'<div class="badge-hot"><i class="bi bi-lightning-charge-fill"></i> -'+promoOff(p)+'%</div>':'';
     const ptags=(tags[p.type]||[productTypeLabel(p.type)]).map(t=>`<span class="pcard-tag">${t}</span>`).join('');
     const thumbHtml=productThumb(p);
     
@@ -5400,7 +5424,7 @@ function editProd(id){
     document.getElementById('pPromoSlots').value=p.promoSlots||'';
     document.getElementById('pPromoPrice').value=p.promoSlots?p.promoPrice:'';
     document.getElementById('pPromoReset').checked=false;
-    document.getElementById('pPromoInfo').textContent=p.promoSlots?`Đợt này đã dùng ${PROMO[p.id]||0}/${p.promoSlots} suất. Hết suất sẽ về giá ở ô Giá.`:'Hết suất, sản phẩm tự về đúng giá ở ô Giá phía trên.';
+    document.getElementById('pPromoInfo').textContent=p.promoSlots?`Đợt này đã dùng ${PROMO[p.id]||0}/${p.promoSlots} suất. Hết suất sẽ về giá gốc.`:'Hết suất, sản phẩm tự về giá gốc.';
     document.getElementById('pricePreview').textContent=p.price?formatVND(p.price):'';
     document.getElementById('pIcon').value=p.icon||'';
     setSelectValue('pBadge',p.badge);
@@ -5464,8 +5488,8 @@ async function saveProduct(){
   const promoRaw=document.getElementById('pPromoPrice').value.trim();
   const promoPrice=promoSlots ? Math.max(0, parseInt(promoRaw)||0) : null;
   const basePrice=parseInt(document.getElementById('pPrice').value)||0;
-  if(promoSlots && promoRaw===''){ showToast('Nhập giá trong suất (0 nếu miễn phí)','error'); return; }
-  if(promoSlots && !(promoPrice<basePrice)){ showToast('Giá trong suất phải thấp hơn giá bán. Giá bán là giá sau khi hết suất.','error'); return; }
+  if(promoSlots && promoRaw===''){ showToast('Nhập giá khuyến mãi (0 nếu miễn phí)','error'); return; }
+  if(promoSlots && !(promoPrice<basePrice)){ showToast('Giá khuyến mãi phải thấp hơn giá gốc (giá bán khi hết suất).','error'); return; }
   const old=PRODUCTS.find(x=>x.id===editId);
   const newRound=promoSlots>0 && (document.getElementById('pPromoReset').checked || !(old?.promoSlots>0));
   const promoSince=promoSlots ? (newRound ? new Date().toISOString() : old.promoSince) : (old?.promoSince||null);
@@ -5517,7 +5541,7 @@ function clearProductForm(){
   ['pName','pPrice','pPromoSlots','pPromoPrice','pIcon','pVersions','pChangelog','pDesc','pDescShort','pThumb','pDownloadUrl'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   setVideoRows('');
   document.getElementById('pPromoReset').checked=false;
-  document.getElementById('pPromoInfo').textContent='Hết suất, sản phẩm tự về đúng giá ở ô Giá phía trên.';
+  document.getElementById('pPromoInfo').textContent='Hết suất, sản phẩm tự về giá gốc.';
   document.getElementById('pType').value=getTypes()[0].key;
   syncProductForm();
   document.getElementById('pBadge').value='';
