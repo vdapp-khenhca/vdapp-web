@@ -1907,6 +1907,8 @@ footer{display:block !important;}
 .prod-grid .pcard-outer-body{flex:1;display:flex;flex-direction:column;align-items:stretch;min-width:0;}
 .prod-grid .pcard-toprow{display:flex;align-items:center;justify-content:space-between;gap:6px;height:26px;margin-bottom:7px;flex-shrink:0;min-width:0;}
 .prod-grid .pcard-outer-type{margin:0;min-width:0;white-space:nowrap;overflow:hidden;}
+.owned-tag{display:inline-flex;align-items:center;gap:6px;color:#3fc79f;font-weight:800;font-size:15px;white-space:nowrap;}
+.detail-price .owned-tag{font-size:22px;}
 .slot-chip{position:relative;overflow:hidden;flex-shrink:0;margin-left:auto;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 11px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;color:#fff;background:linear-gradient(100deg,#e8392f,#ff7a2f 60%,#ffab2e);box-shadow:0 2px 12px rgba(255,100,45,.45);text-shadow:0 1px 2px rgba(0,0,0,.25);}
 .slot-chip b{font-size:14px;line-height:1;}
 .slot-chip i{font-size:12px;color:#ffe9a8;}
@@ -4264,7 +4266,7 @@ function renderProducts(){
           ${thumbHtml}
           <div class="badge-row">
             <div>${leftBadge}</div>
-            <div>${rightBadge}${owned?'<div class="badge-new" style="background:linear-gradient(90deg,#2E9E7E,#3AAE8D)"><i class="bi bi-check-circle-fill"></i> Đã mua</div>':pendingP?'<div class="badge-new" style="background:linear-gradient(90deg,#FFA500,#ffb733)"><i class="bi bi-hourglass-split"></i> Chờ duyệt</div>':''}</div>
+            <div>${rightBadge}${pendingP?'<div class="badge-new" style="background:linear-gradient(90deg,#FFA500,#ffb733)"><i class="bi bi-hourglass-split"></i> Chờ duyệt</div>':''}</div>
           </div>
           ${ver?`<div class="pcard-vchip">${ver}</div>`:''}
         </div>
@@ -4272,11 +4274,11 @@ function renderProducts(){
       <div class="pcard-outer-body">
         <div class="pcard-toprow">
           <div class="pcard-outer-type ${p.type}"><i class="bi ${productTypeIcon(p.type)}"></i> ${productTypeLabel(p.type)}</div>
-          ${slotChip(p)}
+          ${owned?'':slotChip(p)}
         </div>
         <div class="pcard-outer-name" title="${escHtml(shortName)}" onclick="openProdNew('${p.id}')">${shortName}</div>
         <div class="pcard-outer-foot">
-          <div class="pcard-outer-price ${isFreeNow(p)?'free':''}">${priceHtml(p)}</div>
+          <div class="pcard-outer-price ${!owned&&isFreeNow(p)?'free':''}">${owned?'<span class="owned-tag"><i class="bi bi-check-circle-fill"></i> Đã mua</span>':priceHtml(p)}</div>
           <button class="pcard-outer-btn" onclick="event.stopPropagation();openProdNew('${p.id}')"><i class="bi bi-download"></i> Tải về</button>
         </div>
       </div>
@@ -4585,15 +4587,21 @@ function openProdNew(id){
 
   document.getElementById('pmTypeTag').textContent=productTypeLabel(p.type);
   document.getElementById('pmTitleNew').textContent=p.name.includes('|')?p.name.split('|')[1].trim():p.name;
-  document.getElementById('pmPriceNew').innerHTML=priceHtml(p);
-  document.getElementById('pmPriceNew').className='detail-price'+(isFreeNow(p)?' free':'');
-  document.getElementById('pmPromo').innerHTML=promoBar(p);
+  const mine=isOwned(p.id);
+  document.getElementById('pmPriceNew').innerHTML=mine?'<span class="owned-tag"><i class="bi bi-check-circle-fill"></i> Đã mua</span>':priceHtml(p);
+  document.getElementById('pmPriceNew').className='detail-price'+(!mine&&isFreeNow(p)?' free':'');
+  document.getElementById('pmPromo').innerHTML=mine?'':promoBar(p);
   document.getElementById('pmPNote').textContent=p.free?'Không cần thanh toán':promoInfo(p)?.active?'Giá ưu đãi cho '+p.promoSlots+' suất đầu, hết suất về '+formatVND(p.price):salePrice(p)!=null&&effPrice(p)===salePrice(p)?'Giá khuyến mãi (giá gốc '+formatVND(p.price)+') · Sở hữu vĩnh viễn':(!isMemberProduct(p)?'Mua riêng · Không áp dụng hội viên':(effPrice(p)<p.price?('Giá hội viên −30% (giá gốc '+formatVND(p.price)+') · Sở hữu vĩnh viễn'):(_isFlagshipNew(p)?'Sở hữu vĩnh viễn · Không áp dụng ưu đãi flagship':'Sở hữu vĩnh viễn · Hội viên giảm 30%')));
   const perks=document.querySelector('.pd-perks'); if(perks) perks.innerHTML=isAiType(p.type)?'<div class="pd-perk"><i class="bi bi-file-earmark-zip"></i><span>Sản phẩm số</span></div><div class="pd-perk"><i class="bi bi-info-circle"></i><span>Yêu cầu công cụ theo mô tả</span></div><div class="pd-perk"><i class="bi bi-headset"></i><span>Hỗ trợ theo sản phẩm</span></div>':'<div class="pd-perk"><i class="bi bi-infinity"></i><span>Dùng vĩnh viễn</span></div><div class="pd-perk"><i class="bi bi-headset"></i><span>Hỗ trợ theo chính sách</span></div><div class="pd-perk"><i class="bi bi-arrow-up-circle"></i><span>Cập nhật theo chính sách</span></div>';
   // Đồng bộ thanh mua ngay dính đáy trên mobile
   const pmMob=document.getElementById('pmPriceMobile'), pnMob=document.getElementById('pmPNoteMobile');
   if(pmMob){ pmMob.textContent=isFreeNow(p)?'Miễn phí':formatVND(effPrice(p)); pmMob.className='pd-mobile-price'+(isFreeNow(p)?' free':''); }
   if(pnMob){ pnMob.textContent=p.free?'Không cần thanh toán':promoInfo(p)?.active?'Còn '+promoInfo(p).left+' suất ưu đãi':salePrice(p)!=null&&effPrice(p)===salePrice(p)?'Giá khuyến mãi':(!isMemberProduct(p)?'Không áp dụng hội viên':(effPrice(p)<p.price?'Giá hội viên −30%':'Sở hữu vĩnh viễn')); }
+  if(mine){
+    document.getElementById('pmPNote').textContent='Sản phẩm này đã có trong tài khoản của bạn';
+    if(pmMob){ pmMob.innerHTML='<span class="owned-tag"><i class="bi bi-check-circle-fill"></i> Đã mua</span>'; pmMob.className='pd-mobile-price'; }
+    if(pnMob) pnMob.textContent='Tải lại bất cứ lúc nào';
+  }
 
   // ── Media: video trước, rồi các ảnh mô tả ──
   const mediaEl=document.getElementById('pmMedia');
