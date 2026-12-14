@@ -1896,8 +1896,6 @@ footer{display:block !important;}
 .promo-bar{margin:6px 0 8px;}
 .promo-txt{font-size:11.5px;color:var(--text2);margin-bottom:5px;}
 .promo-txt b{color:var(--gold);}
-.promo-track{height:6px;border-radius:6px;background:rgba(214,175,106,.16);overflow:hidden;}
-.promo-track span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#FF8A3D,#F3CE7A);transition:width .5s ease;}
 .promo-bar.out{opacity:.6;}
 .promo-txt.hot{color:var(--text);font-weight:600;}
 .promo-now{color:#FF7A45;font-weight:900;}
@@ -1909,7 +1907,7 @@ footer{display:block !important;}
 .prod-grid .pcard-outer-body{flex:1;display:flex;flex-direction:column;align-items:stretch;min-width:0;}
 .prod-grid .pcard-outer-type{align-self:flex-start;}
 .prod-grid .pcard-outer-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35!important;height:2.7em;min-height:2.7em;flex-shrink:0;overflow-wrap:anywhere;}
-.prod-grid .promo-slot{height:34px;margin:2px 0 6px;overflow:hidden;flex-shrink:0;}
+.prod-grid .promo-slot{height:18px;margin:2px 0 6px;overflow:hidden;flex-shrink:0;}
 .prod-grid .promo-slot .promo-bar{margin:0;}
 .prod-grid .promo-slot .promo-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;}
 .prod-grid .pcard-outer-foot{margin-top:auto;min-height:38px;flex-wrap:nowrap;}
@@ -2940,12 +2938,12 @@ footer{display:block !important;}
               <input type="number" id="pPrice" placeholder="399000" oninput="document.getElementById('pricePreview').textContent=this.value?formatVND(this.value):''"><div class="asub" id="pricePreview"></div>
             </div>
             <div class="aform-full" style="border:1px solid var(--border-gold);border-radius:10px;padding:12px;">
-              <label><i class="bi bi-gift-fill"></i> Suất khuyến mãi / miễn phí (bỏ trống nếu không dùng)</label>
+              <label><i class="bi bi-gift-fill"></i> Giá khuyến mãi (bỏ trống nếu không giảm giá)</label>
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <input type="number" id="pPromoSlots" min="0" placeholder="Số suất, ví dụ 10" aria-label="Số suất" style="flex:1;min-width:140px;">
-                <input type="number" id="pPromoPrice" min="0" placeholder="Giá khuyến mãi (0 = miễn phí)" aria-label="Giá khuyến mãi" style="flex:1;min-width:140px;">
+                <input type="number" id="pPromoPrice" min="0" placeholder="Giá khuyến mãi" aria-label="Giá khuyến mãi" style="flex:1;min-width:140px;">
+                <input type="number" id="pPromoSlots" min="0" placeholder="Số suất (trống = không giới hạn)" aria-label="Số suất" style="flex:1;min-width:140px;">
               </div>
-              <div class="asub" id="pPromoInfo" style="line-height:1.6;">Hết suất, sản phẩm tự về giá gốc.</div>
+              <div class="asub" id="pPromoInfo" style="line-height:1.6;">Chỉ nhập giá khuyến mãi: giảm giá không giới hạn. Nhập thêm số suất: hết suất tự về giá gốc.</div>
               <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:400;"><input type="checkbox" id="pPromoReset" style="width:auto;"> Mở đợt mới (đếm lại từ đầu)</label>
             </div>
             <div class="aform-full">
@@ -3736,17 +3734,15 @@ function promoInfo(p){
   const left=Math.max(0, p.promoSlots-(PROMO[p.id]||0));
   return {slots:p.promoSlots, left, price:p.promoPrice, active:left>0};
 }
+// giá khuyến mãi không giới hạn: có giá khuyến mãi, không đặt số suất
+function salePrice(p){ return p && !p.free && !(p.promoSlots>0) && p.promoPrice>0 && p.promoPrice<p.price ? p.promoPrice : null; }
+function onSale(p){ return !!promoInfo(p)?.active || salePrice(p)!=null; }
 function isFreeNow(p){ return !!p && (p.free || effPrice(p)===0); }
-function promoOff(p){ const i=promoInfo(p); return i&&i.active ? Math.round((1-effPrice(p)/p.price)*100) : 0; }
+function promoOff(p){ return onSale(p) ? Math.round((1-effPrice(p)/p.price)*100) : 0; }
 function promoBar(p){
   const i=promoInfo(p); if(!i) return '';
   if(!i.active) return '<div class="promo-bar out"><div class="promo-txt">Đã hết suất ưu đãi</div></div>';
-  const used=i.slots-i.left;
-  // chưa ai nhận thì không vẽ thanh trống
-  if(!used) return `<div class="promo-bar"><div class="promo-txt hot">🔥 Ưu đãi <b>${i.slots}</b> khách đầu</div></div>`;
-  const pct=Math.round(used/i.slots*100);
-  const text=i.left<=3?`⚡ Sắp hết! Chỉ còn <b>${i.left}</b> suất`:`🔥 Đã nhận ${pct}% · còn <b>${i.left}</b> suất`;
-  return `<div class="promo-bar"><div class="promo-txt hot">${text}</div><div class="promo-track" role="progressbar" aria-label="Suất ưu đãi đã nhận" aria-valuemin="0" aria-valuemax="${i.slots}" aria-valuenow="${used}"><span style="width:${pct}%"></span></div></div>`;
+  return `<div class="promo-bar"><div class="promo-txt hot">${i.left<=3?'⚡ Sắp hết! Còn':'🔥 Còn'} <b>${i.left}</b> suất ưu đãi</div></div>`;
 }
 // dữ liệu có cấu trúc cho Google: tên, ảnh, giá đang bán của từng sản phẩm
 function updateProductSchema(){
@@ -3757,7 +3753,7 @@ function updateProductSchema(){
     const i=promoInfo(p), url=site+'#product-'+p.id;
     return {'@type':'ListItem',position:n+1,item:{'@type':'Product',name:p.name.includes('|')?p.name.split('|')[1].trim():p.name,
       ...(/^https:/.test(p.imgUrl||'')?{image:p.imgUrl}:{}), description:String(p.desc||productTypeLabel(p.type)).slice(0,300), url,
-      offers:{'@type':'Offer',price:p.free?0:(i&&i.active?i.price:p.price)||0,priceCurrency:'VND',availability:'https://schema.org/InStock',url}}};
+      offers:{'@type':'Offer',price:p.free?0:(i&&i.active?i.price:(salePrice(p)??p.price))||0,priceCurrency:'VND',availability:'https://schema.org/InStock',url}}};
   })});
 }
 async function refreshPromo(){
@@ -3767,7 +3763,9 @@ async function refreshPromo(){
 function effPrice(p){
   if(!p || p.free) return 0;
   const base=memberPrice(p), i=promoInfo(p);
-  return i&&i.active ? Math.min(base, i.price) : base;
+  if(i&&i.active) return Math.min(base, i.price);
+  const s=salePrice(p);
+  return s!=null ? Math.min(base, s) : base;
 }
 function memberPrice(p){
   if(!isMemberProduct(p)) return p.price;
@@ -3778,7 +3776,7 @@ function memberPrice(p){
 function priceHtml(p){
   if(p.free) return 'Miễn phí';
   const e = effPrice(p);
-  if(promoInfo(p)?.active) return `<span class="promo-now">${e?formatVND(e):'Miễn phí'}</span> <s class="promo-old">${formatVND(p.price)}</s> <span class="promo-off">-${promoOff(p)}%</span>`;
+  if(onSale(p)) return `<span class="promo-now">${e?formatVND(e):'Miễn phí'}</span> <s class="promo-old">${formatVND(p.price)}</s> <span class="promo-off">-${promoOff(p)}%</span>`;
   return e<p.price ? `${formatVND(e)} <s style="font-size:.6em;font-weight:500;color:var(--text3);">${formatVND(p.price)}</s>` : formatVND(p.price);
 }
 function renderPlanBox(){
@@ -4574,12 +4572,12 @@ function openProdNew(id){
   document.getElementById('pmPriceNew').innerHTML=priceHtml(p);
   document.getElementById('pmPriceNew').className='detail-price'+(isFreeNow(p)?' free':'');
   document.getElementById('pmPromo').innerHTML=promoBar(p);
-  document.getElementById('pmPNote').textContent=p.free?'Không cần thanh toán':promoInfo(p)?.active?'Giá ưu đãi cho '+p.promoSlots+' suất đầu, hết suất về '+formatVND(p.price):(!isMemberProduct(p)?'Mua riêng · Không áp dụng hội viên':(effPrice(p)<p.price?('Giá hội viên −30% (giá gốc '+formatVND(p.price)+') · Sở hữu vĩnh viễn'):(_isFlagshipNew(p)?'Sở hữu vĩnh viễn · Không áp dụng ưu đãi flagship':'Sở hữu vĩnh viễn · Hội viên giảm 30%')));
+  document.getElementById('pmPNote').textContent=p.free?'Không cần thanh toán':promoInfo(p)?.active?'Giá ưu đãi cho '+p.promoSlots+' suất đầu, hết suất về '+formatVND(p.price):salePrice(p)!=null&&effPrice(p)===salePrice(p)?'Giá khuyến mãi (giá gốc '+formatVND(p.price)+') · Sở hữu vĩnh viễn':(!isMemberProduct(p)?'Mua riêng · Không áp dụng hội viên':(effPrice(p)<p.price?('Giá hội viên −30% (giá gốc '+formatVND(p.price)+') · Sở hữu vĩnh viễn'):(_isFlagshipNew(p)?'Sở hữu vĩnh viễn · Không áp dụng ưu đãi flagship':'Sở hữu vĩnh viễn · Hội viên giảm 30%')));
   const perks=document.querySelector('.pd-perks'); if(perks) perks.innerHTML=isAiType(p.type)?'<div class="pd-perk"><i class="bi bi-file-earmark-zip"></i><span>Sản phẩm số</span></div><div class="pd-perk"><i class="bi bi-info-circle"></i><span>Yêu cầu công cụ theo mô tả</span></div><div class="pd-perk"><i class="bi bi-headset"></i><span>Hỗ trợ theo sản phẩm</span></div>':'<div class="pd-perk"><i class="bi bi-infinity"></i><span>Dùng vĩnh viễn</span></div><div class="pd-perk"><i class="bi bi-headset"></i><span>Hỗ trợ theo chính sách</span></div><div class="pd-perk"><i class="bi bi-arrow-up-circle"></i><span>Cập nhật theo chính sách</span></div>';
   // Đồng bộ thanh mua ngay dính đáy trên mobile
   const pmMob=document.getElementById('pmPriceMobile'), pnMob=document.getElementById('pmPNoteMobile');
   if(pmMob){ pmMob.textContent=isFreeNow(p)?'Miễn phí':formatVND(effPrice(p)); pmMob.className='pd-mobile-price'+(isFreeNow(p)?' free':''); }
-  if(pnMob){ pnMob.textContent=p.free?'Không cần thanh toán':promoInfo(p)?.active?'Còn '+promoInfo(p).left+' suất ưu đãi':(!isMemberProduct(p)?'Không áp dụng hội viên':(effPrice(p)<p.price?'Giá hội viên −30%':'Sở hữu vĩnh viễn')); }
+  if(pnMob){ pnMob.textContent=p.free?'Không cần thanh toán':promoInfo(p)?.active?'Còn '+promoInfo(p).left+' suất ưu đãi':salePrice(p)!=null&&effPrice(p)===salePrice(p)?'Giá khuyến mãi':(!isMemberProduct(p)?'Không áp dụng hội viên':(effPrice(p)<p.price?'Giá hội viên −30%':'Sở hữu vĩnh viễn')); }
 
   // ── Media: video trước, rồi các ảnh mô tả ──
   const mediaEl=document.getElementById('pmMedia');
@@ -5439,10 +5437,10 @@ function editProd(id){
     setSelectValue('pType',p.type);
     document.getElementById('pPrice').value=p.price;
     document.getElementById('pPromoSlots').value=p.promoSlots||'';
-    document.getElementById('pPromoPrice').value=p.promoSlots?p.promoPrice:'';
+    document.getElementById('pPromoPrice').value=p.promoPrice??'';
     document.getElementById('pPromoReset').checked=false;
     document.getElementById('pOnePer').checked=!!p.onePerAccount;
-    document.getElementById('pPromoInfo').textContent=p.promoSlots?`Đợt này đã dùng ${PROMO[p.id]||0}/${p.promoSlots} suất. Hết suất sẽ về giá gốc.`:'Hết suất, sản phẩm tự về giá gốc.';
+    document.getElementById('pPromoInfo').textContent=p.promoSlots?`Đợt này đã dùng ${PROMO[p.id]||0}/${p.promoSlots} suất. Hết suất sẽ về giá gốc.`:'Chỉ nhập giá khuyến mãi: giảm giá không giới hạn. Nhập thêm số suất: hết suất tự về giá gốc.';
     document.getElementById('pricePreview').textContent=p.price?formatVND(p.price):'';
     document.getElementById('pIcon').value=p.icon||'';
     setSelectValue('pBadge',p.badge);
@@ -5504,10 +5502,11 @@ async function saveProduct(){
 
   const promoSlots=Math.max(0, parseInt(document.getElementById('pPromoSlots').value)||0);
   const promoRaw=document.getElementById('pPromoPrice').value.trim();
-  const promoPrice=promoSlots ? Math.max(0, parseInt(promoRaw)||0) : null;
+  const promoPrice=(promoSlots||promoRaw!=='') ? Math.max(0, parseInt(promoRaw)||0) : null;
   const basePrice=parseInt(document.getElementById('pPrice').value)||0;
   if(promoSlots && promoRaw===''){ showToast('Nhập giá khuyến mãi (0 nếu miễn phí)','error'); return; }
-  if(promoSlots && !(promoPrice<basePrice)){ showToast('Giá khuyến mãi phải thấp hơn giá gốc (giá bán khi hết suất).','error'); return; }
+  if(!promoSlots && promoPrice===0){ showToast('Giá khuyến mãi 0đ cần nhập số suất. Muốn miễn phí hẳn thì chọn sản phẩm miễn phí.','error'); return; }
+  if(promoPrice!=null && !(promoPrice<basePrice)){ showToast('Giá khuyến mãi phải thấp hơn giá gốc (giá bán khi hết suất).','error'); return; }
   const old=PRODUCTS.find(x=>x.id===editId);
   const newRound=promoSlots>0 && (document.getElementById('pPromoReset').checked || !(old?.promoSlots>0));
   const promoSince=promoSlots ? (newRound ? new Date().toISOString() : old.promoSince) : (old?.promoSince||null);
@@ -5561,7 +5560,7 @@ function clearProductForm(){
   setVideoRows('');
   document.getElementById('pOnePer').checked=false;
   document.getElementById('pPromoReset').checked=false;
-  document.getElementById('pPromoInfo').textContent='Hết suất, sản phẩm tự về giá gốc.';
+  document.getElementById('pPromoInfo').textContent='Chỉ nhập giá khuyến mãi: giảm giá không giới hạn. Nhập thêm số suất: hết suất tự về giá gốc.';
   document.getElementById('pType').value=getTypes()[0].key;
   syncProductForm();
   document.getElementById('pBadge').value='';
