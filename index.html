@@ -4688,20 +4688,12 @@ function renderPmActions(p){
   // Đã mua = sở hữu trọn đời mọi version -> tải đúng version đang được CHỌN, không khoá cứng bản mới nhất
   const selVer  = _activeVer || (p.versions?.[0]||'');
   const myOrder = owned ? getOwnedOrder(p.id) : null;
-  const dlUrl   = owned ? (vl[selVer] || '') : '';
+  const dlUrl   = owned ? (vl[selVer] || myOrder?.downloadUrl || '') : '';
 
   let mainBtnHtml = '';   // nút chính — dùng chung cho cả sidebar và mobile bar
   let extraHtml = '';     // link phụ — chỉ hiện trên sidebar PC
 
-  if(p.free){
-    let freeLink = p.downloadUrl || vl[selVer] || vl[p.versions?.[0]] || '#';
-    const convertedFree = toGSheetCopyLink(freeLink);
-    const isGSheetLink = convertedFree !== freeLink;
-    freeLink = convertedFree;
-    mainBtnHtml = `<a class="btn-buy-main download" href="${freeLink}" target="_blank" onclick="recordFreeDownload('${p.id}')">
-        <i class="bi bi-cloud-arrow-down-fill"></i> ${isGSheetLink?'Tạo bản sao miễn phí':'Tải xuống miễn phí'}
-      </a>`;
-  } else if(owned && dlUrl){
+  if(owned && dlUrl){
     const finalDlUrl = toGSheetCopyLink(dlUrl);
     const isGSheetLink = finalDlUrl !== dlUrl;
     mainBtnHtml = `<a class="btn-buy-main download" href="${finalDlUrl}" target="_blank">
@@ -4728,9 +4720,9 @@ function renderPmActions(p){
       </div>`;
   } else {
     mainBtnHtml = `<button class="btn-buy-main buy" onclick="startProductPayment()">
-        <i class="bi bi-cart-plus-fill"></i> Mua ngay
+        ${isFreeNow(p)?'<i class="bi bi-gift-fill"></i> Nhận miễn phí':'<i class="bi bi-cart-plus-fill"></i> Mua ngay'}
       </button>`;
-    extraHtml = isMemberProduct(p) && !_isFlagshipNew(p) ? `<button onclick="document.getElementById('prodModalOv').classList.remove('open');document.body.style.overflow='';document.getElementById('pricing').scrollIntoView({behavior:'smooth'});"
+    extraHtml = isFreeNow(p) ? '<div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;">Mỗi tài khoản nhận 1 lần</div>' : isMemberProduct(p) && !_isFlagshipNew(p) ? `<button onclick="document.getElementById('prodModalOv').classList.remove('open');document.body.style.overflow='';document.getElementById('pricing').scrollIntoView({behavior:'smooth'});"
         style="width:100%;padding:11px;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--text2);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;transition:all .18s;"
         onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'"
         onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
@@ -4789,6 +4781,7 @@ let PAY = {type:'plan',planId:'gold',months:1,name:'',price:0,selectedVer:'',pro
 function startProductPayment(){
   const p=PRODUCTS.find(x=>String(x.id)===String(_activeProdId)); if(!p) return;
   closeProdModalNew();
+  if(effPrice(p)===0 && !currentUser){ showToast('Đăng nhập Google để nhận miễn phí, mỗi tài khoản 1 lần','info'); openLogin(); return; }
   openPayment({type:'product',productId:p.id,name:p.name.includes('|')?p.name.split('|')[1].trim():p.name,price:effPrice(p),versions:p.versions,free:p.free,selectedVer:_activeVer||p.versions[0]||''});
 }
 function openProductPayment(){ startProductPayment(); }
@@ -5000,27 +4993,6 @@ async function submitSingleOrder(){
   document.querySelectorAll('#payOverlay, #payOverlay .pay-modal, #payOverlay .pay-single-body').forEach(el=>el.scrollTop=0);
 }
 
-// Mỗi lần bấm tải sản phẩm miễn phí = một đơn 0 ₫ đã duyệt (bấm bao nhiêu tính bấy nhiêu)
-function recordFreeDownload(prodId){
-  const p=PRODUCTS.find(x=>String(x.id)===String(prodId)); if(!p || !p.free) return;
-  if(LS.get('is_admin_device')) return;                    // admin tải thử thì không tính
-  const vl=p.versionLinks||{}, ver=_activeVer||p.versions?.[0]||'';
-  const link=p.downloadUrl||vl[ver]||vl[p.versions?.[0]]||'';
-  if(!link) return;                                        // chưa có link thì không có gì để tải
-  const id=Date.now();
-  const order={
-    id, type:'product', name:p.name.includes('|')?p.name.split('|')[1].trim():p.name,
-    version:ver||'—', price:0,
-    buyer:currentUser ? (currentUser.name||currentUser.username) : 'Khách vãng lai',
-    phone:currentUser?.phone||'', email:currentUser?.email||'', _userId:currentUser?.username||'',
-    productId:p.id, note:'Tải miễn phí', orderCode:'DH'+String(id).slice(-6),
-    status:'approved', createdAt:new Date().toISOString(), downloadUrl:link, versionLinks:{}
-  };
-  ORDERS.push(order);
-  SALES[p.id]=(SALES[p.id]||0)+1;
-  sb.rpc('free_download', { p_id:id, p_product_id:p.id, p_version:ver }).then(({error})=>{ if(error) console.warn('[free_download]', error.message); });
-}
-
 async function createOrder(){
   if(PAY._orderCreated) return true; // chống tạo trùng
   if(PAY._creating) return false;
@@ -5041,7 +5013,7 @@ async function createOrder(){
   }
   const order=_orderFromRow(data);
   if(order.price!==PAY.price){
-    if(order.price>PAY.price) showToast('Suất ưu đãi vừa hết, giá hiện tại là '+formatVND(order.price),'info');
+    if(order.price>PAY.price) showToast('Giá ưu đãi không còn áp dụng, giá hiện tại là '+formatVND(order.price),'info');
     PAY.price=order.price; updatePaySinglePrice(); buildPaySingleQR();   // giá của máy chủ là giá đúng
   }
   refreshPromo();
