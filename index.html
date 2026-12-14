@@ -2960,6 +2960,10 @@ footer{display:block !important;}
               <div id="pVideoRows"></div>
               <button type="button" class="abtn sm" onclick="addVideoRow()"><i class="bi bi-plus-lg"></i> Thêm video</button>
             </div>
+            <div class="aform-full" id="mediaOrderWrap" style="display:none;">
+              <label>Thứ tự hiển thị trong trang sản phẩm (bấm mũi tên để đổi chỗ, số 1 hiện trước)</label>
+              <div id="mediaOrder" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+            </div>
           </div>
           <div class="aform-actions">
             <button class="btn-asave" onclick="saveProduct()"><i class="bi bi-floppy-fill"></i> Lưu sản phẩm</button>
@@ -4004,26 +4008,58 @@ function badgeLabel(b){ const c=getBadges().find(x=>x.key===b); return c?c.label
 function productExtraBadge(b){ const n=badgeLabel(b); return n?`<div class="badge-ai">${n.toUpperCase()}</div>`:''; }
 function productVideoInfo(value){try{const u=new URL(String(value||'').trim());if(u.protocol!=='https:')return null;let id='';const h=u.hostname.toLowerCase();if(h==='youtu.be')id=u.pathname.split('/')[1];else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(h))id=u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1]||'';if(/^[A-Za-z0-9_-]{11}$/.test(id))return {kind:'youtube',id,short:u.pathname.startsWith('/shorts/')};if(/\.(mp4|webm|ogg)$/i.test(u.pathname))return {kind:'file',url:u.href};return null;}catch(e){return null;}}
 // mỗi dòng: "link | loại"
-function productVideoList(value){return String(value||'').split('\n').map(line=>{const i=line.indexOf('|');return {url:(i<0?line:line.slice(0,i)).trim(),label:(i<0?'':line.slice(i+1)).trim()||'Demo'};}).filter(v=>v.url);}
+function productVideoList(value){return String(value||'').split('\n').map(line=>{const i=line.indexOf('|');const [label,pos]=(i<0?'':line.slice(i+1)).split('|');return {url:(i<0?line:line.slice(0,i)).trim(),label:(label||'').trim()||'Demo',pos:parseInt(pos,10)||0};}).filter(v=>v.url);}
 const VIDEO_LABELS=['Demo','Hướng dẫn','Giới thiệu','Cài đặt'];
-function addVideoRow(url='',label=''){
+function addVideoRow(url='',label='',pos=0){
   const box=document.getElementById('pVideoRows'); if(!box) return;
   label=label||(box.children.length?'Hướng dẫn':'Demo');
   const names=VIDEO_LABELS.includes(label)?VIDEO_LABELS:[label,...VIDEO_LABELS];
-  const row=document.createElement('div'); row.className='pv-row';
+  const row=document.createElement('div'); row.className='pv-row'; row.dataset.pos=pos;
   row.style.cssText='display:flex;gap:8px;margin-bottom:8px;';
   row.innerHTML=`<select class="pv-label" aria-label="Loại video" style="width:130px;flex-shrink:0;">${names.map(n=>`<option${n===label?' selected':''}>${escHtml(n)}</option>`).join('')}</select><input type="text" class="pv-url" aria-label="Link video" placeholder="https://youtube.com/..." value="${escHtml(url)}" style="flex:1;min-width:0;"><button type="button" class="abtn sm" aria-label="Xóa video này"><i class="bi bi-x-lg"></i></button>`;
-  row.querySelector('button').onclick=()=>{ row.remove(); if(!box.children.length) addVideoRow(); };
+  row.querySelector('button').onclick=()=>{ row.remove(); if(!box.children.length) addVideoRow(); renderMediaOrder(); };
+  row.onchange=()=>renderMediaOrder();
   box.appendChild(row);
 }
 function setVideoRows(value){
   const box=document.getElementById('pVideoRows'); if(!box) return;
   box.innerHTML='';
   const list=productVideoList(value);
-  list.forEach(v=>addVideoRow(v.url,v.label));
+  list.forEach(v=>addVideoRow(v.url,v.label,v.pos));
   if(!list.length) addVideoRow();
+  renderMediaOrder();
 }
-function readVideoRows(){return [...document.querySelectorAll('#pVideoRows .pv-row')].map(r=>({url:r.querySelector('.pv-url').value.trim(),label:r.querySelector('.pv-label').value})).filter(v=>v.url);}
+function readVideoRows(){return [...document.querySelectorAll('#pVideoRows .pv-row')].map(r=>({url:r.querySelector('.pv-url').value.trim(),label:r.querySelector('.pv-label').value,pos:+r.dataset.pos||0,row:r})).filter(v=>v.url);}
+// trộn video vào giữa ảnh theo vị trí đã chọn
+function mergeMedia(videos,images){
+  const out=[], vs=[...videos].sort((a,b)=>a.pos-b.pos); let k=0;
+  for(let i=0;i<=images.length;i++){
+    while(k<vs.length && (vs[k].pos<=i || i===images.length)) out.push({type:'video',v:vs[k++]});
+    if(i<images.length) out.push({type:'img',img:images[i]});
+  }
+  return out;
+}
+function renderMediaOrder(){
+  const box=document.getElementById('mediaOrder'); if(!box) return;
+  const items=mergeMedia(readVideoRows(),_pendingImages);
+  document.getElementById('mediaOrderWrap').style.display=items.length>1?'':'none';
+  box.innerHTML=items.map((it,i)=>{
+    const info=it.type==='video'?productVideoInfo(it.v.url):null;
+    const src=it.type==='img'?it.img.url:(info?.kind==='youtube'?`https://i.ytimg.com/vi/${info.id}/default.jpg`:'');
+    const name=it.type==='img'?'Ảnh':it.v.label;
+    const arrow=(d,icon,off)=>`<button type="button" class="abtn sm" style="flex:1;justify-content:center;padding:4px 0;${off?'opacity:.3;':''}" ${off?'disabled':''} aria-label="${d<0?'Đưa lên trước':'Đưa ra sau'}" onclick="moveMedia(${i},${d})"><i class="bi bi-chevron-${icon}"></i></button>`;
+    return `<div class="mo-item" style="width:92px;"><div style="position:relative;height:62px;border-radius:8px;overflow:hidden;border:2px solid ${it.type==='video'?'var(--gold)':'var(--border)'};background:var(--bg3);">${src?`<img src="${escHtml(src)}" alt="" style="width:100%;height:100%;object-fit:cover;">`:''}<span style="position:absolute;left:0;bottom:0;right:0;background:rgba(0,0,0,.75);color:#fff;font-size:10px;text-align:center;padding:1px 2px;">${i+1}. ${it.type==='video'?'▶ ':''}${escHtml(name)}</span></div><div style="display:flex;gap:4px;margin-top:4px;">${arrow(-1,'left',i===0)}${arrow(1,'right',i===items.length-1)}</div></div>`;
+  }).join('');
+}
+function moveMedia(i,d){
+  const items=mergeMedia(readVideoRows(),_pendingImages), j=i+d;
+  if(j<0||j>=items.length) return;
+  [items[i],items[j]]=[items[j],items[i]];
+  const box=document.getElementById('pVideoRows'), imgs=[];
+  items.forEach(it=>{ if(it.type==='img') imgs.push(it.img); else { it.v.row.dataset.pos=imgs.length; box.appendChild(it.v.row); } });
+  _pendingImages=imgs; _defaultsTouched=true;
+  _updateImagesPreviewUI();
+}
 document.addEventListener('DOMContentLoaded',()=>setVideoRows(''));
 function productSafeImage(value){try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:'';}catch(e){return '';}}
 function productThumb(p){const v=productVideoInfo(productVideoList(p.video)[0]?.url),poster=productSafeImage(p.imgUrl||p.thumb||p.image),ph=`<div class="vd-thumb-fallback"><i class="bi ${productTypeIcon(p.type)}"></i><span>${escHtml(productTypeLabel(p.type))}</span></div>`;let html=ph;const cover=poster||(v?.kind==='youtube'?`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`:'');if(cover)html+=`<img class="vd-cover" loading="lazy" src="${escHtml(cover)}" alt="${escHtml(p.name)}" onerror="this.remove()">`;if(v)html+=`<button type="button" class="vd-play" aria-label="Xem video demo" onclick="event.stopPropagation();openProdNew('${escHtml(p.id)}')"><i class="bi bi-play-fill"></i> ${escHtml('Video '+productVideoList(p.video)[0].label.toLowerCase())}</button>`;return html;}
@@ -4037,70 +4073,8 @@ document.addEventListener('pointermove',e=>{
   card.style.setProperty('--rx',(-y*11).toFixed(1)+'deg');
   card.style.setProperty('--ry',(x*11).toFixed(1)+'deg');
 });
-// ═══ Video demo chạy nền: chỉ tải khi thẻ nằm trên màn hình, rời đi thì gỡ ra ═══
-const VD=(()=>{
-  const net=navigator.connection||{};
-  // máy bật tiết kiệm dữ liệu hoặc mạng 2G: giữ ảnh bìa, không tự chạy
-  const lite=!!net.saveData||/2g$/.test(net.effectiveType||'');
-  const YT='https://www.youtube-nocookie.com';
-  const seen=new Map(); // khung video -> tỉ lệ đang hiển thị
-  let ready=false, timer=0;
-  const later=()=>{ clearTimeout(timer); timer=setTimeout(sync,250); };
-  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(seen.has(e.target)) seen.set(e.target,e.intersectionRatio); }); later(); },{threshold:[0,.6,1]});
-  const covered=()=>document.hidden||!!document.querySelector('.overlay.open,.modal-overlay.open,.pay-overlay.open,.myprods-ov.open,.prod-modal-ov.open,.policy-ov.open');
-
-  function start(box){
-    if(box.firstChild) return;
-    const src=box.dataset.src; let el;
-    if(box.dataset.vd==='youtube'){
-      el=document.createElement('iframe');
-      el.src=`${YT}/embed/${src}?autoplay=1&mute=1&loop=1&playlist=${src}&controls=0&playsinline=1&rel=0&disablekb=1&fs=0&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
-      el.allow='autoplay; encrypted-media';
-      el.referrerPolicy='strict-origin-when-cross-origin';
-      el.title='Video demo';
-      el.addEventListener('load',()=>el.contentWindow?.postMessage(JSON.stringify({event:'listening',id:src}),YT));
-    }else{
-      el=document.createElement('video');
-      el.muted=el.loop=el.autoplay=el.playsInline=true;
-      el.addEventListener('playing',()=>box.classList.add('on'));
-      el.src=src;
-    }
-    el.className='vd-bg'; el.tabIndex=-1;
-    box.appendChild(el);
-  }
-  function stop(box){ if(box.firstChild){ box.classList.remove('on'); box.textContent=''; } }
-
-  function sync(){
-    const max=matchMedia('(max-width:700px)').matches?1:2;  // giới hạn số video chạy cùng lúc
-    for(const b of [...seen.keys()]) if(!b.isConnected){ io.unobserve(b); seen.delete(b); }
-    const want=(!ready||lite||covered())?[]:[...seen].filter(x=>x[1]>=.6).sort((a,b)=>b[1]-a[1]).slice(0,max).map(x=>x[0]);
-    seen.forEach((_,b)=>want.includes(b)?start(b):stop(b));
-  }
-  function scan(){
-    document.querySelectorAll('.vd-box').forEach(b=>{ if(!seen.has(b)){ seen.set(b,0); io.observe(b); } });
-    later();
-  }
-
-  // YouTube báo đang phát (state 1) thì mới hiện khung video, tránh chớp đen
-  addEventListener('message',e=>{
-    if(e.origin!==YT) return;
-    let d; try{ d=JSON.parse(e.data); }catch(_){ return; }
-    if(d?.info?.playerState!==1) return;
-    seen.forEach((_,b)=>{ if(b.firstChild?.contentWindow===e.source) b.classList.add('on'); });
-  });
-  document.addEventListener('visibilitychange',later);
-  addEventListener('DOMContentLoaded',()=>{
-    const detail=document.getElementById('prodModalOv');
-    // đóng trang chi tiết thì tắt hẳn video đang phát trong đó
-    new MutationObserver(()=>{ if(!detail.classList.contains('open')) document.querySelectorAll('#pmMedia iframe,#pmMedia video').forEach(n=>n.remove()); }).observe(detail,{attributes:true,attributeFilter:['class']});
-    const mo=new MutationObserver(later);
-    document.querySelectorAll('.overlay,.modal-overlay,.pay-overlay,.myprods-ov,.prod-modal-ov,.policy-ov').forEach(o=>mo.observe(o,{attributes:true,attributeFilter:['class']}));
-  });
-  // đợi trang tải xong rồi mới bắt đầu, để không làm chậm lúc mở web
-  const arm=()=>setTimeout(()=>{ ready=true; scan(); },1200);
-  if(document.readyState==='complete') arm(); else addEventListener('load',arm);
-  return {lite,scan};
-})();
+// Video chỉ phát khi mở sản phẩm; máy tiết kiệm dữ liệu / mạng 2G thì không tự chạy
+const VD={lite:!!navigator.connection?.saveData||/2g$/.test(navigator.connection?.effectiveType||'')};
 
 function renderProducts(){
   const g=document.getElementById('prodGrid');
@@ -4162,7 +4136,6 @@ function renderProducts(){
       </div>
     </div>`;
   }).join('');
-  VD.scan();
 }
 
 // Card click — zoom out effect then open detail
@@ -4488,8 +4461,7 @@ function openProdNew(id){
   // Build media items list: [video?, ...imgs]
   const mediaItems = [];
   const videos = productVideoList(p.video);
-  videos.forEach(v => mediaItems.push({type:'video', url:v.url, label:v.label}));
-  imgs.forEach((img,i) => mediaItems.push({type:'img', url:img, idx:i}));
+  mergeMedia(videos,imgs).forEach(m => mediaItems.push(m.type==='video'?{type:'video', url:m.v.url, label:m.v.label}:{type:'img', url:m.img}));
   if(!mediaItems.length) mediaItems.push({type:'icon', url:'', icon:p.icon||'📦'});
 
   window._dmItems = mediaItems;
@@ -5362,7 +5334,7 @@ async function saveProduct(){
   const videoList=readVideoRows();
   const badVideo=videoList.findIndex(v=>!productVideoInfo(v.url));
   if(badVideo>=0){showToast('Link video thứ '+(badVideo+1)+' chưa đúng. Dùng link YouTube hoặc URL HTTPS MP4/WebM.','error');return;}
-  const videoValue=videoList.map(v=>v.url+' | '+v.label).join('\n');
+  const videoValue=mergeMedia(videoList,_pendingImages).filter(m=>m.type==='video').map(m=>m.v.url+' | '+m.v.label+(m.v.pos?' | '+m.v.pos:'')).join('\n');
   const editId=parseInt(document.getElementById('pName').dataset.editId)||0;
   const richDesc=quillEditorInst?quillEditorInst.root.innerHTML:(document.getElementById('pDesc').value||'');
   const prodId=editId||Date.now();
@@ -6063,6 +6035,7 @@ function _updateImagesPreviewUI(){
   if(!_pendingImages.length){
     wrap.innerHTML='<span style="color:var(--text3);font-size:12px;padding:8px;">Chưa có ảnh — chọn file bên trên</span>';
     document.getElementById('pImages').value='[]';
+    renderMediaOrder();
     return;
   }
   wrap.innerHTML = _pendingImages.map((img,i) => `
@@ -6101,6 +6074,7 @@ function _updateImagesPreviewUI(){
   });
 
   _syncImagesHidden();
+  renderMediaOrder();
 }
 
 function _syncImagesHidden(){
