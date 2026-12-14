@@ -4201,7 +4201,6 @@ function _renderHotProds(){
   stage.innerHTML = hotList.map((p, i) => {
     const sn  = p.name.includes('|') ? p.name.split('|')[1].trim() : p.name;
     const img = p.imgUrl || '';
-    const sold = PAID[p.id] || 0;
     const tc = p.type==='webapp' ? 'var(--accent)' : '#2E9E7E';
     const rank = i < RANK_BADGES.length ? RANK_BADGES[i] : null;
     return `<div class="hcv-card" data-idx="${i}" onclick="_hotCoverClick(${i})"
@@ -4238,7 +4237,6 @@ function _renderHotProds(){
           <div style="font-size:20px;font-weight:900;color:var(--gold);letter-spacing:-.5px;">
             ${p.free?'<span style="color:#2E9E7E;font-size:13px;font-weight:700;">🎁 Miễn phí</span>':priceHtml(p)}
           </div>
-          ${sold?`<span style="font-size:10px;color:var(--text3);"><i class="bi bi-bag-check-fill" style="color:var(--gold);"></i> Đã bán ${sold}</span>`:''}
         </div>
         <button onclick="event.stopPropagation();_pcardOpen(event,'${p.id}')"
           style="width:100%;padding:8px;background:linear-gradient(135deg,var(--gold),#B9924E);border:none;border-radius:9px;color:#17181A;font-size:12px;font-weight:800;cursor:pointer;font-family:var(--font);">
