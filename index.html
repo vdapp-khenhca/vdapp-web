@@ -2750,7 +2750,7 @@ footer{display:block !important;}
         </a>
         <div style="display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--text2);">
           <i class="bi bi-geo-alt-fill" style="color:var(--gold);margin-top:1px;flex-shrink:0;"></i>
-          <span>TP. Hồ Chí Minh, Việt Nam</span>
+          <span>Xã Hưng Mỹ, tỉnh Cà Mau, Việt Nam</span>
         </div>
       </address>
     </div>
@@ -2762,7 +2762,7 @@ footer{display:block !important;}
   </div>
   <!-- Bottom bar -->
   <div class="foot-bottom">
-    <div>© 2026 <strong>VDAPP</strong> · Nguyễn Văn Đảm · Hộ kinh doanh cá thể</div>
+    <div>© 2026 <strong>VDAPP</strong> · Hộ kinh doanh Vina Digital Application · Chủ hộ: Nguyễn Văn Đảm</div>
     <div class="foot-bottom-r">Học AI dễ hiểu · Ứng dụng thực tế</div>
   </div>
 </footer>
@@ -3116,7 +3116,7 @@ footer{display:block !important;}
             <div><label>Email liên hệ</label><input type="text" id="prEmail" value="vdapp.vn@gmail.com"></div>
             <div><label>Mã số thuế / mã số kinh doanh</label><input type="text" id="prTax" placeholder="Hiện trên trang Thông tin chủ quản"></div>
             <div class="aform-full"><label>Giờ làm việc</label><input type="text" id="prHours" value="8:00 – 18:00, Thứ Hai đến Thứ Bảy (trừ ngày lễ)"></div>
-            <div class="aform-full"><label>Địa chỉ</label><input type="text" id="prAddr" value="TP. Hồ Chí Minh, Việt Nam"></div>
+            <div class="aform-full"><label>Địa chỉ</label><input type="text" id="prAddr" value="Xã Hưng Mỹ, tỉnh Cà Mau, Việt Nam"></div>
             <div class="aform-full"><label>Mô tả website</label><textarea id="prDesc">Template Webapp & Google Sheets chuyên nghiệp, sẵn dùng ngay.</textarea></div>
             <div>
               <label>Đổi mật khẩu mới (để trống = không đổi)</label>
@@ -7254,7 +7254,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       owner: S.prName || 'Nguyễn Văn Đảm',
       phone: S.prPhone || '0946770648',
       email: S.prEmail || 'vdapp.vn@gmail.com',
-      addr:  S.prAddr  || 'TP. Hồ Chí Minh, Việt Nam',
+      addr:  S.prAddr  || 'Xã Hưng Mỹ, tỉnh Cà Mau, Việt Nam',
       site:  S.prSite  || 'vdapp.vn',
       tax:   S.taxCode || '',
       hours: S.workHours || '8:00 – 18:00, Thứ Hai đến Thứ Bảy (trừ ngày lễ)',
@@ -7267,10 +7267,11 @@ window.addEventListener('DOMContentLoaded',()=>{
   const note = t => '<div class="pol-note">'+t+'</div>';
 
   const DOCS = {
-    info: b => ({ title:'Thông tin chủ quản', lead:'Website '+e(b.site)+' do '+e(b.owner)+' (hộ kinh doanh cá thể) sở hữu và vận hành.',
+    info: b => ({ title:'Thông tin chủ quản', lead:'Website '+e(b.site)+' do Hộ kinh doanh Vina Digital Application sở hữu và vận hành.',
       html: ul([
         '<b>Thương hiệu:</b> VDAPP – Giải pháp số & AI thực chiến',
-        '<b>Đơn vị chủ quản:</b> '+e(b.owner)+', hộ kinh doanh cá thể',
+        '<b>Đơn vị chủ quản:</b> Hộ kinh doanh Vina Digital Application',
+        '<b>Chủ hộ:</b> '+e(b.owner),
         b.tax ? '<b>Mã số thuế / mã số kinh doanh:</b> '+e(b.tax) : '',
         '<b>Địa chỉ:</b> '+e(b.addr),
         '<b>Điện thoại, Zalo:</b> <a href="tel:'+e(b.phone)+'">'+e(b.phone)+'</a>',
