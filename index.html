@@ -1873,6 +1873,16 @@ footer{display:block !important;}
 
 /* ═══ Thẻ bán chạy: viền ánh sáng, nghiêng 3D, hào quang top 1-2 ═══ */
 .hcv-card{perspective:900px;}
+.sc-modes{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;}
+.sc-modes label{display:inline-flex;align-items:center;gap:7px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--text);}
+.sc-modes input{width:auto;margin:0;accent-color:var(--gold);}
+.sc-list{list-style:none;margin:12px 0 10px;padding:0;display:flex;flex-direction:column;gap:6px;}
+.sc-list li{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--border);border-radius:10px;}
+.sc-pos{flex-shrink:0;width:24px;height:24px;border-radius:7px;background:var(--gold-pale);color:var(--gold);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;}
+.sc-name{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sc-list .abtn:disabled{opacity:.3;cursor:default;}
+.sc-add{width:100%;max-width:420px;}
+.sc-note{font-size:11.5px;color:var(--text3);margin-top:8px;}
 /* thân thẻ co giãn, nút luôn nằm trong thẻ dù giá xuống 2 dòng */
 .hcv-frame{display:flex;flex-direction:column;}
 .hcv-frame>div{flex-shrink:0;}
@@ -2258,8 +2268,8 @@ footer{display:block !important;}
     <div style="display:flex;align-items:center;gap:14px;">
       <div style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#e84040,#ff6161);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 8px 24px rgba(232,64,64,.45);">🔥</div>
       <div>
-        <div class="hot-title-text" style="font-size:22px;font-weight:900;letter-spacing:-.6px;background:linear-gradient(90deg,var(--text) 30%,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Bán chạy nhất</div>
-        <div style="font-size:12px;color:var(--text2);margin-top:2px;">Sản phẩm được tin dùng nhiều nhất</div>
+        <div class="hot-title-text" id="hotTitle" style="font-size:22px;font-weight:900;letter-spacing:-.6px;background:linear-gradient(90deg,var(--text) 30%,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Bán chạy nhất</div>
+        <div id="hotSub" style="font-size:12px;color:var(--text2);margin-top:2px;">Sản phẩm được tin dùng nhiều nhất</div>
       </div>
     </div>
     <button onclick="filterP('all',document.querySelector('.fb'));document.getElementById('products').scrollIntoView({behavior:'smooth'})"
@@ -2919,6 +2929,10 @@ footer{display:block !important;}
 
       <!-- PRODUCTS LIST -->
       <div class="admin-view" id="view-products-view">
+        <div class="aform" style="margin-bottom:16px;">
+          <div class="aform-title"><i class="bi bi-stars" style="color:var(--gold)"></i> Showcase đầu trang</div>
+          <div id="scAdmin"></div>
+        </div>
         <div class="afilter" id="prdFilter"><label class="grow">Tìm sản phẩm<input type="search" id="prdQ" placeholder="Tên sản phẩm" autocomplete="off" oninput="admFilterChange('prd')"></label><label>Loại<select id="prdType" onchange="admFilterChange('prd')"><option value="" selected>Tất cả</option><option value="webapp">Webapp</option><option value="ggsheet">Google Sheets</option><option value="skillai">Skill AI</option><option value="prompt">Prompt AI</option></select></label><label>Giá<select id="prdPrice" onchange="admFilterChange('prd')"><option value="" selected>Tất cả</option><option value="paid">Có phí</option><option value="free">Miễn phí</option></select></label><label>Thời gian bán<select id="prdRange" onchange="admFilterChange('prd')"><option value="today">Hôm nay</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option><option value="month">Tháng này</option><option value="all" selected>Tất cả</option><option value="custom">Tuỳ chọn…</option></select></label><label id="prdFromWrap" style="display:none;">Từ ngày<input type="date" id="prdFrom" onchange="admFilterChange('prd')"></label><label id="prdToWrap" style="display:none;">Đến ngày<input type="date" id="prdTo" onchange="admFilterChange('prd')"></label><label>Sắp xếp<select id="prdSort" onchange="admFilterChange('prd')"><option value="" selected>Mặc định</option><option value="sold">Bán nhiều nhất</option><option value="rev">Doanh thu cao</option><option value="priceUp">Giá thấp → cao</option><option value="priceDown">Giá cao → thấp</option></select></label><button class="abtn" onclick="admResetFilter('prd')"><i class="bi bi-x-lg"></i> Xoá lọc</button><button class="abtn" onclick="admReload(this)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button></div>
         <div class="atable-wrap">
           <div class="atable-head">
@@ -4310,10 +4324,60 @@ function _pcardOpen(e, id){
 }
 
 // Hot products horizontal scroll
+// showcase đầu trang: tự động theo số đã bán, hoặc admin tự chọn và sắp thứ tự
+const SHOWCASE_MAX=8;
+function showcaseConfig(){
+  const c=SETTINGS.showcase;
+  return {mode:c&&c.mode==='manual'?'manual':'auto', ids:c&&Array.isArray(c.ids)?c.ids.map(String):[]};
+}
+function showcaseManualList(){ return showcaseConfig().ids.map(id=>PRODUCTS.find(p=>String(p.id)===id)).filter(Boolean).slice(0,SHOWCASE_MAX); }
+function renderShowcaseAdmin(){
+  const box=document.getElementById('scAdmin'); if(!box) return;
+  const c=showcaseConfig(), list=showcaseManualList(), manual=c.mode==='manual';
+  const name=p=>escHtml(p.name.includes('|')?p.name.split('|')[1].trim():p.name);
+  const rest=PRODUCTS.filter(p=>!c.ids.includes(String(p.id)));
+  box.innerHTML=`<div class="sc-modes">
+      <label><input type="radio" name="scMode" ${manual?'':'checked'} onchange="scSetMode('auto')"> Tự động theo số đã bán</label>
+      <label><input type="radio" name="scMode" ${manual?'checked':''} onchange="scSetMode('manual')"> Tôi tự chọn và sắp xếp</label>
+    </div>`+(manual?`
+    <ol class="sc-list">${list.map((p,i)=>`<li><span class="sc-pos">${i+1}</span><span class="sc-name">${name(p)}</span>
+      <button class="abtn" title="Đưa lên" aria-label="Đưa lên" ${i?'':'disabled'} onclick="scMove(${i},-1)"><i class="bi bi-arrow-up"></i></button>
+      <button class="abtn" title="Đưa xuống" aria-label="Đưa xuống" ${i<list.length-1?'':'disabled'} onclick="scMove(${i},1)"><i class="bi bi-arrow-down"></i></button>
+      <button class="abtn" title="Bỏ khỏi showcase" aria-label="Bỏ khỏi showcase" onclick="scRemove(${i})"><i class="bi bi-x-lg"></i></button></li>`).join('')}</ol>
+    ${list.length<SHOWCASE_MAX?`<select class="sc-add" onchange="scAdd(this.value)"><option value="">+ Thêm sản phẩm vào showcase</option>${rest.map(p=>`<option value="${p.id}">${name(p)}</option>`).join('')}</select>`:''}
+    <div class="sc-note">Số 1 đứng giữa. Khi tự chọn, mục này trên web đổi tên thành "Sản phẩm nổi bật".${list.length?'':' Chưa chọn sản phẩm nào nên web đang hiện theo số đã bán.'}</div>`:'');
+}
+async function scSave(mode, ids){
+  const old=SETTINGS.showcase;
+  SETTINGS.showcase={mode, ids};
+  renderShowcaseAdmin(); _renderHotProds();
+  const { error }=await sb.from('settings').upsert([{key:'showcase',value:SETTINGS.showcase}],{onConflict:'key'});
+  if(error){ SETTINGS.showcase=old; renderShowcaseAdmin(); _renderHotProds(); showToast('Chưa lưu được showcase: '+error.message,'error'); return; }
+  showToast('Đã lưu showcase');
+}
+function scSetMode(mode){
+  let ids=showcaseManualList().map(p=>String(p.id));
+  // lần đầu chuyển sang tự chọn: lấy sẵn danh sách đang hiện để khỏi chọn lại từ đầu
+  if(mode==='manual' && !ids.length) ids=(window._hotList||[]).map(p=>String(p.id));
+  return scSave(mode, ids);
+}
+function scMove(i,d){
+  const ids=showcaseManualList().map(p=>String(p.id)), j=i+d;
+  if(j<0||j>=ids.length) return;
+  [ids[i],ids[j]]=[ids[j],ids[i]];
+  return scSave('manual', ids);
+}
+function scRemove(i){ const ids=showcaseManualList().map(p=>String(p.id)); ids.splice(i,1); return scSave('manual', ids); }
+function scAdd(id){ if(id) return scSave('manual', [...showcaseManualList().map(p=>String(p.id)), String(id)]); }
 function _renderHotProds(){
-  // chỉ sản phẩm đã có người trả tiền mua: nhiều đơn đứng trước, bằng nhau thì doanh số cao hơn
-  const hotList = PRODUCTS.filter(p => PAID[p.id]>0)
-    .sort((a,b) => PAID[b.id]-PAID[a.id] || PAID[b.id]*b.price-PAID[a.id]*a.price).slice(0,8);
+  // tự động: chỉ sản phẩm đã có người trả tiền mua, nhiều đơn đứng trước, bằng nhau thì doanh số cao hơn
+  const picked = showcaseConfig().mode==='manual' ? showcaseManualList() : [];
+  const manual = picked.length>0;
+  const hotList = manual ? picked : PRODUCTS.filter(p => PAID[p.id]>0)
+    .sort((a,b) => PAID[b.id]-PAID[a.id] || PAID[b.id]*b.price-PAID[a.id]*a.price).slice(0,SHOWCASE_MAX);
+  const title=document.getElementById('hotTitle'), sub=document.getElementById('hotSub');
+  if(title) title.textContent=manual?'Sản phẩm nổi bật':'Bán chạy nhất';
+  if(sub) sub.textContent=manual?'Được shop chọn giới thiệu':'Sản phẩm được tin dùng nhiều nhất';
   const sec   = document.getElementById('hotProdsSection');
   const stage = document.getElementById('hotCoverStage');
   const dots  = document.getElementById('hotCoverDots');
@@ -4337,7 +4401,8 @@ function _renderHotProds(){
     const sn  = p.name.includes('|') ? p.name.split('|')[1].trim() : p.name;
     const img = p.imgUrl || '';
     const tc = p.type==='webapp' ? 'var(--accent)' : '#2E9E7E';
-    const rank = i < RANK_BADGES.length ? RANK_BADGES[i] : null;
+    const rank = manual ? {icon:'⭐', label:'NỔI BẬT', bg:'linear-gradient(135deg,#FBE7B4,#D4AF6A)', color:'#241A08', shadow:'rgba(212,175,106,.55)'}
+      : i < RANK_BADGES.length ? RANK_BADGES[i] : null;
     return `<div class="hcv-card" data-idx="${i}" onclick="_hotCoverClick(${i})"
       style="position:absolute;width:230px;height:342px;cursor:pointer;transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .4s;">
     <div class="hcv-frame${i<2?' aura'+(i+1):''}">
@@ -5458,6 +5523,7 @@ function renderAdminDash(){
 }
 
 function renderAdminProds(){
+  renderShowcaseAdmin();
   const tb=document.getElementById('adminProdTable'); if(!tb) return;
   const q=admVal('prdQ').trim().toLowerCase(), type=admVal('prdType'), price=admVal('prdPrice'), sort=admVal('prdSort');
   const [from,to]=admRange('prd');
