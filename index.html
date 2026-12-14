@@ -2956,8 +2956,13 @@ footer{display:block !important;}
               <textarea id="pChangelog" placeholder="Thêm tính năng A&#10;Cải thiện B&#10;Sửa lỗi C"></textarea>
             </div>
             <div class="aform-full">
-              <label>Video thumbnail / demo (YouTube hoặc link MP4 / WebM)</label>
+              <label>Video thumbnail / demo (dán link, hoặc tải video lên)</label>
               <input type="text" id="pVideo" placeholder="https://youtube.com/watch?v=... hoặc https://.../demo.mp4">
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+                <button type="button" class="abtn sm" id="pVideoBtn" onclick="document.getElementById('pVideoFile').click()"><i class="bi bi-upload"></i> Tải video lên</button>
+                <input type="file" id="pVideoFile" accept="video/mp4,video/webm" style="display:none" onchange="uploadProductVideo(this)">
+                <span id="pVideoStatus" role="status" style="font-size:12px;color:var(--text2);">MP4 hoặc WebM, tối đa 20 MB. Video dài nên dán link YouTube.</span>
+              </div>
             </div>
           </div>
           <div class="aform-actions">
@@ -3823,6 +3828,34 @@ async function uploadImageToDrive(file, productId, onProgress, maxSize=800){
 }
 
 
+
+// Tải video demo: xin máy chủ đường tải (chỉ admin), rồi gửi thẳng file vào kho
+let _videoUploading=false;
+async function uploadProductVideo(input){
+  const file=input.files && input.files[0]; input.value='';
+  if(!file) return;
+  const st=document.getElementById('pVideoStatus'), btn=document.getElementById('pVideoBtn'), box=document.getElementById('pVideo');
+  const ext={'video/mp4':'mp4','video/webm':'webm'}[file.type];
+  if(!ext){ showToast('Chỉ nhận video MP4 hoặc WebM. Video iPhone (.mov) hãy xuất sang MP4.','error'); return; }
+  const mb=(file.size/1048576).toFixed(1);
+  if(file.size>20*1048576){ showToast('Video '+mb+' MB, quá 20 MB. Hãy nén lại hoặc đưa lên YouTube rồi dán link.','error'); return; }
+  _videoUploading=true; btn.disabled=true; st.textContent='Đang tải 0%...';
+  try{
+    const res=await fetch(FN_URL+'upload-image?video='+ext,{method:'POST',headers:authHeaders({})});
+    const j=await res.json().catch(()=>({}));
+    if(!res.ok || !j.signedUrl) throw new Error(j.error||('HTTP '+res.status));
+    const fd=new FormData(); fd.append('cacheControl','31536000'); fd.append('',file);
+    await new Promise((ok,fail)=>{
+      const x=new XMLHttpRequest(); x.open('PUT',j.signedUrl);
+      x.upload.onprogress=e=>{ if(e.lengthComputable) st.textContent='Đang tải '+Math.round(e.loaded/e.total*100)+'%...'; };
+      x.onload=()=>x.status<300?ok():fail(new Error('HTTP '+x.status));
+      x.onerror=()=>fail(new Error('mất kết nối'));
+      x.send(fd);
+    });
+    box.value=j.url; st.textContent='Đã tải xong ('+mb+' MB). Bấm "Lưu sản phẩm" để áp dụng.';
+  }catch(e){ st.textContent='Tải video lỗi: '+e.message; showToast('Tải video thất bại','error'); }
+  finally{ _videoUploading=false; btn.disabled=false; }
+}
 
 // Resize ảnh về maxSize px (canvas)
 function _resizeImage(file, maxSize, quality=0.82){
@@ -5337,6 +5370,7 @@ async function deleteProd(id){
 async function saveProduct(){
   const name=document.getElementById('pName').value.trim();
   if(!name){ showToast('Vui lòng nhập tên sản phẩm','error'); return; }
+  if(_videoUploading){ showToast('Video đang tải lên, đợi xong rồi lưu nhé','info'); return; }
   const videoValue=document.getElementById('pVideo').value.trim();
   if(videoValue&&!productVideoInfo(videoValue)){showToast('Dùng link YouTube hợp lệ hoặc URL HTTPS MP4/WebM trực tiếp.','error');return;}
   const editId=parseInt(document.getElementById('pName').dataset.editId)||0;
