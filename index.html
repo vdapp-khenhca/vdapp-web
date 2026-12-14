@@ -3970,17 +3970,19 @@ async function saveSettings(){
   }catch(e){ console.warn('[saveSettings]', e.message); }
 }
 
+// trả về dòng đơn đã lưu, hoặc null nếu máy chủ KHÔNG lưu (lỗi mạng, hết phiên: 0 dòng được sửa)
 async function updateOrderRemote(id, updates){
   try{
     const row = {};
     if('status' in updates) row.status = updates.status;
     if('downloadUrl' in updates) row.download_url = updates.downloadUrl;
-    const { error } = await sb.from('orders')
+    const { data, error } = await sb.from('orders')
       .update(row)
       .eq('id', id)
       .select();
-    if(error) console.warn('[updateOrder]', error.message);
-  }catch(e){ console.warn('[updateOrder] failed:', e.message); }
+    if(error || !data || !data.length){ console.warn('[updateOrder]', error ? error.message : 'không có dòng nào được sửa'); return null; }
+    return data[0];
+  }catch(e){ console.warn('[updateOrder] failed:', e.message); return null; }
 }
 async function uploadImageToDrive(file, productId, onProgress, maxSize=800){
   // Upload ảnh lên Supabase Storage (bucket: product-images) — thay cho Google Drive
@@ -5744,14 +5746,21 @@ async function resendLink(id){
   showToast(ok?'Đã gửi email link tải':'Gửi email không thành công', ok?'success':'error');
 }
 
+const _savingOrders=new Set();   // tránh bấm Duyệt hai lần thành hai mail
 async function approveOrder(id){
-  const o=ORDERS.find(x=>String(x.id)===String(id)); if(!o) return;
-  o.status='approved';
-  if(!o.downloadUrl){
+  let o=ORDERS.find(x=>String(x.id)===String(id)); if(!o || _savingOrders.has(String(id))) return;
+  let url=o.downloadUrl;
+  if(!url){
     const vl = PRODUCTS.find(p=>String(p.id)===String(o.productId))?.versionLinks || {};
-    o.downloadUrl = vl[o.version] || '';
+    url = vl[o.version] || '';
   }
-  updateOrderRemote(id, {status:'approved', downloadUrl:o.downloadUrl});
+  // chỉ báo đã duyệt và gửi mail cho khách khi máy chủ đã lưu thật
+  _savingOrders.add(String(id));
+  const saved=await updateOrderRemote(id, {status:'approved', downloadUrl:url});
+  _savingOrders.delete(String(id));
+  if(!saved){ showToast('Chưa duyệt được đơn #'+String(id).slice(-6)+': máy chủ không lưu. Kiểm tra mạng hoặc đăng nhập lại rồi bấm Duyệt lần nữa.','error'); renderAdminOrders(); return; }
+  o=ORDERS.find(x=>String(x.id)===String(id)) || o;   // danh sách có thể vừa được tải lại
+  o.status='approved'; o.downloadUrl=saved.download_url || url;
   // Nâng cấp memberType nếu là gói hội viên — không còn ghi accounts.purchases nữa,
   // vì orders là nguồn sự thật duy nhất cho quyền sở hữu sản phẩm
   if(o.type==='plan'){
@@ -5771,9 +5780,9 @@ async function approveOrder(id){
 
 async function rejectOrder(id){
   if(!(await uiConfirm('Từ chối đơn hàng này?'))) return;
-  const o=ORDERS.find(x=>String(x.id)===String(id)); if(!o) return;
-  o.status='rejected';
-  updateOrderRemote(id, {status:'rejected'}); // fire & forget
+  if(!ORDERS.some(x=>String(x.id)===String(id))) return;
+  if(!(await updateOrderRemote(id, {status:'rejected'}))){ showToast('Chưa từ chối được đơn: máy chủ không lưu. Thử lại nhé.','error'); return; }
+  const o=ORDERS.find(x=>String(x.id)===String(id)); if(o) o.status='rejected';
   renderAdminOrders(); renderAdminDash(); refreshPendingBadge();
   showToast('Đã từ chối đơn hàng','info');
 }
@@ -5782,12 +5791,13 @@ async function setDownloadUrl(id,url){
   const o=ORDERS.find(x=>String(x.id)===String(id)); if(!o) return;
   url=String(url||'').trim();
   if(url && !safeUrl(url)){ showToast('Link phải bắt đầu bằng https://','error'); renderAdminOrders(); return; }
-  if(url!==o.downloadUrl && o.linkSentAt){
+  const changed=url!==o.downloadUrl;
+  if(!(await updateOrderRemote(id, {downloadUrl:url}))){ showToast('Chưa lưu được link: máy chủ không lưu. Thử lại nhé.','error'); renderAdminOrders(); return; }
+  if(changed && o.linkSentAt){
     o.linkSentAt=null;
     sb.from('orders').update({link_sent_at:null}).eq('id', id).then(()=>{});
   }
   o.downloadUrl=url;
-  await updateOrderRemote(id, {downloadUrl:url});
   renderAdminOrders(); renderAdminDash();
   showToast('Đã cập nhật link tải','success');
 }
