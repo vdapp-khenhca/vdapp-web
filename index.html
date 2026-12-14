@@ -2956,13 +2956,8 @@ footer{display:block !important;}
               <textarea id="pChangelog" placeholder="Thêm tính năng A&#10;Cải thiện B&#10;Sửa lỗi C"></textarea>
             </div>
             <div class="aform-full">
-              <label>Video thumbnail / demo (dán link, hoặc tải video lên)</label>
-              <input type="text" id="pVideo" placeholder="https://youtube.com/watch?v=... hoặc https://.../demo.mp4">
-              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
-                <button type="button" class="abtn sm" id="pVideoBtn" onclick="document.getElementById('pVideoFile').click()"><i class="bi bi-upload"></i> Tải video lên</button>
-                <input type="file" id="pVideoFile" accept="video/mp4,video/webm" style="display:none" onchange="uploadProductVideo(this)">
-                <span id="pVideoStatus" role="status" style="font-size:12px;color:var(--text2);">MP4 hoặc WebM, tối đa 20 MB. Video dài nên dán link YouTube.</span>
-              </div>
+              <label>Video demo (mỗi dòng 1 link YouTube hoặc MP4 / WebM, link đầu làm ảnh bìa động)</label>
+              <textarea id="pVideo" rows="3" placeholder="https://youtube.com/watch?v=...&#10;https://youtube.com/shorts/..."></textarea>
             </div>
           </div>
           <div class="aform-actions">
@@ -3829,34 +3824,6 @@ async function uploadImageToDrive(file, productId, onProgress, maxSize=800){
 
 
 
-// Tải video demo: xin máy chủ đường tải (chỉ admin), rồi gửi thẳng file vào kho
-let _videoUploading=false;
-async function uploadProductVideo(input){
-  const file=input.files && input.files[0]; input.value='';
-  if(!file) return;
-  const st=document.getElementById('pVideoStatus'), btn=document.getElementById('pVideoBtn'), box=document.getElementById('pVideo');
-  const ext={'video/mp4':'mp4','video/webm':'webm'}[file.type];
-  if(!ext){ showToast('Chỉ nhận video MP4 hoặc WebM. Video iPhone (.mov) hãy xuất sang MP4.','error'); return; }
-  const mb=(file.size/1048576).toFixed(1);
-  if(file.size>20*1048576){ showToast('Video '+mb+' MB, quá 20 MB. Hãy nén lại hoặc đưa lên YouTube rồi dán link.','error'); return; }
-  _videoUploading=true; btn.disabled=true; st.textContent='Đang tải 0%...';
-  try{
-    const res=await fetch(FN_URL+'upload-image?video='+ext,{method:'POST',headers:authHeaders({})});
-    const j=await res.json().catch(()=>({}));
-    if(!res.ok || !j.signedUrl) throw new Error(j.error||('HTTP '+res.status));
-    const fd=new FormData(); fd.append('cacheControl','31536000'); fd.append('',file);
-    await new Promise((ok,fail)=>{
-      const x=new XMLHttpRequest(); x.open('PUT',j.signedUrl);
-      x.upload.onprogress=e=>{ if(e.lengthComputable) st.textContent='Đang tải '+Math.round(e.loaded/e.total*100)+'%...'; };
-      x.onload=()=>x.status<300?ok():fail(new Error('HTTP '+x.status));
-      x.onerror=()=>fail(new Error('mất kết nối'));
-      x.send(fd);
-    });
-    box.value=j.url; st.textContent='Đã tải xong ('+mb+' MB). Bấm "Lưu sản phẩm" để áp dụng.';
-  }catch(e){ st.textContent='Tải video lỗi: '+e.message; showToast('Tải video thất bại','error'); }
-  finally{ _videoUploading=false; btn.disabled=false; }
-}
-
 // Resize ảnh về maxSize px (canvas)
 function _resizeImage(file, maxSize, quality=0.82){
   return new Promise(resolve=>{
@@ -4035,8 +4002,9 @@ function productTypeIcon(t){ return ({webapp:'bi-lightning-charge-fill',ggsheet:
 function badgeLabel(b){ const c=getBadges().find(x=>x.key===b); return c?c.label:''; }
 function productExtraBadge(b){ const n=badgeLabel(b); return n?`<div class="badge-ai">${n.toUpperCase()}</div>`:''; }
 function productVideoInfo(value){try{const u=new URL(String(value||'').trim());if(u.protocol!=='https:')return null;let id='';const h=u.hostname.toLowerCase();if(h==='youtu.be')id=u.pathname.split('/')[1];else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(h))id=u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1]||'';if(/^[A-Za-z0-9_-]{11}$/.test(id))return {kind:'youtube',id,short:u.pathname.startsWith('/shorts/')};if(/\.(mp4|webm|ogg)$/i.test(u.pathname))return {kind:'file',url:u.href};return null;}catch(e){return null;}}
+function productVideoList(value){return String(value||'').split(/\s+/).filter(Boolean);}
 function productSafeImage(value){try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:'';}catch(e){return '';}}
-function productThumb(p){const v=productVideoInfo(p.video),poster=productSafeImage(p.imgUrl||p.thumb||p.image),ph=`<div class="vd-thumb-fallback"><i class="bi ${productTypeIcon(p.type)}"></i><span>${escHtml(productTypeLabel(p.type))}</span></div>`;let html=ph;const cover=poster||(v?.kind==='youtube'?`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`:'');if(cover)html+=`<img class="vd-cover" loading="lazy" src="${escHtml(cover)}" alt="${escHtml(p.name)}" onerror="this.remove()">`;if(v)html+=`<div class="vd-box" data-vd="${v.kind}" data-src="${escHtml(v.kind==='youtube'?v.id:v.url)}"${v.short?' data-short="1"':''}></div>`;if(v)html+=`<button type="button" class="vd-play" aria-label="Xem video demo" onclick="event.stopPropagation();openProdNew('${escHtml(p.id)}')"><i class="bi bi-play-fill"></i> Video demo</button>`;return html;}
+function productThumb(p){const v=productVideoInfo(productVideoList(p.video)[0]),poster=productSafeImage(p.imgUrl||p.thumb||p.image),ph=`<div class="vd-thumb-fallback"><i class="bi ${productTypeIcon(p.type)}"></i><span>${escHtml(productTypeLabel(p.type))}</span></div>`;let html=ph;const cover=poster||(v?.kind==='youtube'?`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`:'');if(cover)html+=`<img class="vd-cover" loading="lazy" src="${escHtml(cover)}" alt="${escHtml(p.name)}" onerror="this.remove()">`;if(v)html+=`<div class="vd-box" data-vd="${v.kind}" data-src="${escHtml(v.kind==='youtube'?v.id:v.url)}"${v.short?' data-short="1"':''}></div>`;if(v)html+=`<button type="button" class="vd-play" aria-label="Xem video demo" onclick="event.stopPropagation();openProdNew('${escHtml(p.id)}')"><i class="bi bi-play-fill"></i> Video demo</button>`;return html;}
 function productVideoPlayer(value){const v=productVideoInfo(value);if(!v)return '<div class="vd-thumb-fallback">Video không được hỗ trợ.</div>';const auto=!VD.lite;if(v.kind==='file')return `<video controls playsinline ${auto?'autoplay muted loop':''} preload="metadata" src="${escHtml(v.url)}" style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML=\'<p>Không thể phát video. Hãy kiểm tra link.</p>\'"></video>`;return `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&playsinline=1${auto?'&autoplay=1&mute=1&loop=1&playlist='+v.id:''}" referrerpolicy="strict-origin-when-cross-origin" title="Video demo sản phẩm" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen style="width:100%;height:100%"></iframe>`;}
 // thẻ nghiêng theo vị trí con trỏ
 document.addEventListener('pointermove',e=>{
@@ -4497,7 +4465,8 @@ function openProdNew(id){
 
   // Build media items list: [video?, ...imgs]
   const mediaItems = [];
-  if(p.video) mediaItems.push({type:'video', url:p.video});
+  const videos = productVideoList(p.video);
+  videos.forEach(url => mediaItems.push({type:'video', url}));
   imgs.forEach((img,i) => mediaItems.push({type:'img', url:img, idx:i}));
   if(!mediaItems.length) mediaItems.push({type:'icon', url:'', icon:p.icon||'📦'});
 
@@ -4527,8 +4496,8 @@ function openProdNew(id){
 
   // Render thumbs
   thumbsEl.innerHTML = mediaItems.map((item,i) => {
-    if(item.type==='video') return `<div class="dm-thumb active" onclick="window._setDmMedia(${i})"><div class="dm-thumb-icon"><i class="bi bi-play-circle-fill" style="color:var(--gold);font-size:20px;"></i></div></div>`;
-    if(item.type==='img')   return `<div class="dm-thumb ${i===0&&!p.video?'active':''}" onclick="window._setDmMedia(${i})"><img src="${item.url}" alt="" style="width:100%;height:100%;object-fit:contain;"></div>`;
+    if(item.type==='video') return `<div class="dm-thumb ${i===0?'active':''}" title="Video ${i+1}" onclick="window._setDmMedia(${i})"><div class="dm-thumb-icon"><i class="bi bi-play-circle-fill" style="color:var(--gold);font-size:20px;"></i>${videos.length>1?`<small style="margin-left:2px;">${i+1}</small>`:''}</div></div>`;
+    if(item.type==='img')   return `<div class="dm-thumb ${i===0?'active':''}" onclick="window._setDmMedia(${i})"><img src="${item.url}" alt="" style="width:100%;height:100%;object-fit:contain;"></div>`;
     return `<div class="dm-thumb active"><div class="dm-thumb-icon" style="font-size:24px;">${item.icon}</div></div>`;
   }).join('');
 
@@ -4671,7 +4640,7 @@ function setPmMedia(type,btn,id,imgUrl){
   const p=PRODUCTS.find(x=>x.id===id); if(!p) return;
   const el=document.getElementById('pmMedia');
   if(type==='video'&&p.video){
-    el.innerHTML=productVideoPlayer(p.video);
+    el.innerHTML=productVideoPlayer(productVideoList(p.video)[0]);
   } else if(imgUrl){
     el.innerHTML=`<img src="${imgUrl}" alt="" style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:zoom-in;display:block;">`;
   }
@@ -5370,9 +5339,10 @@ async function deleteProd(id){
 async function saveProduct(){
   const name=document.getElementById('pName').value.trim();
   if(!name){ showToast('Vui lòng nhập tên sản phẩm','error'); return; }
-  if(_videoUploading){ showToast('Video đang tải lên, đợi xong rồi lưu nhé','info'); return; }
-  const videoValue=document.getElementById('pVideo').value.trim();
-  if(videoValue&&!productVideoInfo(videoValue)){showToast('Dùng link YouTube hợp lệ hoặc URL HTTPS MP4/WebM trực tiếp.','error');return;}
+  const videoList=productVideoList(document.getElementById('pVideo').value);
+  const badVideo=videoList.findIndex(u=>!productVideoInfo(u));
+  if(badVideo>=0){showToast('Link video thứ '+(badVideo+1)+' chưa đúng. Dùng link YouTube hoặc URL HTTPS MP4/WebM.','error');return;}
+  const videoValue=videoList.join('\n');
   const editId=parseInt(document.getElementById('pName').dataset.editId)||0;
   const richDesc=quillEditorInst?quillEditorInst.root.innerHTML:(document.getElementById('pDesc').value||'');
   const prodId=editId||Date.now();
