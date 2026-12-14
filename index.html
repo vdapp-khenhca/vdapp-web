@@ -1916,6 +1916,8 @@ footer{display:block !important;}
 .slot-chip.last{animation:slotPulse 1.4s ease-in-out infinite;}
 .slot-chip.out{background:rgba(255,255,255,.09);color:var(--text3);box-shadow:none;text-shadow:none;}
 .slot-chip.out::after{display:none;}
+.slot-chip.out{flex-direction:column;gap:1px;height:auto;min-height:26px;padding:4px 10px;border-radius:10px;font-size:10.5px;line-height:1.3;white-space:normal;text-align:center;}
+.slot-chip.out s{font-size:12px;}
 @media (max-width:560px){.prod-grid .pcard-toprow{margin-top:2px;} .prod-grid .slot-chip{margin-left:0;} .prod-grid:not(:has(.slot-chip)) .pcard-toprow{display:none;}}
 @keyframes slotShine{0%{left:-40%;}55%,100%{left:130%;}}
 @keyframes slotPulse{0%,100%{box-shadow:0 2px 10px rgba(255,80,45,.45);}50%{box-shadow:0 0 0 3px rgba(255,100,45,.22),0 2px 18px rgba(255,80,45,.85);}}
@@ -3751,15 +3753,17 @@ function salePrice(p){ return p && !p.free && !(p.promoSlots>0) && p.promoPrice>
 function onSale(p){ return !!promoInfo(p)?.active || salePrice(p)!=null; }
 function isFreeNow(p){ return !!p && (p.free || effPrice(p)===0); }
 function promoOff(p){ return onSale(p) ? Math.round((1-effPrice(p)/p.price)*100) : 0; }
+// giá của đợt khuyến mãi đã hết suất, gạch ngang để khách biết không còn áp dụng
+function promoGone(i){ return `<s>${i.price===0?'Miễn phí':formatVND(i.price)}</s>`; }
 function promoBar(p){
   const i=promoInfo(p); if(!i) return '';
-  if(!i.active) return '<div class="promo-bar out"><div class="promo-txt">Đã hết suất ưu đãi</div></div>';
+  if(!i.active) return `<div class="promo-bar out"><div class="promo-txt">Đã hết suất Khuyến Mãi ${promoGone(i)}</div></div>`;
   return `<div class="promo-bar"><div class="promo-txt hot">${i.left<=3?'⚡ Sắp hết! Còn':'🔥 Còn'} <b>${i.left}</b> suất ưu đãi</div></div>`;
 }
 // nhãn suất trên thẻ sản phẩm
 function slotChip(p){
   const i=promoInfo(p); if(!i) return '';
-  if(!i.active) return '<span class="slot-chip out">Hết suất</span>';
+  if(!i.active) return `<span class="slot-chip out"><span>Đã hết suất Khuyến Mãi</span>${promoGone(i)}</span>`;
   return `<span class="slot-chip${i.left<=3?' last':''}" title="Còn ${i.left} suất ưu đãi"><i class="bi bi-fire"></i> Còn <b>${i.left}</b> suất</span>`;
 }
 // dữ liệu có cấu trúc cho Google: tên, ảnh, giá đang bán của từng sản phẩm
