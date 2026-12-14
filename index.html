@@ -1905,11 +1905,19 @@ footer{display:block !important;}
 /* ═══ Khung thẻ cố định: tên 2 dòng, suất ưu đãi 1 chỗ, giá và nút sát đáy ═══ */
 .prod-grid>.pcard-outer{min-width:0;height:100%;}
 .prod-grid .pcard-outer-body{flex:1;display:flex;flex-direction:column;align-items:stretch;min-width:0;}
-.prod-grid .pcard-outer-type{align-self:flex-start;}
+.prod-grid .pcard-toprow{display:flex;align-items:center;justify-content:space-between;gap:6px;height:26px;margin-bottom:7px;flex-shrink:0;min-width:0;}
+.prod-grid .pcard-outer-type{margin:0;min-width:0;white-space:nowrap;overflow:hidden;}
+.slot-chip{position:relative;overflow:hidden;flex-shrink:0;margin-left:auto;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 11px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;color:#fff;background:linear-gradient(100deg,#e8392f,#ff7a2f 60%,#ffab2e);box-shadow:0 2px 12px rgba(255,100,45,.45);text-shadow:0 1px 2px rgba(0,0,0,.25);}
+.slot-chip b{font-size:14px;line-height:1;}
+.slot-chip i{font-size:12px;color:#ffe9a8;}
+.slot-chip::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:slotShine 2.6s ease-in-out infinite;}
+.slot-chip.last{animation:slotPulse 1.4s ease-in-out infinite;}
+.slot-chip.out{background:rgba(255,255,255,.09);color:var(--text3);box-shadow:none;text-shadow:none;}
+.slot-chip.out::after{display:none;}
+@media (max-width:560px){.prod-grid .pcard-toprow{margin-top:2px;} .prod-grid .slot-chip{margin-left:0;} .prod-grid:not(:has(.slot-chip)) .pcard-toprow{display:none;}}
+@keyframes slotShine{0%{left:-40%;}55%,100%{left:130%;}}
+@keyframes slotPulse{0%,100%{box-shadow:0 2px 10px rgba(255,80,45,.45);}50%{box-shadow:0 0 0 3px rgba(255,100,45,.22),0 2px 18px rgba(255,80,45,.85);}}
 .prod-grid .pcard-outer-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35!important;height:2.7em;min-height:2.7em;flex-shrink:0;overflow-wrap:anywhere;}
-.prod-grid .promo-slot{height:18px;margin:2px 0 6px;overflow:hidden;flex-shrink:0;}
-.prod-grid .promo-slot .promo-bar{margin:0;}
-.prod-grid .promo-slot .promo-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;}
 .prod-grid .pcard-outer-foot{margin-top:auto;min-height:38px;flex-wrap:nowrap;}
 .prod-grid .pcard-outer-price{min-width:0;line-height:1.3;}
 .prod-grid .pcard-outer-price .promo-now,.prod-grid .pcard-outer-price .promo-old{white-space:nowrap;}
@@ -3378,6 +3386,7 @@ footer{display:block !important;}
         <div class="pay-field full" style="margin-bottom:16px;">
           <label style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text2);display:block;margin-bottom:6px;"><i class="bi bi-telephone-fill"></i> Số điện thoại / Zalo <span style="color:#e84040;">*</span></label>
           <input id="pBuyerPhone" placeholder="Nhập số điện thoại Zalo">
+          <div style="margin-top:8px;font-size:12px;color:var(--text2);line-height:1.6;"><i class="bi bi-shield-check" style="color:var(--gold);"></i> Chúng tôi thu thập <b>email</b> để gửi đơn hàng cho bạn và <b>số điện thoại</b> để liên hệ khi đơn có vấn đề, chủ động xử lý cho bạn.</div>
         </div>
 
         <div class="pay-note" style="margin-bottom:16px;">
@@ -3387,7 +3396,7 @@ footer{display:block !important;}
 
         <label style="display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--text2);line-height:1.6;margin-bottom:14px;cursor:pointer;">
           <input type="checkbox" id="payAgree" style="margin-top:3px;width:16px;height:16px;accent-color:#D4AF6A;flex-shrink:0;">
-          <span>Tôi đã đọc và đồng ý với <a href="#policy-terms" onclick="event.preventDefault();openPolicy('terms')" style="color:var(--gold);font-weight:700;">Điều khoản sử dụng</a>, <a href="#policy-refund" onclick="event.preventDefault();openPolicy('refund')" style="color:var(--gold);font-weight:700;">Chính sách đổi trả, hoàn tiền</a> và <a href="#policy-privacy" onclick="event.preventDefault();openPolicy('privacy')" style="color:var(--gold);font-weight:700;">Chính sách bảo mật</a>.</span>
+          <span>Tôi đồng ý cho VDAPP thu thập, xử lý email và số điện thoại để gửi đơn hàng và liên hệ xử lý đơn; đã đọc và đồng ý với <a href="#policy-terms" onclick="event.preventDefault();openPolicy('terms')" style="color:var(--gold);font-weight:700;">Điều khoản sử dụng</a>, <a href="#policy-refund" onclick="event.preventDefault();openPolicy('refund')" style="color:var(--gold);font-weight:700;">Chính sách đổi trả, hoàn tiền</a> và <a href="#policy-privacy" onclick="event.preventDefault();openPolicy('privacy')" style="color:var(--gold);font-weight:700;">Chính sách bảo mật</a>.</span>
         </label>
 
         <button class="btn-pay-next" id="paySingleSubmitBtn" onclick="submitSingleOrder()" style="width:100%;justify-content:center;">
@@ -3743,6 +3752,12 @@ function promoBar(p){
   const i=promoInfo(p); if(!i) return '';
   if(!i.active) return '<div class="promo-bar out"><div class="promo-txt">Đã hết suất ưu đãi</div></div>';
   return `<div class="promo-bar"><div class="promo-txt hot">${i.left<=3?'⚡ Sắp hết! Còn':'🔥 Còn'} <b>${i.left}</b> suất ưu đãi</div></div>`;
+}
+// nhãn suất trên thẻ sản phẩm
+function slotChip(p){
+  const i=promoInfo(p); if(!i) return '';
+  if(!i.active) return '<span class="slot-chip out">Hết suất</span>';
+  return `<span class="slot-chip${i.left<=3?' last':''}" title="Còn ${i.left} suất ưu đãi"><i class="bi bi-fire"></i> Còn <b>${i.left}</b> suất</span>`;
 }
 // dữ liệu có cấu trúc cho Google: tên, ảnh, giá đang bán của từng sản phẩm
 function updateProductSchema(){
@@ -4221,7 +4236,6 @@ function renderProducts(){
   // Render hot products row
   _renderHotProds();
   const tags={webapp:['Webapp','Không cần code','Vĩnh viễn'],ggsheet:['Google Sheets','Dashboard','Báo cáo'],skillai:['Skill AI','AI','Tự động hóa'],prompt:['Prompt AI','AI','Google Drive']};
-  const hasPromo=list.some(x=>promoInfo(x));   // có suất ưu đãi thì mọi thẻ chừa cùng một khoảng
   g.innerHTML=list.map(p=>{
     const shortName=p.name.includes('|')?p.name.split('|')[1].trim():p.name;
     const ver=(p.versions&&p.versions[0])?p.versions[0]:'';
@@ -4256,9 +4270,11 @@ function renderProducts(){
         </div>
       </div>
       <div class="pcard-outer-body">
-        <div class="pcard-outer-type ${p.type}"><i class="bi ${productTypeIcon(p.type)}"></i> ${productTypeLabel(p.type)}</div>
+        <div class="pcard-toprow">
+          <div class="pcard-outer-type ${p.type}"><i class="bi ${productTypeIcon(p.type)}"></i> ${productTypeLabel(p.type)}</div>
+          ${slotChip(p)}
+        </div>
         <div class="pcard-outer-name" title="${escHtml(shortName)}" onclick="openProdNew('${p.id}')">${shortName}</div>
-        ${hasPromo?`<div class="promo-slot">${promoBar(p)}</div>`:''}
         <div class="pcard-outer-foot">
           <div class="pcard-outer-price ${isFreeNow(p)?'free':''}">${priceHtml(p)}</div>
           <button class="pcard-outer-btn" onclick="event.stopPropagation();openProdNew('${p.id}')"><i class="bi bi-download"></i> Tải về</button>
@@ -7528,29 +7544,35 @@ window.addEventListener('DOMContentLoaded',()=>{
       ]) +
       '<p><b>Khi chúng tôi ngừng kinh doanh:</b> thông báo trước ít nhất 60 ngày, hoàn phí hội viên chưa sử dụng và bàn giao hướng dẫn để bạn tiếp tục dùng app đã mua.</p>' }),
 
-    privacy: b => ({ title:'Chính sách bảo mật', lead:'Chúng tôi chỉ thu thập dữ liệu cá nhân cần thiết để giao sản phẩm số và hỗ trợ, không mua bán dữ liệu, và xử lý theo Luật Bảo vệ dữ liệu cá nhân 2025 (hiệu lực từ 01/01/2026) cùng văn bản hướng dẫn.',
+    privacy: b => ({ title:'Chính sách bảo mật và xử lý dữ liệu cá nhân', lead:'Chúng tôi thu thập email và số điện thoại để gửi đơn hàng cho bạn qua email và liên hệ qua điện thoại khi đơn hàng có vấn đề, chủ động xử lý cho bạn.',
       html:
-      '<h3>1. Dữ liệu chúng tôi thu thập và mục đích</h3>' + tbl(['Dữ liệu','Mục đích','Thời gian lưu'],[
-        ['Họ tên, email, số điện thoại, Zalo','Giao sản phẩm số, cấp lại link, hỗ trợ, nhắc gia hạn hội viên App','Trong thời gian sử dụng dịch vụ và 12 tháng sau khi chấm dứt'],
-        ['Tên công ty, mã số thuế, địa chỉ xuất hóa đơn','Xuất hóa đơn điện tử','Theo thời hạn lưu trữ chứng từ kế toán, thuế'],
-        ['Lịch sử đơn hàng, thanh toán, yêu cầu hỗ trợ','Đối soát, bảo hành, giải quyết khiếu nại','Theo thời hạn lưu trữ chứng từ kế toán, thuế'],
-        ['Nhật ký truy cập kỹ thuật (thời gian, địa chỉ IP, lỗi)','Chẩn đoán lỗi, chống lạm dụng','90 ngày']
+      '<p>Chính sách này áp dụng theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, Nghị định 356/2025/NĐ-CP và Luật Bảo vệ quyền lợi người tiêu dùng số 19/2023/QH15.</p>' +
+      '<h3>1. Đơn vị thu thập và xử lý dữ liệu</h3><p>Hộ kinh doanh Vina Digital Application, chủ hộ '+e(b.owner)+'. Địa chỉ: '+e(b.addr)+'. Điện thoại, Zalo: <a href="tel:'+e(b.phone)+'">'+e(b.phone)+'</a>. Email: <a href="mailto:'+e(b.email)+'">'+e(b.email)+'</a>.</p>' +
+      '<h3>2. Thu thập thông tin gì, để làm gì</h3>' + tbl(['Thông tin','Dùng để làm gì','Lưu trong bao lâu'],[
+        ['<b>Email</b>','Gửi đơn hàng, link tải sản phẩm và thông báo về đơn hàng qua email; xác định đúng chủ đơn để bạn tải lại hoặc được cấp lại link','Trong thời gian bạn dùng dịch vụ và 12 tháng sau đó'],
+        ['<b>Số điện thoại / Zalo</b>','Liên hệ khi đơn hàng có vấn đề (thanh toán chưa khớp, email sai, không nhận được link, lỗi sản phẩm) để chủ động xử lý đơn cho bạn','Trong thời gian bạn dùng dịch vụ và 12 tháng sau đó'],
+        ['Họ tên, ảnh đại diện từ tài khoản Google (khi bạn đăng nhập)','Tạo tài khoản, hiển thị tên, quản lý sản phẩm đã mua','Đến khi bạn yêu cầu xóa tài khoản'],
+        ['Đơn hàng và giao dịch chuyển khoản (mã đơn, sản phẩm, số tiền, thời gian, nội dung chuyển khoản)','Xác nhận thanh toán, đối soát, bảo hành, giải quyết khiếu nại, làm chứng từ kế toán và thuế','Theo thời hạn pháp luật kế toán, thuế quy định'],
+        ['Thông tin xuất hóa đơn (nếu bạn yêu cầu)','Xuất hóa đơn điện tử','Theo thời hạn pháp luật kế toán, thuế quy định'],
+        ['Mã phiên truy cập, lượt xem, lượt bấm sản phẩm, địa chỉ IP trong nhật ký kỹ thuật','Thống kê truy cập, chẩn đoán lỗi, chống gian lận','Tối đa 12 tháng']
       ]) +
-      '<h3>2. Dữ liệu nghiệp vụ trong database</h3>' + ul([
-        'Database là Google Sheets thuộc quyền sở hữu của khách hàng. Khách hàng là bên quyết định mục đích và cách dùng dữ liệu trong đó, kể cả dữ liệu cá nhân của nhân viên hoặc khách hàng của khách hàng.',
-        'Chúng tôi chỉ truy cập dữ liệu này khi khách hàng yêu cầu hỗ trợ và cho phép, chỉ để xử lý yêu cầu đó, không sao chép ra ngoài.'
+      '<p>Email và số điện thoại là thông tin bắt buộc khi đặt đơn; không cung cấp thì chúng tôi không thể giao sản phẩm. Website không yêu cầu và không lưu mật khẩu Google, mã OTP, số thẻ ngân hàng của bạn.</p>' +
+      '<h3>3. Sự đồng ý của bạn</h3>' + ul([
+        'Bạn đồng ý bằng cách tự tích ô xác nhận trước khi gửi đơn. Ô này không được tích sẵn.',
+        'Chúng tôi chỉ dùng dữ liệu đúng mục đích nêu trên. Muốn dùng cho mục đích khác (ví dụ gửi quảng cáo), chúng tôi sẽ hỏi và được bạn đồng ý trước.'
       ]) +
-      '<h3>3. Chia sẻ dữ liệu</h3>' + ul([
-        'Chỉ chia sẻ dữ liệu cần thiết cho đối tác kỹ thuật: Google (nền tảng chạy app), nhà cung cấp hạ tầng lưu trữ/xác thực của website, dịch vụ gửi email, ngân hàng hoặc cổng thanh toán, phần mềm hóa đơn điện tử.',
-        'Chia sẻ cho cơ quan nhà nước khi có yêu cầu hợp pháp. Không bán, trao đổi dữ liệu cá nhân và không dùng cho quảng cáo của bên thứ ba.'
+      '<h3>4. Bên được tiếp nhận dữ liệu và nơi lưu trữ</h3>' + ul([
+        '<b>Supabase</b> (cơ sở dữ liệu, máy chủ đặt tại Nhật Bản), <b>Vercel</b> (vận hành website), <b>Google</b> (đăng nhập, giao file), <b>Resend</b> (gửi email), <b>SePay</b> và ngân hàng (xác nhận chuyển khoản).',
+        'Một số bên nêu trên đặt máy chủ ở nước ngoài, nên dữ liệu của bạn được chuyển và lưu ngoài lãnh thổ Việt Nam.',
+        'Không mua bán, trao đổi dữ liệu cá nhân. Chỉ cung cấp cho cơ quan nhà nước khi có yêu cầu đúng pháp luật.'
       ]) +
-      '<h3>4. Quyền của chủ thể dữ liệu</h3><p>Bạn có quyền được biết về việc xử lý dữ liệu; đồng ý, không đồng ý hoặc rút lại sự đồng ý; xem, chỉnh sửa hoặc yêu cầu chỉnh sửa; yêu cầu xóa dữ liệu; và khiếu nại. Gửi yêu cầu đến <a href="mailto:'+e(b.email)+'">'+e(b.email)+'</a>; chúng tôi xác minh chủ yêu cầu và xử lý trong thời hạn luật định. Rút đồng ý hoặc xóa dữ liệu có thể khiến chúng tôi không thể tiếp tục cung cấp dịch vụ; dữ liệu phải lưu theo luật kế toán, thuế sẽ được giữ đến hết thời hạn đó.</p>' +
-      '<h3>5. Biện pháp bảo vệ và giới hạn trách nhiệm</h3>' + ul([
-        'Áp dụng các biện pháp bảo vệ phù hợp với hệ thống; không yêu cầu khách hàng gửi mật khẩu, OTP hoặc khóa API trong yêu cầu hỗ trợ.',
-        'Khi xảy ra sự cố lộ dữ liệu cá nhân, chúng tôi thông báo cho khách hàng bị ảnh hưởng và cơ quan có thẩm quyền theo thời hạn pháp luật quy định.',
-        'Chúng tôi không chịu trách nhiệm về rò rỉ do khách hàng can thiệp database, để lộ link app, chia sẻ tài khoản Google, hoặc do sự cố của Google.',
-        'Website dùng cookie cần thiết cho đăng nhập và thống kê; bạn có thể tắt cookie trong trình duyệt. Dịch vụ không hướng đến người dưới 18 tuổi.'
-      ]) }),
+      '<h3>5. Quyền của bạn</h3><p>Bạn có quyền được biết; đồng ý, không đồng ý hoặc rút lại sự đồng ý; xem, chỉnh sửa; yêu cầu cung cấp, xóa hoặc hạn chế xử lý dữ liệu; phản đối việc xử lý; khiếu nại, tố cáo, khởi kiện và yêu cầu bồi thường theo quy định. Gửi yêu cầu đến <a href="mailto:'+e(b.email)+'">'+e(b.email)+'</a> hoặc Zalo '+e(b.phone)+'. Chúng tôi xác minh đúng chủ dữ liệu rồi xử lý trong thời hạn luật định. Sau khi bạn rút đồng ý hoặc yêu cầu xóa, chúng tôi có thể không tiếp tục hỗ trợ được đơn hàng; chứng từ mà luật buộc lưu sẽ được giữ đến hết thời hạn.</p>' +
+      '<h3>6. Bảo vệ dữ liệu</h3>' + ul([
+        'Kết nối được mã hóa HTTPS, phân quyền truy cập, chỉ người quản trị được xem thông tin khách hàng.',
+        'Khi có sự cố lộ, mất dữ liệu cá nhân, chúng tôi thông báo cho cơ quan có thẩm quyền và người bị ảnh hưởng theo thời hạn pháp luật quy định.',
+        'Website dùng cookie và bộ nhớ trình duyệt để giữ đăng nhập và thống kê. Người dưới 18 tuổi cần được cha mẹ hoặc người giám hộ đồng ý trước khi cung cấp thông tin.'
+      ]) +
+      '<h3>7. Dữ liệu trong Google Sheets của khách hàng</h3><p>Database Google Sheets thuộc sở hữu của khách hàng, khách hàng quyết định cách dùng dữ liệu trong đó. Chúng tôi chỉ truy cập khi khách hàng yêu cầu hỗ trợ và cho phép, chỉ để xử lý yêu cầu đó, không sao chép ra ngoài.</p>' }),
 
     complaint: b => ({ title:'Khiếu nại', lead:'Gửi khiếu nại trong vòng 30 ngày kể từ khi phát sinh vấn đề; chúng tôi cam kết phản hồi trong 1 ngày làm việc.',
       html: ol([
@@ -7584,7 +7606,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     if(!DOCS[id]) id = 'info';
     current = id;
     const d = DOCS[id](B());
-    document.getElementById('policyMain').innerHTML = '<h2>'+d.title+'</h2><p class="pol-lead">'+d.lead+'</p>'+(id==='skillai'?'':note('<b>Phạm vi áp dụng:</b> Hội viên Vàng/Kim cương, giảm giá và quyền lợi dịch vụ hội viên chỉ dành cho Webapp và Google Sheets. Các điều khoản riêng về app/database và bảo hành app không tự động áp dụng cho Skill AI. Xem <a href="#policy-skillai" onclick="event.preventDefault();openPolicy(\'skillai\')">Chính sách Skill AI</a>.'))+d.html;
+    document.getElementById('policyMain').innerHTML = '<h2>'+d.title+'</h2><p class="pol-lead">'+d.lead+'</p>'+(id==='skillai'||id==='privacy'?'':note('<b>Phạm vi áp dụng:</b> Hội viên Vàng/Kim cương, giảm giá và quyền lợi dịch vụ hội viên chỉ dành cho Webapp và Google Sheets. Các điều khoản riêng về app/database và bảo hành app không tự động áp dụng cho Skill AI. Xem <a href="#policy-skillai" onclick="event.preventDefault();openPolicy(\'skillai\')">Chính sách Skill AI</a>.'))+d.html;
     renderNav();
     document.getElementById('policyMain').scrollTop = 0;
     document.getElementById('policyOv').classList.add('open');
