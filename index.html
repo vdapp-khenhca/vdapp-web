@@ -1871,6 +1871,27 @@ footer{display:block !important;}
   background:rgba(17,17,18,.86);color:#E9E2D2;border:solid rgba(230,201,138,.45);border-width:1px 0 0 1px;backdrop-filter:none;
 }
 
+/* ═══ Thẻ bán chạy: viền ánh sáng, nghiêng 3D, hào quang top 1-2 ═══ */
+.hcv-card{perspective:900px;}
+.hcv-frame{position:relative;width:100%;height:100%;overflow:hidden;border-radius:18px;background:var(--surface);
+  box-shadow:0 0 0 1px rgba(214,175,106,.3),0 0 16px rgba(214,175,106,.25);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease;}
+.hcv-frame::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:6;
+  background:conic-gradient(from var(--vd-ang),
+    rgba(214,175,106,.45) 0deg, #FFE7AE 35deg, #FFF8E2 45deg, rgba(214,175,106,.45) 100deg,
+    rgba(214,175,106,.45) 180deg, #FFE7AE 215deg, #FFF8E2 225deg, rgba(214,175,106,.45) 280deg, rgba(214,175,106,.45) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+          mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:vdRing 5s linear infinite;}
+.hcv-frame.aura1{box-shadow:0 0 0 2px #F3CE7A,0 0 28px 7px rgba(255,196,64,.65),0 0 68px 18px rgba(240,176,40,.38);}
+.hcv-frame.aura2{box-shadow:0 0 0 1.5px #E3C27A,0 0 18px 4px rgba(255,200,80,.42),0 0 38px 8px rgba(240,176,40,.2);}
+.hcv-frame.aura1::after{animation-duration:3s;padding:2.5px;}
+@media (hover:hover){
+  .hcv-frame:hover{transform:translateY(-6px) rotateX(var(--rx,5deg)) rotateY(var(--ry,-5deg)) scale(1.035);}
+  .hcv-frame:hover::after{animation-duration:2.2s;}
+}
+@media (hover:none){ .hcv-frame:active{transform:rotateX(4deg) rotateY(-4deg) scale(1.03);} }
+@media (prefers-reduced-motion:reduce){ .hcv-frame::after{animation:none;} }
+
 /* ═══ Nghiêng 3D + zoom nhẹ ═══ */
 .prod-grid .pcard-outer{perspective:900px;}
 .prod-grid .pcard-frame{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease;}
@@ -3622,6 +3643,7 @@ let SETTINGS = {
   bankName:'MB Bank – Quân Đội', bankNote:'Họ tên + SĐT + Tên sản phẩm',
   qrUrl:'', driveFolder:'',
 };
+let PAID = {};    // số đơn có trả tiền theo sản phẩm, dùng xếp hạng bán chạy
 let SALES = {};   // số lượt bán theo sản phẩm (công khai, không kèm người mua)
 let currentUser = null;
 let pFilter = 'all';
@@ -3720,15 +3742,16 @@ async function loadData(){
   // Hiện skeleton ngay — không block UI
   showProductSkeleton();
   try {
-    const [prods, orders, accs, settings, me, sales] = await Promise.all([
+    const [prods, orders, accs, settings, me, sales, paid] = await Promise.all([
       API.get('getProducts'), API.get('getOrders'),
       API.get('getAccounts'), API.get('getSettings'),
-      sb.rpc('whoami'), sb.rpc('sales_counts'),
+      sb.rpc('whoami'), sb.rpc('sales_counts'), sb.rpc('paid_sales_counts'),
     ]);
     PRODUCTS  = prods  || [];
     ORDERS    = orders || [];
     ACCOUNTS  = accs   || [];
     SALES     = sales.data || {};
+    PAID      = paid?.data || {};
     if(settings && Object.keys(settings).length) SETTINGS = {...SETTINGS, ...settings};
     delete SETTINGS.adminPass;
     LS.set('products', PRODUCTS.map(p=>p.free?p:{...p, versionLinks:{}}));
@@ -4067,7 +4090,7 @@ function productVideoPlayer(value){const v=productVideoInfo(value);if(!v)return 
 // thẻ nghiêng theo vị trí con trỏ
 document.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch') return;
-  const card=e.target.closest && e.target.closest('.prod-grid .pcard-frame'); if(!card) return;
+  const card=e.target.closest && e.target.closest('.prod-grid .pcard-frame, .hcv-frame'); if(!card) return;
   const r=card.parentElement.getBoundingClientRect();   // đo khung cha để không bị rung khi thẻ đang xoay
   const x=Math.max(-.5,Math.min(.5,(e.clientX-r.left)/r.width-.5)), y=Math.max(-.5,Math.min(.5,(e.clientY-r.top)/card.offsetHeight-.5));
   card.style.setProperty('--rx',(-y*11).toFixed(1)+'deg');
@@ -4153,7 +4176,9 @@ function _pcardOpen(e, id){
 
 // Hot products horizontal scroll
 function _renderHotProds(){
-  const hotList = PRODUCTS.filter(p => p.badge==='hot' || p.badge==='new').slice(0,8);
+  // chỉ sản phẩm đã có người trả tiền mua: nhiều đơn đứng trước, bằng nhau thì doanh số cao hơn
+  const hotList = PRODUCTS.filter(p => PAID[p.id]>0)
+    .sort((a,b) => PAID[b.id]-PAID[a.id] || PAID[b.id]*b.price-PAID[a.id]*a.price).slice(0,8);
   const sec   = document.getElementById('hotProdsSection');
   const stage = document.getElementById('hotCoverStage');
   const dots  = document.getElementById('hotCoverDots');
@@ -4166,8 +4191,8 @@ function _renderHotProds(){
 
   // Rank badges
   const RANK_BADGES = [
-    {icon:'👑', label:'TOP 1', bg:'linear-gradient(135deg,#FFD700,#FFA500)', color:'#F5F1E8', shadow:'rgba(255,215,0,.6)'},
-    {icon:'🥈', label:'TOP 2', bg:'linear-gradient(135deg,#C0C0C0,#A0A0A0)', color:'#F5F1E8', shadow:'rgba(192,192,192,.5)'},
+    {icon:'👑', label:'TOP 1', bg:'linear-gradient(135deg,#FFD700,#FFA500)', color:'#241A08', shadow:'rgba(255,215,0,.6)'},
+    {icon:'🥈', label:'TOP 2', bg:'linear-gradient(135deg,#C0C0C0,#A0A0A0)', color:'#17181A', shadow:'rgba(192,192,192,.5)'},
     {icon:'🥉', label:'TOP 3', bg:'linear-gradient(135deg,#CD7F32,#A0522D)', color:'#fff',     shadow:'rgba(205,127,50,.5)'},
     {icon:'④',  label:'TOP 4', bg:'linear-gradient(135deg,#E6C98A,#2c6fad)', color:'#fff',     shadow:'rgba(230,201,138,.4)'},
     {icon:'⑤',  label:'TOP 5', bg:'linear-gradient(135deg,#E6C98A,#7c3aed)', color:'#fff',     shadow:'rgba(168,85,247,.4)'},
@@ -4176,14 +4201,12 @@ function _renderHotProds(){
   stage.innerHTML = hotList.map((p, i) => {
     const sn  = p.name.includes('|') ? p.name.split('|')[1].trim() : p.name;
     const img = p.imgUrl || '';
-    const sold = SALES[p.id] || 0;
+    const sold = PAID[p.id] || 0;
     const tc = p.type==='webapp' ? 'var(--accent)' : '#2E9E7E';
     const rank = i < RANK_BADGES.length ? RANK_BADGES[i] : null;
     return `<div class="hcv-card" data-idx="${i}" onclick="_hotCoverClick(${i})"
-      style="position:absolute;width:230px;height:290px;border-radius:18px;overflow:hidden;
-             border:1px solid var(--border);background:var(--surface);cursor:pointer;
-             transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .4s,box-shadow .4s;
-             transform-style:preserve-3d;will-change:transform,opacity;">
+      style="position:absolute;width:230px;height:304px;cursor:pointer;transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .4s;">
+    <div class="hcv-frame${i<2?' aura'+(i+1):''}">
       <!-- Rank badge -->
       ${rank ? `<div style="position:absolute;top:-1px;left:50%;transform:translateX(-50%);z-index:5;
         background:${rank.bg};color:${rank.color};
@@ -4215,13 +4238,14 @@ function _renderHotProds(){
           <div style="font-size:20px;font-weight:900;color:var(--gold);letter-spacing:-.5px;">
             ${p.free?'<span style="color:#2E9E7E;font-size:13px;font-weight:700;">🎁 Miễn phí</span>':priceHtml(p)}
           </div>
-          ${sold?`<span style="font-size:10px;color:var(--text3);"><i class="bi bi-bag-check-fill" style="color:var(--gold);"></i> ${sold}</span>`:''}
+          ${sold?`<span style="font-size:10px;color:var(--text3);"><i class="bi bi-bag-check-fill" style="color:var(--gold);"></i> Đã bán ${sold}</span>`:''}
         </div>
         <button onclick="event.stopPropagation();_pcardOpen(event,'${p.id}')"
           style="width:100%;padding:8px;background:linear-gradient(135deg,var(--gold),#B9924E);border:none;border-radius:9px;color:#17181A;font-size:12px;font-weight:800;cursor:pointer;font-family:var(--font);">
           Xem ngay →
         </button>
       </div>
+    </div>
     </div>`;
   }).join('');
 
@@ -4229,6 +4253,8 @@ function _renderHotProds(){
     `<div onclick="_hotCoverGoto(${i})" style="width:8px;height:8px;border-radius:50%;background:${i===0?'var(--gold)':'rgba(255,255,255,.2)'};cursor:pointer;transition:all .3s;"></div>`
   ).join('');
 
+  sec.querySelectorAll('button[onclick^="_hotCoverNav"]').forEach(b=>b.style.display=hotList.length>1?'flex':'none');
+  if(dots) dots.style.display=hotList.length>1?'flex':'none';
   _hotCoverRender();
 }
 
@@ -4261,17 +4287,12 @@ function _hotCoverRender(){
     const scale   = SCALES[slot];
     const tx      = OFFSETS[slot];
     const z       = Z_INDEX[slot];
-    const isCenter = dist === 0;
 
     card.style.opacity       = '1';
     card.style.transform     = `translateX(${tx}px) scale(${scale})`;
     card.style.zIndex        = z;
     card.style.filter        = '';
     card.style.pointerEvents = 'all';
-    card.style.boxShadow     = isCenter
-      ? '0 28px 70px rgba(0,0,0,.45), 0 0 0 2px rgba(212,175,106,.5)'
-      : '0 8px 28px rgba(0,0,0,.2)';
-    card.style.borderColor   = isCenter ? 'rgba(212,175,106,.6)' : 'var(--border)';
   });
 
   // Dots
