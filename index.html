@@ -3759,7 +3759,7 @@ function onSale(p){ return !!promoInfo(p)?.active || salePrice(p)!=null; }
 function isFreeNow(p){ return !!p && (p.free || effPrice(p)===0); }
 function promoOff(p){ return onSale(p) ? Math.round((1-effPrice(p)/p.price)*100) : 0; }
 // giá của đợt khuyến mãi đã hết suất, gạch ngang để khách biết không còn áp dụng
-function promoGone(i){ return `<s>${i.price===0?'Miễn phí':formatVND(i.price)}</s>`; }
+function promoGone(i){ return `<s>${formatVND(i.price)}</s>`; }
 function promoBar(p){
   const i=promoInfo(p); if(!i) return '';
   if(!i.active) return `<div class="promo-bar out"><div class="promo-txt">Đã hết suất Khuyến Mãi ${promoGone(i)}</div></div>`;
