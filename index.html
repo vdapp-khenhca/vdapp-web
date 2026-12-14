@@ -4086,7 +4086,32 @@ function moveMedia(i,d){
 document.addEventListener('DOMContentLoaded',()=>setVideoRows(''));
 function productSafeImage(value){try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:'';}catch(e){return '';}}
 function productThumb(p){const v=productVideoInfo(productVideoList(p.video)[0]?.url),poster=productSafeImage(p.imgUrl||p.thumb||p.image),ph=`<div class="vd-thumb-fallback"><i class="bi ${productTypeIcon(p.type)}"></i><span>${escHtml(productTypeLabel(p.type))}</span></div>`;let html=ph;const cover=poster||(v?.kind==='youtube'?`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`:'');if(cover)html+=`<img class="vd-cover" loading="lazy" src="${escHtml(cover)}" alt="${escHtml(p.name)}" onerror="this.remove()">`;if(v)html+=`<button type="button" class="vd-play" aria-label="Xem video demo" onclick="event.stopPropagation();openProdNew('${escHtml(p.id)}')"><i class="bi bi-play-fill"></i> ${escHtml('Video '+productVideoList(p.video)[0].label.toLowerCase())}</button>`;return html;}
-function productVideoPlayer(value){const v=productVideoInfo(value);if(!v)return '<div class="vd-thumb-fallback">Video không được hỗ trợ.</div>';const auto=!VD.lite;if(v.kind==='file')return `<video controls playsinline ${auto?'autoplay muted loop':''} preload="metadata" src="${escHtml(v.url)}" style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML=\'<p>Không thể phát video. Hãy kiểm tra link.</p>\'"></video>`;return `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&playsinline=1${auto?'&autoplay=1&mute=1&loop=1&playlist='+v.id:''}" referrerpolicy="strict-origin-when-cross-origin" title="Video demo sản phẩm" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen style="width:100%;height:100%"></iframe>`;}
+function productVideoPlayer(value){const v=productVideoInfo(value);if(!v)return '<div class="vd-thumb-fallback">Video không được hỗ trợ.</div>';const auto=!VD.lite;if(v.kind==='file')return `<video controls playsinline ${auto?'autoplay loop':''} preload="metadata" src="${escHtml(v.url)}" style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML=\'<p>Không thể phát video. Hãy kiểm tra link.</p>\'"></video>`;return `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&playsinline=1&enablejsapi=1${auto?'&autoplay=1&loop=1&playlist='+v.id:''}" referrerpolicy="strict-origin-when-cross-origin" title="Video demo sản phẩm" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen style="width:100%;height:100%"></iframe>`;}
+// Mở sản phẩm là phát có tiếng; trình duyệt nào chặn thì phát không tiếng, khách bấm loa để bật
+function playWithSound(box){
+  const v=box?.querySelector('video'); if(!v||VD.lite) return;
+  v.muted=false;
+  v.play().catch(e=>{ if(e.name==='NotAllowedError'){ v.muted=true; v.play().catch(()=>{}); } });
+}
+// đóng sản phẩm thì gỡ video, có lớp khác đè lên (thanh toán, đăng nhập, ảnh phóng to) thì tạm dừng
+document.addEventListener('DOMContentLoaded',()=>{
+  const modal=document.getElementById('prodModalOv'), media=document.getElementById('pmMedia');
+  if(!modal||!media) return;
+  let wasOpen=false;
+  new MutationObserver(()=>{
+    const open=modal.classList.contains('open');
+    if(wasOpen&&!open) media.innerHTML='';
+    wasOpen=open;
+  }).observe(modal,{attributes:true,attributeFilter:['class']});
+  const pause=()=>{
+    media.querySelector('video')?.pause();
+    media.querySelector('iframe')?.contentWindow?.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'https://www.youtube-nocookie.com');
+  };
+  const over=['payOverlay','loginOverlay','appLightbox'];
+  new MutationObserver(list=>{
+    if(list.some(m=>over.includes(m.target.id)&&m.target.classList.contains('open'))) pause();
+  }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+});
 // thẻ nghiêng theo vị trí con trỏ
 document.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch') return;
@@ -4494,6 +4519,7 @@ function openProdNew(id){
     el.querySelectorAll('.dm-nav').forEach(n=>n.remove());
     if(item.type==='video'){
       el.innerHTML=productVideoPlayer(item.url);
+      playWithSound(el);
     } else if(item.type==='img'){
       el.innerHTML=`<img src="${item.url}" alt="" onclick="window._openLightbox(this.src)" style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:zoom-in;display:block;">`;
     } else {
@@ -4654,6 +4680,7 @@ function setPmMedia(type,btn,id,imgUrl){
   const el=document.getElementById('pmMedia');
   if(type==='video'&&p.video){
     el.innerHTML=productVideoPlayer(productVideoList(p.video)[0]?.url);
+    playWithSound(el);
   } else if(imgUrl){
     el.innerHTML=`<img src="${imgUrl}" alt="" style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:zoom-in;display:block;">`;
   }
