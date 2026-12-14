@@ -2633,14 +2633,14 @@ footer{display:block !important;}
         </div>
         <div>
           <div style="font-size:11px; color:rgba(255,255,255,.5); letter-spacing:1px; text-transform:uppercase; font-weight:600;">Ngân hàng</div>
-          <div style="font-size:15px; font-weight:800; color:#fff; letter-spacing:-0.3px;">MB Bank – Quân Đội</div>
+          <div style="font-size:15px; font-weight:800; color:#fff; letter-spacing:-0.3px;" id="stBankName">MB Bank – Quân Đội</div>
         </div>
       </div>
       <div style="margin-bottom:20px;">
         <div style="font-size:11px; color:rgba(255,255,255,.4); letter-spacing:1.2px; text-transform:uppercase; margin-bottom:6px; font-weight:600;">Số tài khoản</div>
         <div style="display:flex; align-items:center; gap:12px;">
-          <div style="font-size:26px; font-weight:900; color:#655338; letter-spacing:2px; font-variant-numeric: tabular-nums;">25088888999999</div>
-          <button onclick="copyBank()" style="background:rgba(212,175,106,.15); border:1px solid rgba(212,175,106,.3); color:#655338; width:34px; height:34px; border-radius:8px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;" title="Copy số tài khoản" aria-label="Copy số tài khoản">
+          <div style="font-size:26px; font-weight:900; color:#F0D597; letter-spacing:2px; font-variant-numeric: tabular-nums;" id="stBankAcc">250888899999</div>
+          <button onclick="copyBank()" style="background:rgba(212,175,106,.15); border:1px solid rgba(212,175,106,.3); color:#F0D597; width:34px; height:34px; border-radius:8px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;" title="Copy số tài khoản" aria-label="Copy số tài khoản">
             <i class="bi bi-copy"></i>
           </button>
         </div>
@@ -2648,11 +2648,11 @@ footer{display:block !important;}
       </div>
       <div style="padding-top:18px; border-top:1px solid rgba(255,255,255,.08);">
         <div style="font-size:11px; color:rgba(255,255,255,.4); letter-spacing:1.2px; text-transform:uppercase; margin-bottom:5px; font-weight:600;">Chủ tài khoản</div>
-        <div style="font-size:16px; font-weight:700; color:#fff; letter-spacing:-0.2px;">NGUYEN VAN DAM</div>
+        <div style="font-size:16px; font-weight:700; color:#fff; letter-spacing:-0.2px;" id="stBankOwner">HO KINH DOANH VINA DIGITAL APPLICATION</div>
       </div>
       <div style="margin-top:16px; background:rgba(212,175,106,.08); border:1px solid rgba(212,175,106,.2); border-radius:10px; padding:12px 14px; font-size:12px; color:rgba(255,255,255,.6); line-height:1.6;">
-        <i class="bi bi-info-circle-fill" style="color:#655338;"></i>
-        Nội dung CK: <strong style="color:#655338;">Tên + SĐT + Tên sản phẩm</strong>
+        <i class="bi bi-info-circle-fill" style="color:#F0D597;"></i>
+        Nội dung CK: <strong style="color:#F0D597;">đúng mã hiện ở bước thanh toán đơn hàng</strong> để đơn được tự duyệt
       </div>
     </div>
     <!-- QR Code -->
@@ -3273,8 +3273,8 @@ footer{display:block !important;}
           <div class="aform-title"><i class="bi bi-bank" style="color:var(--gold)"></i> Thông tin thanh toán</div>
           <div class="aform-grid">
             <div><label>Tên ngân hàng</label><input type="text" id="bankName" value="MB Bank – Quân Đội"></div>
-            <div><label>Số tài khoản</label><input type="text" id="bankAcc" value="25088888999999"></div>
-            <div class="aform-full"><label>Tên chủ tài khoản</label><input type="text" id="bankOwner" value="NGUYEN VAN DAM"></div>
+            <div><label>Số tài khoản</label><input type="text" id="bankAcc" value="250888899999"></div>
+            <div class="aform-full"><label>Tên chủ tài khoản</label><input type="text" id="bankOwner" value="HO KINH DOANH VINA DIGITAL APPLICATION"></div>
             <div class="aform-full"><label>Nội dung chuyển khoản gợi ý</label><input type="text" id="bankNote" value="Họ tên + SĐT + Tên sản phẩm"></div>
           </div>
           <div class="aform-actions">
@@ -3429,13 +3429,13 @@ footer{display:block !important;}
         <div class="pay-bank-info" style="margin-top:16px;">
           <div class="pbi-row">
             <div class="pbi-label"><i class="bi bi-credit-card-2-front-fill"></i> Số tài khoản</div>
-            <div class="pbi-val"><span id="payBankAcc">25088888999999</span>
+            <div class="pbi-val"><span id="payBankAcc">250888899999</span>
               <button class="copy-btn" onclick="copyText('payBankAcc')" aria-label="Copy số tài khoản"><i class="bi bi-copy"></i></button>
             </div>
           </div>
           <div class="pbi-row">
             <div class="pbi-label"><i class="bi bi-person-fill"></i> Chủ tài khoản</div>
-            <div class="pbi-val"><span id="payBankOwner">NGUYEN VAN DAM</span></div>
+            <div class="pbi-val"><span id="payBankOwner">HO KINH DOANH VINA DIGITAL APPLICATION</span></div>
           </div>
           <div class="pbi-row">
             <div class="pbi-label"><i class="bi bi-chat-left-text-fill"></i> Nội dung chuyển khoản</div>
@@ -3689,7 +3689,7 @@ let PRODUCTS = [];
 let ORDERS = [];
 let ACCOUNTS = [];
 let SETTINGS = {
-  bankAcc:'25088888999999', bankOwner:'NGUYEN VAN DAM',
+  bankAcc:'250888899999', bankOwner:'HO KINH DOANH VINA DIGITAL APPLICATION',
   bankName:'MB Bank – Quân Đội', bankNote:'Họ tên + SĐT + Tên sản phẩm',
   qrUrl:'', driveFolder:'',
 };
@@ -4949,19 +4949,31 @@ function updatePaySinglePrice(){
   priceInp.value = PAY.price>0 ? formatVND(PAY.price) : 'Miễn phí';
 }
 
+// một chỗ duy nhất đổ thông tin tài khoản nhận tiền ra giao diện
+function applyBankInfo(){
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  set('stBankName',SETTINGS.bankName); set('stBankAcc',SETTINGS.bankAcc); set('stBankOwner',SETTINGS.bankOwner);
+  set('payBankAcc',SETTINGS.bankAcc); set('payBankOwner',SETTINGS.bankOwner);
+  const li=document.getElementById('qrImg'), ph=document.getElementById('qrPlaceholder');
+  if(li){
+    li.src=SETTINGS.qrUrl||`https://img.vietqr.io/image/970422-${SETTINGS.bankAcc}-compact2.png?accountName=${encodeURIComponent(SETTINGS.bankOwner)}`;
+    li.loading='lazy'; li.style.display='block'; if(ph) ph.style.display='none';
+  }
+}
+
 function buildPaySingleQR(){
-  const stk = SETTINGS.bankAcc || '25088888999999';
+  const stk = SETTINGS.bankAcc || '250888899999';
   const binMB = '970422';
   const amount = PAY.price;
   document.getElementById('payBankAcc').textContent = stk;
-  document.getElementById('payBankOwner').textContent = SETTINGS.bankOwner || 'NGUYEN VAN DAM';
+  document.getElementById('payBankOwner').textContent = SETTINGS.bankOwner || 'HO KINH DOANH VINA DIGITAL APPLICATION';
   document.getElementById('payAmount').textContent = amount>0 ? formatVND(amount) : 'Miễn phí';
 
   const qrBox = document.getElementById('payQrBox');
   if(amount>0){
     const content = `APPAUTO ${PAY._orderCode}`.trim();
     document.getElementById('payContent').textContent = content;
-    const vietqrUrl = `https://img.vietqr.io/image/${binMB}-${stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(SETTINGS.bankOwner||'NGUYEN VAN DAM')}`;
+    const vietqrUrl = `https://img.vietqr.io/image/${binMB}-${stk}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(SETTINGS.bankOwner||'HO KINH DOANH VINA DIGITAL APPLICATION')}`;
     qrBox.innerHTML = `<img src="${vietqrUrl}" alt="VietQR MB Bank" style="width:100%;height:100%;object-fit:contain;">`;
   } else {
     document.getElementById('payContent').textContent = 'Không cần chuyển khoản';
@@ -5915,13 +5927,14 @@ function saveBankSettings(){
   saveSettings();
   const ba=document.getElementById('payBankAcc'); const bo=document.getElementById('payBankOwner');
   if(ba) ba.textContent=SETTINGS.bankAcc; if(bo) bo.textContent=SETTINGS.bankOwner;
+  applyBankInfo();
   const m=document.getElementById('profileSuccessMsg');
   m.innerHTML='<i class="bi bi-check-circle-fill"></i> Đã lưu thông tin ngân hàng!';
   m.classList.add('show'); setTimeout(()=>m.classList.remove('show'),3000);
 }
 
 function copyBank(){
-  navigator.clipboard.writeText(SETTINGS.bankAcc||'25088888999999').then(()=>{
+  navigator.clipboard.writeText(SETTINGS.bankAcc||'250888899999').then(()=>{
     const msg=document.getElementById('copyMsg');
     if(msg){ msg.style.opacity='1'; setTimeout(()=>msg.style.opacity='0',2000); }
     showToast('Đã sao chép STK','success');
@@ -6098,11 +6111,13 @@ window.addEventListener('DOMContentLoaded',async ()=>{
     if(SETTINGS.qrUrl){ const li=document.getElementById('qrImg'); const ph=document.getElementById('qrPlaceholder'); if(li){li.src=SETTINGS.qrUrl;li.style.display='block';if(ph)ph.style.display='none';} }
     const ba2=document.getElementById('payBankAcc'); const bo2=document.getElementById('payBankOwner');
     if(ba2) ba2.textContent=SETTINGS.bankAcc; if(bo2) bo2.textContent=SETTINGS.bankOwner;
+    applyBankInfo();
     // Khởi động Sync Engine — chạy liên tục 3s
     startSyncEngine();
   });
 
   // Apply saved settings to QR/bank section
+  applyBankInfo();
   if(SETTINGS.qrUrl){ const li=document.getElementById('qrImg'); const ph=document.getElementById('qrPlaceholder'); if(li){li.src=SETTINGS.qrUrl;li.style.display='block';if(ph)ph.style.display='none';} }
   const ba=document.getElementById('payBankAcc'); const bo=document.getElementById('payBankOwner');
   if(ba) ba.textContent=SETTINGS.bankAcc; if(bo) bo.textContent=SETTINGS.bankOwner;
@@ -7403,7 +7418,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       site:  S.prSite  || 'vdapp.vn',
       tax:   S.taxCode || '',
       hours: S.workHours || '8:00 – 18:00, Thứ Hai đến Thứ Bảy (trừ ngày lễ)',
-      bankAcc: S.bankAcc || '25088888999999', bankName: S.bankName || 'MB Bank – Quân Đội', bankOwner: S.bankOwner || 'NGUYEN VAN DAM'
+      bankAcc: S.bankAcc || '250888899999', bankName: S.bankName || 'MB Bank – Quân Đội', bankOwner: S.bankOwner || 'HO KINH DOANH VINA DIGITAL APPLICATION'
     };
   }
   const ul = a => '<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
