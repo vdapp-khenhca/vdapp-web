@@ -4247,7 +4247,7 @@ function renderProducts(){
     const thumbHtml=productThumb(p);
     
     // Check if owned
-    const owned=isOwned(p.id); const pendingP=!owned&&hasPendingOrder(p.id);
+    const owned=showOwned(p.id); const pendingP=!owned&&hasPendingOrder(p.id);
     // tags preview for back face
     const tagsPreview = (tags[p.type]||[productTypeLabel(p.type)]).slice(0,3).map(t=>`<span style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);padding:3px 9px;border-radius:20px;font-size:10px;color:rgba(255,255,255,.7);">${t}</span>`).join('');
     const priceBack = p.free ? '<span style="color:#2E9E7E;font-size:22px;font-weight:900;">Miễn phí</span>' : `<span style="font-size:11px;color:rgba(255,255,255,.5);text-decoration:line-through;display:block;margin-bottom:2px;">${formatVND(p.price)}</span><span style="color:var(--gold);font-size:26px;font-weight:900;letter-spacing:-1px;">${(p.price/1000).toFixed(0)}<span style="font-size:13px;font-weight:600">K đ</span></span>`;
@@ -4549,6 +4549,9 @@ function isOwned(prodId){
   );
 }
 
+// quản trị viên luôn thấy giao diện như khách chưa mua, để kiểm tra giá và suất
+function showOwned(prodId){ return currentUser?.role!=='admin' && isOwned(prodId); }
+
 function hasPendingOrder(prodId){
   if(!currentUser) return false;
   const uid = currentUser.username;
@@ -4587,7 +4590,7 @@ function openProdNew(id){
 
   document.getElementById('pmTypeTag').textContent=productTypeLabel(p.type);
   document.getElementById('pmTitleNew').textContent=p.name.includes('|')?p.name.split('|')[1].trim():p.name;
-  const mine=isOwned(p.id);
+  const mine=showOwned(p.id);
   document.getElementById('pmPriceNew').innerHTML=mine?'<span class="owned-tag"><i class="bi bi-check-circle-fill"></i> Đã mua</span>':priceHtml(p);
   document.getElementById('pmPriceNew').className='detail-price'+(!mine&&isFreeNow(p)?' free':'');
   document.getElementById('pmPromo').innerHTML=mine?'':promoBar(p);
@@ -4720,7 +4723,7 @@ function renderPmActions(p){
   const el=document.getElementById('pmActionsNew');
   const elMob=document.getElementById('pmActionsMobile');
   if(!el) return;
-  const owned   = isOwned(p.id);
+  const owned   = showOwned(p.id);
   const pending = !owned && hasPendingOrder(p.id);
   const vl      = p.versionLinks || {};
   // Đã mua = sở hữu trọn đời mọi version -> tải đúng version đang được CHỌN, không khoá cứng bản mới nhất
