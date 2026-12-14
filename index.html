@@ -2936,6 +2936,9 @@ footer{display:block !important;}
               <div class="asub" id="pPromoInfo" style="line-height:1.6;">Hết suất, sản phẩm tự về giá gốc.</div>
               <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:400;"><input type="checkbox" id="pPromoReset" style="width:auto;"> Mở đợt mới (đếm lại từ đầu)</label>
             </div>
+            <div class="aform-full">
+              <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;"><input type="checkbox" id="pOnePer" style="width:auto;margin-top:3px;"><span><b>Mỗi tài khoản chỉ nhận 1 lần</b> (áp dụng cho miễn phí và suất ưu đãi). Tick: khách phải đăng nhập và điền thông tin. Bỏ tick: tải thoải mái, lần nào cũng tính lượt.</span></label>
+            </div>
             <div>
               <label>Icon (emoji — dự phòng khi chưa có ảnh)</label>
               <input type="text" id="pIcon" placeholder="📋" maxlength="4">
@@ -3502,7 +3505,7 @@ function _prodFromRow(r){
     changelog:r.changelog||[], createdAt:r.created_at, updatedAt:r.updated_at,
     icon:r.icon||'📦', badge:r.badge||'', free:!!r.is_free,
     images:r.images||[], descRich:r.desc_rich||'', video:r.video||'',
-    promoPrice:r.promo_price==null?null:Number(r.promo_price), promoSlots:r.promo_slots||0, promoSince:r.promo_since||null
+    promoPrice:r.promo_price==null?null:Number(r.promo_price), promoSlots:r.promo_slots||0, promoSince:r.promo_since||null, onePerAccount:!!r.one_per_account
   };
 }
 function _prodToRow(p){
@@ -3512,7 +3515,7 @@ function _prodToRow(p){
     version_links:{}, changelog:p.changelog||[],   // link nằm ở bảng product_links
     icon:p.icon||'📦', badge:p.badge||'', is_free:!!p.free,
     images:p.images||[], desc_rich:p.descRich||'', video:p.video||'',
-    promo_price:p.promoPrice??null, promo_slots:p.promoSlots||0, promo_since:p.promoSince||null
+    promo_price:p.promoPrice??null, promo_slots:p.promoSlots||0, promo_since:p.promoSince||null, one_per_account:!!p.onePerAccount
   };
 }
 function _orderFromRow(r){
@@ -4693,7 +4696,15 @@ function renderPmActions(p){
   let mainBtnHtml = '';   // nút chính — dùng chung cho cả sidebar và mobile bar
   let extraHtml = '';     // link phụ — chỉ hiện trên sidebar PC
 
-  if(owned && dlUrl){
+  if(p.free && !p.onePerAccount){
+    let freeLink = p.downloadUrl || vl[selVer] || vl[p.versions?.[0]] || '#';
+    const convertedFree = toGSheetCopyLink(freeLink);
+    const isGSheetLink = convertedFree !== freeLink;
+    freeLink = convertedFree;
+    mainBtnHtml = `<a class="btn-buy-main download" href="${freeLink}" target="_blank" onclick="recordFreeDownload('${p.id}')">
+        <i class="bi bi-cloud-arrow-down-fill"></i> ${isGSheetLink?'Tạo bản sao miễn phí':'Tải xuống miễn phí'}
+      </a>`;
+  } else if(owned && dlUrl){
     const finalDlUrl = toGSheetCopyLink(dlUrl);
     const isGSheetLink = finalDlUrl !== dlUrl;
     mainBtnHtml = `<a class="btn-buy-main download" href="${finalDlUrl}" target="_blank">
@@ -4722,7 +4733,7 @@ function renderPmActions(p){
     mainBtnHtml = `<button class="btn-buy-main buy" onclick="startProductPayment()">
         ${isFreeNow(p)?'<i class="bi bi-gift-fill"></i> Nhận miễn phí':'<i class="bi bi-cart-plus-fill"></i> Mua ngay'}
       </button>`;
-    extraHtml = isFreeNow(p) ? '<div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;">Mỗi tài khoản nhận 1 lần</div>' : isMemberProduct(p) && !_isFlagshipNew(p) ? `<button onclick="document.getElementById('prodModalOv').classList.remove('open');document.body.style.overflow='';document.getElementById('pricing').scrollIntoView({behavior:'smooth'});"
+    extraHtml = isFreeNow(p) ? (p.onePerAccount?'<div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;">Mỗi tài khoản nhận 1 lần</div>':'') : isMemberProduct(p) && !_isFlagshipNew(p) ? `<button onclick="document.getElementById('prodModalOv').classList.remove('open');document.body.style.overflow='';document.getElementById('pricing').scrollIntoView({behavior:'smooth'});"
         style="width:100%;padding:11px;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--text2);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;transition:all .18s;"
         onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'"
         onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
@@ -4781,7 +4792,7 @@ let PAY = {type:'plan',planId:'gold',months:1,name:'',price:0,selectedVer:'',pro
 function startProductPayment(){
   const p=PRODUCTS.find(x=>String(x.id)===String(_activeProdId)); if(!p) return;
   closeProdModalNew();
-  if(effPrice(p)===0 && !currentUser){ showToast('Đăng nhập Google để nhận miễn phí, mỗi tài khoản 1 lần','info'); openLogin(); return; }
+  if(p.onePerAccount && effPrice(p)===0 && !currentUser){ showToast('Đăng nhập Google để nhận miễn phí, mỗi tài khoản 1 lần','info'); openLogin(); return; }
   openPayment({type:'product',productId:p.id,name:p.name.includes('|')?p.name.split('|')[1].trim():p.name,price:effPrice(p),versions:p.versions,free:p.free,selectedVer:_activeVer||p.versions[0]||''});
 }
 function openProductPayment(){ startProductPayment(); }
@@ -4991,6 +5002,27 @@ async function submitSingleOrder(){
   document.getElementById('payBackBtn').style.display='flex';
   startGhostPoll(PAY._orderId);
   document.querySelectorAll('#payOverlay, #payOverlay .pay-modal, #payOverlay .pay-single-body').forEach(el=>el.scrollTop=0);
+}
+
+// Mỗi lần bấm tải sản phẩm miễn phí = một đơn 0 ₫ đã duyệt (bấm bao nhiêu tính bấy nhiêu)
+function recordFreeDownload(prodId){
+  const p=PRODUCTS.find(x=>String(x.id)===String(prodId)); if(!p || !p.free || p.onePerAccount) return;
+  if(LS.get('is_admin_device')) return;                    // admin tải thử thì không tính
+  const vl=p.versionLinks||{}, ver=_activeVer||p.versions?.[0]||'';
+  const link=p.downloadUrl||vl[ver]||vl[p.versions?.[0]]||'';
+  if(!link) return;                                        // chưa có link thì không có gì để tải
+  const id=Date.now();
+  const order={
+    id, type:'product', name:p.name.includes('|')?p.name.split('|')[1].trim():p.name,
+    version:ver||'—', price:0,
+    buyer:currentUser ? (currentUser.name||currentUser.username) : 'Khách vãng lai',
+    phone:currentUser?.phone||'', email:currentUser?.email||'', _userId:currentUser?.username||'',
+    productId:p.id, note:'Tải miễn phí', orderCode:'DH'+String(id).slice(-6),
+    status:'approved', createdAt:new Date().toISOString(), downloadUrl:link, versionLinks:{}
+  };
+  ORDERS.push(order);
+  SALES[p.id]=(SALES[p.id]||0)+1;
+  sb.rpc('free_download', { p_id:id, p_product_id:p.id, p_version:ver }).then(({error})=>{ if(error) console.warn('[free_download]', error.message); });
 }
 
 async function createOrder(){
@@ -5396,6 +5428,7 @@ function editProd(id){
     document.getElementById('pPromoSlots').value=p.promoSlots||'';
     document.getElementById('pPromoPrice').value=p.promoSlots?p.promoPrice:'';
     document.getElementById('pPromoReset').checked=false;
+    document.getElementById('pOnePer').checked=!!p.onePerAccount;
     document.getElementById('pPromoInfo').textContent=p.promoSlots?`Đợt này đã dùng ${PROMO[p.id]||0}/${p.promoSlots} suất. Hết suất sẽ về giá gốc.`:'Hết suất, sản phẩm tự về giá gốc.';
     document.getElementById('pricePreview').textContent=p.price?formatVND(p.price):'';
     document.getElementById('pIcon').value=p.icon||'';
@@ -5468,6 +5501,7 @@ async function saveProduct(){
 
   const prod={
     id:prodId, name, promoSlots, promoPrice, promoSince,
+    onePerAccount:document.getElementById('pOnePer').checked,
     type:document.getElementById('pType').value,
     price:parseInt(document.getElementById('pPrice').value)||0,
     icon:document.getElementById('pIcon').value||'📦',
@@ -5512,6 +5546,7 @@ function clearProductForm(){
   { const pv=document.getElementById('pricePreview'); if(pv) pv.textContent=''; }
   ['pName','pPrice','pPromoSlots','pPromoPrice','pIcon','pVersions','pChangelog','pDesc','pDescShort','pThumb','pDownloadUrl'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   setVideoRows('');
+  document.getElementById('pOnePer').checked=false;
   document.getElementById('pPromoReset').checked=false;
   document.getElementById('pPromoInfo').textContent='Hết suất, sản phẩm tự về giá gốc.';
   document.getElementById('pType').value=getTypes()[0].key;
