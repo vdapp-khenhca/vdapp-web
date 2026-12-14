@@ -1904,6 +1904,18 @@ footer{display:block !important;}
 .promo-old{font-size:.62em;font-weight:500;color:var(--text3);}
 .promo-off{display:inline-block;vertical-align:middle;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,#e84040,#ff6a3d);border-radius:6px;padding:3px 7px;letter-spacing:0;}
 .pcard-outer-price .promo-off{display:none;}
+/* ═══ Khung thẻ cố định: tên 2 dòng, suất ưu đãi 1 chỗ, giá và nút sát đáy ═══ */
+.prod-grid>.pcard-outer{min-width:0;height:100%;}
+.prod-grid .pcard-outer-body{flex:1;display:flex;flex-direction:column;align-items:stretch;min-width:0;}
+.prod-grid .pcard-outer-type{align-self:flex-start;}
+.prod-grid .pcard-outer-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35!important;height:2.7em;min-height:2.7em;flex-shrink:0;overflow-wrap:anywhere;}
+.prod-grid .promo-slot{height:34px;margin:2px 0 6px;overflow:hidden;flex-shrink:0;}
+.prod-grid .promo-slot .promo-bar{margin:0;}
+.prod-grid .promo-slot .promo-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;}
+.prod-grid .pcard-outer-foot{margin-top:auto;min-height:38px;flex-wrap:nowrap;}
+.prod-grid .pcard-outer-price{min-width:0;line-height:1.3;}
+.prod-grid .pcard-outer-price .promo-now,.prod-grid .pcard-outer-price .promo-old{white-space:nowrap;}
+.prod-grid .pcard-outer-btn{flex-shrink:0;white-space:nowrap;}
 
 /* ═══ Nghiêng 3D + zoom nhẹ ═══ */
 .prod-grid .pcard-outer{perspective:900px;}
@@ -3731,7 +3743,7 @@ function promoBar(p){
   if(!i.active) return '<div class="promo-bar out"><div class="promo-txt">Đã hết suất ưu đãi</div></div>';
   const used=i.slots-i.left;
   // chưa ai nhận thì không vẽ thanh trống
-  if(!used) return `<div class="promo-bar"><div class="promo-txt hot">🔥 Ưu đãi cho <b>${i.slots}</b> khách đầu tiên</div></div>`;
+  if(!used) return `<div class="promo-bar"><div class="promo-txt hot">🔥 Ưu đãi <b>${i.slots}</b> khách đầu</div></div>`;
   const pct=Math.round(used/i.slots*100);
   const text=i.left<=3?`⚡ Sắp hết! Chỉ còn <b>${i.left}</b> suất`:`🔥 Đã nhận ${pct}% · còn <b>${i.left}</b> suất`;
   return `<div class="promo-bar"><div class="promo-txt hot">${text}</div><div class="promo-track" role="progressbar" aria-label="Suất ưu đãi đã nhận" aria-valuemin="0" aria-valuemax="${i.slots}" aria-valuenow="${used}"><span style="width:${pct}%"></span></div></div>`;
@@ -4211,6 +4223,7 @@ function renderProducts(){
   // Render hot products row
   _renderHotProds();
   const tags={webapp:['Webapp','Không cần code','Vĩnh viễn'],ggsheet:['Google Sheets','Dashboard','Báo cáo'],skillai:['Skill AI','AI','Tự động hóa'],prompt:['Prompt AI','AI','Google Drive']};
+  const hasPromo=list.some(x=>promoInfo(x));   // có suất ưu đãi thì mọi thẻ chừa cùng một khoảng
   g.innerHTML=list.map(p=>{
     const shortName=p.name.includes('|')?p.name.split('|')[1].trim():p.name;
     const ver=(p.versions&&p.versions[0])?p.versions[0]:'';
@@ -4246,8 +4259,8 @@ function renderProducts(){
       </div>
       <div class="pcard-outer-body">
         <div class="pcard-outer-type ${p.type}"><i class="bi ${productTypeIcon(p.type)}"></i> ${productTypeLabel(p.type)}</div>
-        <div class="pcard-outer-name" onclick="openProdNew('${p.id}')">${shortName}</div>
-        ${promoBar(p)}
+        <div class="pcard-outer-name" title="${escHtml(shortName)}" onclick="openProdNew('${p.id}')">${shortName}</div>
+        ${hasPromo?`<div class="promo-slot">${promoBar(p)}</div>`:''}
         <div class="pcard-outer-foot">
           <div class="pcard-outer-price ${isFreeNow(p)?'free':''}">${priceHtml(p)}</div>
           <button class="pcard-outer-btn" onclick="event.stopPropagation();openProdNew('${p.id}')"><i class="bi bi-download"></i> Tải về</button>
