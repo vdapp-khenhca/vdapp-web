@@ -3441,12 +3441,12 @@ try{ ['aa_accounts','aa_orders','aa_settings'].forEach(k=>localStorage.removeIte
 
 // ── Đánh dấu phiên bản build — kiểm tra nhanh xem đang chạy bản Supabase mới hay bản Google Sheet cũ ──
 const BUILD_VERSION = 'supabase-v1 · ' + new Date().toISOString().slice(0,10);
-console.log('%c⚡ VDAPP build: ' + BUILD_VERSION, 'color:#D4AF6A;font-weight:bold;font-size:12px;');
 window.addEventListener('DOMContentLoaded', () => {
   const tag = document.createElement('div');
   tag.textContent = BUILD_VERSION;
   tag.style.cssText = 'position:fixed;bottom:6px;left:8px;z-index:99999;font-size:10px;color:rgba(255,255,255,0.25);font-family:monospace;pointer-events:none;user-select:none;';
-  document.body.appendChild(tag);
+  // chỉ quản trị viên thấy: nhãn nằm trong trang admin, khách không thấy
+  document.getElementById('adminPanel')?.appendChild(tag);
 });
 // Biến giả để tương thích các đoạn code cũ còn kiểm tra "if(API_URL...)" — luôn coi là đã cấu hình xong
 const API_URL = SUPABASE_URL;
@@ -5212,7 +5212,7 @@ async function admReload(btn){
     if(document.getElementById('view-analytics').classList.contains('active')) renderAnalytics();
     if(document.getElementById('view-email-marketing').classList.contains('active')) renderEmailMarketing();
     showToast('Đã tải dữ liệu mới nhất','success');
-  }catch(e){ showToast('Không tải được dữ liệu từ Supabase','error'); }
+  }catch(e){ showToast('Không tải được dữ liệu từ máy chủ','error'); }
   btn.disabled = false;
 }
 function admOpenOrders(){
