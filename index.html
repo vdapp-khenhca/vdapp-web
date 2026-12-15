@@ -6410,6 +6410,7 @@ window.openAdmin=function(){
   renderCategories();
   renderAdminDash(); renderAdminProds(); renderAdminOrders(); renderAccTable();
   refreshPendingBadge();
+  _syncTick(true);   // lấy đơn mới nhất khi mở trang admin
   setTimeout(renderProdImgList,100);
   if(!quillEditorInst&&typeof Quill!=='undefined'){
     // Init version rows nếu chưa có edit
@@ -7078,8 +7079,8 @@ let _syncRunning = false;   // tránh overlap request
 
 function startSyncEngine() {
   if(_syncTimer) clearInterval(_syncTimer);
-  _syncTimer = setInterval(_syncTick, 8000); // mỗi 8 giây
-  console.log('[Sync] Engine started — interval 8s');
+  _syncTimer = setInterval(()=>_syncTick(), 4000); // chỉ thật sự hỏi máy chủ khi cần (xem _syncTick)
+  console.log('[Sync] Engine started — chỉ hỏi khi khách chờ thanh toán / mở "Sản phẩm của tôi"');
 }
 
 function stopSyncEngine() {
@@ -7093,8 +7094,20 @@ function watchOrderId(id) {
   console.log('[Sync] Watching orderId:', _watchOrderId);
 }
 
-async function _syncTick() {
+let _lastSync = 0;
+async function _syncTick(force) {
   if(_syncRunning) return; // skip nếu request trước chưa xong
+  // Chỉ hỏi máy chủ khi có lý do. Việc duyệt đơn do máy chủ làm, không cần trang web hỏi liên tục.
+  //  - khách đang chờ thanh toán: mỗi 4 giây (tab đang hiện)
+  //  - khách đang mở "Sản phẩm của tôi": mỗi 15 giây
+  //  - admin: không hỏi liên tục; cập nhật khi mở trang admin, khi quay lại tab, hoặc bấm Làm mới
+  if(force!==true){
+    if(document.hidden) return;
+    const now=Date.now();
+    const myOpen=document.getElementById('myProdsOv')?.classList.contains('open');
+    if(!_watchOrderId && !(myOpen && now-_lastSync>=15000)) return;
+  }
+  _lastSync = Date.now();
   _syncRunning = true;
   try {
     const newOrders = await API.get('getOrders');
@@ -7117,9 +7130,6 @@ async function _syncTick() {
     const adminOpen = document.getElementById('adminPanel')?.classList.contains('open');
     if(adminOpen && (hasNew || hasChanged)) {
       renderAdminOrders(); renderAdminDash(); refreshPendingBadge();
-      if(newPending > prevPending) {
-        _notifyAdmin(newOrders.filter(o => o.status==='pending').slice(-1)[0]);
-      }
     } else if(adminOpen) {
       refreshPendingBadge();
     }
@@ -7228,6 +7238,14 @@ function _onOrderApproved(order) {
     showToast('Đơn hàng bị từ chối', 'error');
   }
 }
+
+// Quay lại tab: cập nhật ngay một lần nếu khách đang chờ thanh toán hoặc admin đang mở
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden) return;
+  const adminOpen=document.getElementById('adminPanel')?.classList.contains('open');
+  const myOpen=document.getElementById('myProdsOv')?.classList.contains('open');
+  if(_watchOrderId || myOpen || (adminOpen && Date.now()-_lastSync>30000)) _syncTick(true);
+});
 
 // Alias backward compat
 function startGhostPoll(orderId){ watchOrderId(orderId); }
