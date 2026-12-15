@@ -5848,15 +5848,46 @@ async function saveProduct(){
   LS.set('products',PRODUCTS);
   if(API_URL&&!API_URL.includes('PASTE_YOUR')){
     showLoading('Đang lưu sản phẩm...');
-    try{ await API.post({action:'saveProduct',data:prod}); }catch(e){ console.warn(e); }
+    let saveOk=true;
+    try{ await API.post({action:'saveProduct',data:prod}); }catch(e){ console.warn(e); saveOk=false; }
     hideLoading();
+    if(!saveOk){ showToast('Chưa lưu được sản phẩm lên máy chủ. Kiểm tra mạng hoặc đăng nhập lại rồi bấm lưu lại.','error'); return; }
   }
+  let syncedOrders=0, syncFail=0;
+  if(editId && old){ const r=await syncOrderLinks(prod, old); syncedOrders=r.done; syncFail=r.fail; }
   clearProductForm();
   renderAdminProds(); renderAdminDash(); renderProducts();
   const m=document.getElementById('addSuccessMsg');
   m.innerHTML=editId?'<i class="bi bi-check-circle-fill"></i> Đã cập nhật sản phẩm!':`<i class="bi bi-check-circle-fill"></i> Đã thêm "${escHtml(prod.name)}"!`;
   m.classList.add('show'); setTimeout(()=>m.classList.remove('show'),3000);
-  showToast(editId?'Cập nhật thành công!':'Thêm sản phẩm thành công!','success');
+  showToast(editId?'Cập nhật thành công!'+(syncedOrders?' Đã đổi link tải cho '+syncedOrders+' đơn hàng.':''):'Thêm sản phẩm thành công!','success');
+  if(syncFail) showToast('Có '+syncFail+' đơn chưa đổi được link. Mở mục Đơn hàng để kiểm tra.','error');
+}
+
+// Khi đổi link từng phiên bản, đơn đã duyệt của sản phẩm đó đổi theo.
+// Chỉ đổi đơn đang dùng link cũ của sản phẩm (hoặc chưa có link). Link admin tự dán riêng cho đơn thì giữ nguyên.
+async function syncOrderLinks(prod, old){
+  const newL=prod.versionLinks||{}, oldL=old.versionLinks||{};
+  const oldUrls=new Set(Object.values(oldL).filter(Boolean));
+  const groups=new Map();
+  ORDERS.forEach(o=>{
+    if(String(o.productId)!==String(prod.id) || o.type==='plan' || o.status!=='approved') return;
+    const ver=o.version && newL[o.version] ? o.version : (!o.version ? (prod.versions||[])[0] : '');
+    const nu=safeUrl(ver && newL[ver]); if(!nu || nu===o.downloadUrl) return;
+    if(o.downloadUrl && !oldUrls.has(o.downloadUrl)) return;
+    if(!groups.has(nu)) groups.set(nu,[]); groups.get(nu).push(o);
+  });
+  let done=0, fail=0;
+  for(const [url,list] of groups){
+    const ids=list.map(o=>o.id);
+    try{
+      const { data, error } = await sb.from('orders').update({download_url:url}).in('id',ids).select('id');
+      if(error) throw error;
+      const ok=new Set((data||[]).map(r=>String(r.id)));
+      list.forEach(o=>{ if(ok.has(String(o.id))){ o.downloadUrl=url; done++; } else fail++; });
+    }catch(e){ console.warn('[syncOrderLinks]',e.message); fail+=list.length; }
+  }
+  return {done,fail};
 }
 
 function clearProductForm(){
