@@ -1399,6 +1399,8 @@ tr:hover td { background: var(--bg3); }
 .admin-stats .astat-n{font-size:25px;white-space:nowrap;}
 .asub{font-size:11px;color:var(--text2);margin-top:2px;}
 .ascroll{overflow-x:auto;}
+#adminPanel.ro-mode .adm-only{display:none!important;}
+#adminPanel.ro-mode #view-accounts>.aform{display:none!important;}
 .abars{display:flex;align-items:flex-end;gap:3px;height:130px;overflow-x:auto;padding:16px 20px 10px;}
 .abars>div{flex:1;min-width:14px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;}
 .abars i{display:block;width:100%;background:var(--gold);border-radius:3px 3px 0 0;}
@@ -2881,14 +2883,14 @@ footer{display:block !important;}
     </div>
     <div class="admin-nav">
       <button class="adnav active" onclick="showAdView('dashboard',this)"><i class="bi bi-speedometer2 ico"></i> Dashboard</button>
-      <button class="adnav" onclick="showAdView('products-view',this)"><i class="bi bi-box-seam ico"></i> Sản phẩm</button>
-      <button class="adnav" onclick="showAdView('add-product',this)"><i class="bi bi-plus-circle-fill ico"></i> Thêm sản phẩm</button>
+      <button class="adnav adm-only" onclick="showAdView('products-view',this)"><i class="bi bi-box-seam ico"></i> Sản phẩm</button>
+      <button class="adnav adm-only" onclick="showAdView('add-product',this)"><i class="bi bi-plus-circle-fill ico"></i> Thêm sản phẩm</button>
       <button class="adnav" id="ordersNavBtn" onclick="showAdView('orders-view',this);renderAdminOrders();"><i class="bi bi-receipt ico"></i> Đơn hàng <span id="pendingBadge" class="pend-badge" style="display:none;"></span></button>
       <button class="adnav" onclick="showAdView('accounts',this)"><i class="bi bi-people-fill ico"></i> Tài khoản</button>
       <button class="adnav" onclick="showAdView('analytics',this);renderAnalytics()"><i class="bi bi-graph-up-arrow ico"></i> Thống kê</button>
-      <button class="adnav" onclick="showAdView('email-marketing',this);renderEmailMarketing()"><i class="bi bi-envelope-paper-fill ico"></i> Email & Marketing</button>
-      <button class="adnav" id="limitsNavBtn" onclick="showAdView('limits',this)"><i class="bi bi-hdd-stack-fill ico"></i> Hạn mức <span id="limitBadge" class="pend-badge" style="display:none;">!</span></button>
-      <button class="adnav" onclick="showAdView('profile',this)"><i class="bi bi-gear-fill ico"></i> Thông tin</button>
+      <button class="adnav adm-only" onclick="showAdView('email-marketing',this);renderEmailMarketing()"><i class="bi bi-envelope-paper-fill ico"></i> Email & Marketing</button>
+      <button class="adnav adm-only" id="limitsNavBtn" onclick="showAdView('limits',this)"><i class="bi bi-hdd-stack-fill ico"></i> Hạn mức <span id="limitBadge" class="pend-badge" style="display:none;">!</span></button>
+      <button class="adnav adm-only" onclick="showAdView('profile',this)"><i class="bi bi-gear-fill ico"></i> Thông tin</button>
     </div>
     <div class="admin-user">
       <div class="admin-avatar">A</div>
@@ -3172,6 +3174,7 @@ footer{display:block !important;}
             <div><label>Vai trò</label>
               <select id="accRole">
                 <option value="user">Thành viên</option>
+                <option value="accountant">Kế toán (chỉ xem)</option>
                 <option value="admin">Admin</option>
               </select>
             </div>
@@ -3895,6 +3898,10 @@ let quillEditorInst = null;
 // Default products — loaded from Sheets
 const DEFAULT_PRODUCTS = [];
 
+// ═══ Vai trò: admin làm được mọi việc; Kế toán chỉ xem (máy chủ cũng chặn ghi) ═══
+function isAcct(){ return currentUser?.role==='accountant'; }
+function isStaffRole(){ return currentUser?.role==='admin' || currentUser?.role==='accountant'; }
+
 // ═══ INIT ═══
 async function loadData(){
   // Hiện skeleton ngay — không block UI
@@ -4137,7 +4144,7 @@ function renderNavUser(){
             <div class="ud-email">${escHtml(currentUser.email||('@'+currentUser.username))} · ${_mLabel}${_mExp}</div>
           </div>
           <button class="ud-item" onclick="openMyProds()"><i class="bi bi-collection-fill"></i> Sản phẩm của tôi</button>
-          ${currentUser.role==='admin'?'<button class="ud-item" onclick="hideUserDropdown();openAdmin()"><i class="bi bi-speedometer2"></i> Trang quản trị</button>':''}
+          ${isStaffRole()?'<button class="ud-item" onclick="hideUserDropdown();openAdmin()"><i class="bi bi-speedometer2"></i> '+(isAcct()?'Trang kế toán (chỉ xem)':'Trang quản trị')+'</button>':''}
           <button class="ud-item danger" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Đăng xuất</button>
         </div>
       </div>`;
@@ -5338,6 +5345,7 @@ function openAdmin(){
 function logoutAdmin(){ document.getElementById('adminPanel').classList.remove('open'); endSession(); showToast('Đã đăng xuất admin','info'); }
 
 function showAdView(id,btn){
+  if(isAcct() && ['products-view','add-product','email-marketing','limits','profile'].includes(id)){ showToast('Tài khoản Kế toán chỉ xem đơn hàng, tài khoản và thống kê','info'); return; }
   document.querySelectorAll('.admin-view').forEach(v=>v.classList.remove('active'));
   document.getElementById('view-'+id).classList.add('active');
   document.querySelectorAll('.adnav').forEach(b=>b.classList.remove('active'));
@@ -5472,10 +5480,10 @@ function linkStateHtml(o){
   if(o.status==='pending') return '<span style="color:var(--text3);">Chưa trả (chờ duyệt)</span>';
   if(!o.downloadUrl) return '<span style="color:#e84040;font-weight:700;">⚠ Thiếu link</span>';
   const u = safeUrl(o.downloadUrl);
-  if(!(Number(o.price)>0) && !o.linkSentAt) return `<span style="color:#2E9E7E;font-weight:700;">✓ Đã trả link</span><div class="asub">Miễn phí · tải trên web</div>${u?`<a href="${escHtml(u)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--gold);">Mở link</a>`:''}`;
+  if(!(Number(o.price)>0) && !o.linkSentAt) return `<span style="color:#2E9E7E;font-weight:700;">✓ Đã trả link</span><div class="asub">Miễn phí · tải trên web</div>${u&&!isAcct()?`<a href="${escHtml(u)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--gold);">Mở link</a>`:''}`;
   return `<span style="color:#2E9E7E;font-weight:700;">✓ Đã trả link</span>
     <div class="asub">${o.linkSentAt ? 'Email lúc '+formatDT(o.linkSentAt) : 'Có trên web · chưa ghi nhận email'}</div>
-    ${u?`<a href="${escHtml(u)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--gold);">Mở link</a>`:''}`;
+    ${u&&!isAcct()?`<a href="${escHtml(u)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--gold);">Mở link</a>`:''}`;
 }
 function buyerHtml(o){
   return `<div style="font-weight:600;">${escHtml(o.buyer||'—')}</div><div class="asub">${escHtml(o.phone||'')}</div><div class="asub">${escHtml(o.email||'')}</div>`;
@@ -5807,15 +5815,16 @@ function renderAdminOrders(){
       <td>${statusHtml(o.status)}</td>
       <td style="min-width:200px;">
         ${linkStateHtml(o)}
-        ${o.status==='approved'?`<input type="text" placeholder="Dán link tải (https://…)" value="${escHtml(o.downloadUrl||'')}" onchange="setDownloadUrl(${id},this.value)"
+        ${o.status==='approved'&&!isAcct()?`<input type="text" placeholder="Dán link tải (https://…)" value="${escHtml(o.downloadUrl||'')}" onchange="setDownloadUrl(${id},this.value)"
           style="width:100%;margin-top:6px;padding:5px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:11px;font-family:var(--font);">`:''}
       </td>
       <td>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          ${o.status==='pending'?`<button class="abtn sm ok" onclick="approveOrder('${id}')"><i class="bi bi-check-circle-fill"></i>Duyệt</button>
+          ${isAcct()?'<span style="font-size:11px;color:var(--text3);">Chỉ xem</span>':''}
+          ${!isAcct()&&o.status==='pending'?`<button class="abtn sm ok" onclick="approveOrder('${id}')"><i class="bi bi-check-circle-fill"></i>Duyệt</button>
             <button class="abtn sm no" onclick="rejectOrder('${id}')"><i class="bi bi-x-circle-fill"></i>Từ chối</button>`:''}
-          ${o.status==='expired'||o.status==='cancelled'?`<button class="abtn sm ok" onclick="approveOrder('${id}')" title="Khách đã chuyển khoản muộn"><i class="bi bi-check-circle-fill"></i>Duyệt</button>`:''}
-          ${o.status==='approved'?`<button class="abtn sm" onclick="resendLink('${id}')" ${o.downloadUrl&&o.email?'':'disabled'}><i class="bi bi-envelope-fill"></i>${o.linkSentAt?'Gửi lại':'Gửi email link'}</button>`:''}
+          ${!isAcct()&&(o.status==='expired'||o.status==='cancelled')?`<button class="abtn sm ok" onclick="approveOrder('${id}')" title="Khách đã chuyển khoản muộn"><i class="bi bi-check-circle-fill"></i>Duyệt</button>`:''}
+          ${!isAcct()&&o.status==='approved'?`<button class="abtn sm" onclick="resendLink('${id}')" ${o.downloadUrl&&o.email?'':'disabled'}><i class="bi bi-envelope-fill"></i>${o.linkSentAt?'Gửi lại':'Gửi email link'}</button>`:''}
         </div>
       </td>
     </tr>`;
@@ -5894,9 +5903,11 @@ function renderAccTable(){
     <td>${escHtml(a.name||'—')}</td>
     <td style="font-size:12px;color:var(--text2);">${escHtml(a.email||'—')}</td>
     <td style="font-size:12px;color:var(--text2);white-space:nowrap;">${a.role==='admin'?'Google / mật khẩu quản trị':'Google'}</td>
-    <td><span class="${a.role==='admin'?'badge-hot':'badge-free'}" style="text-transform:uppercase;">${a.role==='admin'?'Admin':'Thành viên'}</span></td>
+    <td><span class="${a.role==='admin'?'badge-hot':'badge-free'}" style="text-transform:uppercase;">${a.role==='admin'?'Admin':a.role==='accountant'?'Kế toán':'Thành viên'}</span>
+      ${!isAcct()&&a.role!=='admin'?`<select onchange="setUserRole('${escHtml(a.username)}',this.value)" style="display:block;margin-top:6px;padding:4px 6px;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:11px;font-family:var(--font);">
+        <option value="user" ${a.role!=='accountant'?'selected':''}>Thành viên</option><option value="accountant" ${a.role==='accountant'?'selected':''}>Kế toán</option></select>`:''}</td>
     <td>
-      <select onchange="setUserMember('${escHtml(a.username)}',this.value)"
+      <select ${isAcct()?'disabled':''} onchange="setUserMember('${escHtml(a.username)}',this.value)"
         style="padding:5px 8px;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;font-family:var(--font);">
         <option value="free" ${(a.memberType||'free')==='free'?'selected':''}>Free</option>
         <option value="gold" ${a.memberType==='gold'?'selected':''}>🥇 Vàng</option>
@@ -5906,7 +5917,7 @@ function renderAccTable(){
       ${(a.memberType==='gold'||a.memberType==='diamond')?`<div style="margin-top:6px;font-size:11px;color:var(--text3);">Hạn: <input type="date" value="${escHtml(a.memberExpiry||'')}" onchange="setUserExpiry('${escHtml(a.username)}',this.value)" style="padding:3px 6px;font-size:11px;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--font);"></div>`:''}
     </td>
     <td><div class="tact">
-      <button class="del" onclick="deleteAcc('${escHtml(a.username)}')"><i class="bi bi-trash3-fill"></i> Xoá</button>
+      ${isAcct()?'':`<button class="del" onclick="deleteAcc('${escHtml(a.username)}')"><i class="bi bi-trash3-fill"></i> Xoá</button>`}
     </div></td>
   </tr>`).join('');
 }
@@ -5915,6 +5926,14 @@ function renderAccTable(){
 
 
 
+async function setUserRole(username, role){
+  if(isAcct() || !['user','accountant'].includes(role)) return;
+  const acc=ACCOUNTS.find(a=>a.username===username); if(!acc || acc.role==='admin') return;
+  const { data, error } = await sb.from('accounts').update({role}).eq('username', username).select('username');
+  if(error || !data || !data.length){ showToast('Chưa đổi được vai trò: máy chủ không lưu.','error'); renderAccTable(); return; }
+  acc.role=role; renderAccTable();
+  showToast(role==='accountant'?username+' đã là Kế toán (chỉ xem)':username+' đã về Thành viên','success');
+}
 async function setUserMember(username, memberType){
   const acc = ACCOUNTS.find(a=>a.username===username);
   if(!acc) return;
@@ -6251,8 +6270,14 @@ async function renderAnalytics(){
 
 // ═══ ADMIN OVERRIDE WRAPPERS (for backward compat with original HTML) ══
 window.openAdmin=function(){
-  if(currentUser?.role!=='admin'){ openAdminLogin(); return; }
+  if(!isStaffRole()){ openAdminLogin(); return; }
   document.getElementById('adminPanel').classList.add('open');
+  document.getElementById('adminPanel').classList.toggle('ro-mode', isAcct());
+  if(isAcct()){
+    const t=document.querySelector('.admin-user .admin-uname'); if(t) t.textContent='Kế toán';
+    const r=document.querySelector('.admin-user .admin-role'); if(r) r.textContent='Chỉ xem báo cáo';
+    showAdView('dashboard', document.querySelector('.adnav'));
+  }
   LS.set('is_admin_device', true);
   renderCategories();
   renderAdminDash(); renderAdminProds(); renderAdminOrders(); renderAccTable();
@@ -7520,7 +7545,7 @@ async function _googleSignIn(payload){
   closeLogin();
   await refreshAfterAuth();
   showToast('Đăng nhập thành công! Chào '+escHtml(j.account.name||j.account.username)+' 👋','success');
-  if(currentUser?.role==='admin') openAdmin();
+  if(isStaffRole()) openAdmin();
 }
 
 // Google One Tap — tự động hiện nếu có Client ID
@@ -7536,6 +7561,13 @@ window.addEventListener('DOMContentLoaded',()=>{
     auto_select: false,
   });
 });
+
+// Kế toán chỉ xem: chặn mọi thao tác ghi ở giao diện (máy chủ cũng từ chối)
+['approveOrder','rejectOrder','setDownloadUrl','resendLink','setUserMember','setUserExpiry','saveAccount','deleteAcc','setUserRole',
+ 'saveProduct','deleteProd','editProd','saveProfile','saveSettings','saveProducts','saveAccounts','saveProductLinks','poSave','poMove','poReset',
+ 'saveBankSettings','saveDriveSettings','saveLogoSetting','savePromos','uploadPromoImg','addPromoFromImages','addPromoItem','saveLibrary','removeLibrary','addLibraryFiles'
+].forEach(n=>{ const f=window[n]; if(typeof f!=='function') return;
+  window[n]=function(...a){ if(isAcct()){ showToast('Tài khoản Kế toán chỉ được xem','info'); return; } return f.apply(this,a); }; });
 
 </script>
 <!-- ══ CHÍNH SÁCH & ĐIỀU KHOẢN ══ -->
