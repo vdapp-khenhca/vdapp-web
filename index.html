@@ -2883,8 +2883,7 @@ footer{display:block !important;}
     </div>
     <div class="admin-nav">
       <button class="adnav active" onclick="showAdView('dashboard',this)"><i class="bi bi-speedometer2 ico"></i> Dashboard</button>
-      <button class="adnav adm-only" onclick="showAdView('products-view',this)"><i class="bi bi-box-seam ico"></i> Sản phẩm</button>
-      <button class="adnav adm-only" onclick="showAdView('add-product',this)"><i class="bi bi-plus-circle-fill ico"></i> Thêm sản phẩm</button>
+      <button class="adnav adm-only" id="prodNavBtn" onclick="showAdView('products-view',this)"><i class="bi bi-box-seam ico"></i> Sản phẩm</button>
       <button class="adnav" id="ordersNavBtn" onclick="showAdView('orders-view',this);renderAdminOrders();"><i class="bi bi-receipt ico"></i> Đơn hàng <span id="pendingBadge" class="pend-badge" style="display:none;"></span></button>
       <button class="adnav" onclick="showAdView('accounts',this)"><i class="bi bi-people-fill ico"></i> Tài khoản</button>
       <button class="adnav" onclick="showAdView('analytics',this);renderAnalytics()"><i class="bi bi-graph-up-arrow ico"></i> Thống kê</button>
@@ -2957,9 +2956,9 @@ footer{display:block !important;}
         <div class="atable-wrap">
           <div class="atable-head">
             <h3>Danh sách sản phẩm</h3>
-            <button class="btn-asave" onclick="showAdView('add-product', document.querySelector('.adnav:nth-child(3)'))"><i class="bi bi-plus-lg"></i> Thêm mới</button>
+            <button class="btn-asave" onclick="openAddProduct()"><i class="bi bi-plus-lg"></i> Thêm mới</button>
           </div>
-          <table><thead><tr><th>#</th><th>Tên sản phẩm</th><th>Loại</th><th>Giá</th><th>Đã bán</th><th>Doanh thu</th><th>Thao tác</th></tr></thead>
+          <table><thead><tr><th>#</th><th>Tên sản phẩm</th><th>Loại</th><th>Giá</th><th>Đã bán</th><th>Doanh thu</th><th>Link tải</th><th>Thao tác</th></tr></thead>
           <tbody id="adminProdTable"></tbody></table>
         </div>
       </div>
@@ -2968,7 +2967,7 @@ footer{display:block !important;}
       <div class="admin-view" id="view-add-product">
         <div class="success-msg" id="addSuccessMsg"><i class="bi bi-check-circle-fill"></i> Sản phẩm đã được thêm thành công!</div>
         <div class="aform">
-          <div class="aform-title">Thêm / Chỉnh sửa sản phẩm</div>
+          <div class="aform-title" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><span>Thêm / Chỉnh sửa sản phẩm</span><button type="button" class="abtn" onclick="showAdView('products-view',document.getElementById('prodNavBtn'))"><i class="bi bi-arrow-left"></i> Về danh sách</button></div>
           <button type="button" class="abtn" style="margin-bottom:14px;" onclick="const c=document.getElementById('catPanel');c.style.display=c.style.display==='none'?'grid':'none';"><i class="bi bi-gear-fill"></i> Cài đặt danh mục Loại &amp; Badge</button>
           <div id="catPanel" style="display:none;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:18px;"></div>
           <div class="aform-grid">
@@ -5349,12 +5348,18 @@ function showAdView(id,btn){
   document.querySelectorAll('.admin-view').forEach(v=>v.classList.remove('active'));
   document.getElementById('view-'+id).classList.add('active');
   document.querySelectorAll('.adnav').forEach(b=>b.classList.remove('active'));
+  if(!btn && id==='add-product') btn=document.getElementById('prodNavBtn');
   if(btn) btn.classList.add('active');
   const titles={dashboard:'Dashboard','products-view':'Danh sách sản phẩm','add-product':'Thêm sản phẩm','orders-view':'Đơn hàng',accounts:'Quản lý tài khoản',analytics:'Thống kê truy cập','email-marketing':'Email & Marketing',profile:'Thông tin & Cài đặt',limits:'Hạn mức hạ tầng'};
   document.getElementById('adminPageTitle').textContent=titles[id]||'';
   if(id==='dashboard') renderAdminDash();
   if(id==='limits') loadUsage(true);
   if(id==='add-product') applyDefaultImages();
+}
+
+function openAddProduct(){
+  try{ clearProductForm(); const n=document.getElementById('pName'); if(n) delete n.dataset.editId; }catch(e){}
+  showAdView('add-product');
 }
 
 function refreshPendingBadge(){
@@ -5623,6 +5628,16 @@ function renderAdminDash(){
   renderDashViews();
 }
 
+function prodLinksHtml(p){
+  const out=[], seen=new Set();
+  const add=(label,u)=>{ const url=safeUrl(u); if(!url||seen.has(url)) return; seen.add(url);
+    out.push(`<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" title="${escHtml(url)}" style="display:block;color:var(--gold);word-break:break-all;font-size:12px;line-height:1.5;">${label?'<b>'+escHtml(label)+':</b> ':''}${escHtml(url.replace(/^https?:\/\//i,'').slice(0,46))}${url.length>54?'…':''}</a>`); };
+  const vl=p.versionLinks||{};
+  Object.keys(vl).forEach(v=>add(v,vl[v]));
+  add(Object.keys(vl).length?'Chung':'',p.downloadUrl);
+  return out.length?`<div style="min-width:170px;max-width:260px;">${out.join('')}</div>`:'<span class="asub">Chưa có link</span>';
+}
+
 function renderAdminProds(){
   renderOrderAdmin();
   const tb=document.getElementById('adminProdTable'); if(!tb) return;
@@ -5642,14 +5657,15 @@ function renderAdminProds(){
     <td style="color:var(--gold);font-weight:600;white-space:nowrap;">${p.free?'Miễn phí':formatVND(p.price)}</td>
     <td>${sold}</td>
     <td style="white-space:nowrap;">${formatVND(rev)}</td>
+    <td>${prodLinksHtml(p)}</td>
     <td><div class="tact"><button onclick="editProd('${p.id}')"><i class="bi bi-pencil-fill"></i> Sửa</button><button class="del" onclick="deleteProd(${p.id})"><i class="bi bi-trash3-fill"></i> Xoá</button></div></td>
-  </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text2);">Không có sản phẩm nào khớp bộ lọc.</td></tr>';
+  </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text2);">Không có sản phẩm nào khớp bộ lọc.</td></tr>';
 }
 
 function editProd(id){
   const p=PRODUCTS.find(x=>String(x.id)===String(id)); if(!p) return;
   // Chuyển view trước, sau đó fill form (tránh race condition với Quill init)
-  showAdView('add-product',document.querySelectorAll('.adnav')[2]);
+  showAdView('add-product');
   setTimeout(()=>{
     document.getElementById('pName').value=p.name;
     document.getElementById('pName').dataset.editId=id;
