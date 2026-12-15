@@ -1401,6 +1401,20 @@ tr:hover td { background: var(--bg3); }
 .ascroll{overflow-x:auto;}
 #adminPanel.ro-mode .adm-only{display:none!important;}
 #adminPanel.ro-mode #view-accounts>.aform{display:none!important;}
+@media(min-width:900px){#adminPanel .afilter{position:sticky;top:62px;z-index:9;box-shadow:0 8px 14px -10px rgba(0,0,0,.6);}}
+.rpt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:20px;}
+.rpt-grid .atable-wrap{margin:0;}
+.rpt-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 18px;border-top:1px solid var(--border);font-size:13px;}
+.rpt-row .bar{height:5px;border-radius:5px;background:var(--gold);margin-top:5px;min-width:2px;}
+.rpt-row>div:first-child{flex:1;min-width:0;}
+.rpt-row b{white-space:nowrap;}
+.lim-mini{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;background:var(--surface);border:1px solid var(--border-gold,var(--border));border-radius:14px;padding:12px 16px;margin-bottom:16px;}
+.lim-mini .lm-t{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:130px;font-size:12px;color:var(--text2);}
+.lim-mini .lm-t b{font-size:14px;color:var(--text);}
+.lim-mini .lm-i{flex:1 1 150px;min-width:140px;font-size:12px;}
+.lim-mini .lm-i .lm-bar{height:6px;border-radius:6px;background:var(--border);margin-top:6px;overflow:hidden;}
+.lim-mini .lm-i .lm-bar i{display:block;height:100%;background:var(--gold);}
+.lim-mini.warn{border-color:#e5484d;}
 .abars{display:flex;align-items:flex-end;gap:3px;height:130px;overflow-x:auto;padding:16px 20px 10px;}
 .abars>div{flex:1;min-width:14px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;}
 .abars i{display:block;width:100%;background:var(--gold);border-radius:3px 3px 0 0;}
@@ -2906,6 +2920,7 @@ footer{display:block !important;}
 
       <!-- DASHBOARD -->
       <div class="admin-view active" id="view-dashboard">
+        <div class="lim-mini" id="limMini" onclick="showAdView('limits',document.getElementById('limitsNavBtn'))" style="cursor:pointer;" title="Bấm để xem chi tiết hạn mức"></div>
         <div class="afilter" id="dashFilter">
           <label>Thời gian<select id="dashRange" onchange="admFilterChange('dash')">
             <option value="today">Hôm nay</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option>
@@ -2930,6 +2945,8 @@ footer{display:block !important;}
           <div class="astat"><div class="astat-n" id="statViews">—</div><div class="astat-l">Lượt truy cập web</div><div class="asub" id="statVisitors"></div><div class="asub">lọc theo thời gian</div></div>
           <div class="astat"><div class="astat-n" id="statProd">—</div><div class="astat-l">Sản phẩm đang có</div></div>
         </div>
+        <div class="admin-stats" id="rptKpis" style="margin-top:-6px;"></div>
+        <div class="rpt-grid" id="rptGrid"></div>
         <div class="atable-wrap" style="margin-bottom:20px;">
           <div class="atable-head"><h3>Doanh thu theo ngày</h3></div>
           <div class="abars" id="dashRevChart"></div>
@@ -5504,6 +5521,7 @@ async function renderDashViews(){
   if(seq!==_dashViewsSeq) return;
   el('statViews').textContent = st ? numVN(st.views) : '—';
   el('statVisitors').textContent = st ? numVN(st.visitors)+' khách (theo phiên)' : 'Chưa bật thống kê trên Supabase';
+  const cv=el('statConv'); if(cv){ const ap=admFilterOrders('dash').filter(o=>o.status==='approved').length; cv.textContent = st && st.visitors ? (ap/st.visitors*100).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%' : '—'; }
 }
 
 // ═══ ADMIN: hạn mức hạ tầng (gói miễn phí, kiểm tra ngày 14/12/2026) ═══
@@ -5520,14 +5538,17 @@ const LIMITS=[
     {label:'Băng thông tải ra', text:'5 GB/tháng'},
     {label:'Lượt gọi hàm máy chủ', text:'500.000/tháng'},
     {label:'Người đăng nhập trong tháng', text:'50.000'}]},
-  {name:'Vercel', use:'Chạy trang web', url:'https://vercel.com/dashboard', pay:'Pro từ 20 USD/người/tháng',
-   note:'Gói Hobby không dành cho web bán hàng. Vượt hạn mức thường phải chờ 30 ngày mới dùng lại được.', rows:[
+  {name:'Cloudflare Pages', use:'Chạy trang web và trỏ tên miền', url:'https://dash.cloudflare.com/?to=/:account/workers-and-pages', pay:'Đang dùng gói Free',
+   note:'Băng thông và lượt truy cập không giới hạn. Chỉ giới hạn số lần cập nhật web.', rows:[
+    {label:'Băng thông và lượt truy cập', text:'Không giới hạn'},
+    {label:'Lượt cập nhật web (build)', text:'500/tháng'},
+    {label:'DNS và chống DDoS', text:'Miễn phí'}]},
+  {name:'Vercel (dự phòng, sẽ bỏ)', use:'Bản chạy cũ, giữ 1 tuần để quay lại', url:'https://vercel.com/dashboard', pay:'Gói Hobby',
+   note:'Không còn phục vụ khách. Sẽ xoá sau khi Cloudflare ổn định.', rows:[
     {label:'Băng thông', text:'100 GB/tháng'},
     {label:'Lượt yêu cầu tới CDN', text:'1.000.000/tháng'},
     {label:'Lượt cập nhật web (deploy)', text:'100/ngày'},
     {label:'Sự kiện Web Analytics', text:'50.000/tháng'}]},
-  {name:'Cloudflare', use:'Trỏ tên miền (DNS)', url:'https://dash.cloudflare.com', pay:'Đang dùng gói Free', rows:[
-    {label:'DNS và chống DDoS', text:'Miễn phí'}]},
   {name:'Google Cloud', use:'Nút đăng nhập Google', url:'https://console.cloud.google.com/apis/credentials', pay:'Không mất phí cho đăng nhập', rows:[
     {label:'Đăng nhập Google', text:'Miễn phí, đừng bật thêm dịch vụ tính phí'}]},
   {name:'Tên miền vdapp.io.vn', use:'Địa chỉ trang web', url:'', pay:'Đóng phí hằng năm', rows:[
@@ -5540,7 +5561,7 @@ async function loadUsage(force){
   _usageAt=Date.now();
   let r; try{ r=await sb.rpc('admin_usage'); }catch(e){ r={error:e}; }
   USAGE=(r && !r.error && r.data) || null;
-  renderLimits();
+  renderLimits(); renderLimMini();
 }
 function renderLimits(){
   const box=document.getElementById('limitList'); if(!box) return;
@@ -5573,10 +5594,64 @@ function renderLimits(){
   const b=document.getElementById('limitBadge'); if(b) b.style.display=warn?'inline':'none';
 }
 
+function renderLimMini(){
+  const box=document.getElementById('limMini'); if(!box) return;
+  const items=[['Email hôm nay','mail_day',100,false],['Email tháng này','mail_month',3000,false],['Cơ sở dữ liệu','db_bytes',500*MB,true],['Kho ảnh và tệp','storage_bytes',1*GB,true]];
+  let warn=0;
+  const cells=items.map(([lb,k,max,by])=>{
+    if(!USAGE) return `<div class="lm-i"><span style="color:var(--text2);">${lb}</span><div><b>—</b></div></div>`;
+    const used=Number(USAGE[k])||0, pct=Math.min(100,used/max*100); if(pct>=80) warn++;
+    const f=v=>by?fmtSize(v):numVN(v);
+    return `<div class="lm-i"><span style="color:var(--text2);">${lb}</span><div><b style="color:${pct>=80?'#e5484d':'inherit'};">${f(used)}</b> / ${f(max)} (${pct&&pct<1?'<1':Math.round(pct)}%)</div><div class="lm-bar"><i style="width:${used?Math.max(pct,1.5):0}%;background:${pct>=80?'#e5484d':'var(--gold)'};"></i></div></div>`;
+  }).join('');
+  box.classList.toggle('warn',warn>0);
+  box.innerHTML=`<div class="lm-t"><b><i class="bi bi-hdd-stack-fill" style="color:var(--gold)"></i> Hạn mức</b>${!USAGE?'Chưa đọc được':warn?'<span style="color:#e5484d;">⚠ '+warn+' mục từ 80%</span>':'Đều dưới 80%'}</div>${cells}`;
+}
+
+function renderDashReports(list){
+  const el=id=>document.getElementById(id); if(!el('rptGrid')) return;
+  const approved=list.filter(o=>o.status==='approved'), paid=approved.filter(o=>Number(o.price)>0);
+  const sum=a=>a.reduce((s,o)=>s+(Number(o.price)||0),0);
+  const decided=list.filter(o=>o.status!=='pending');
+  const key=o=>String(o.email||o.phone||o.buyer||'').trim().toLowerCase();
+  const byBuyer=new Map();
+  paid.forEach(o=>{ const k=key(o); if(!k) return; const g=byBuyer.get(k)||{name:o.buyer||o.email||o.phone,n:0,rev:0}; g.n++; g.rev+=Number(o.price)||0; byBuyer.set(k,g); });
+  const buyers=byBuyer.size, repeat=[...byBuyer.values()].filter(g=>g.n>=2).length;
+  const now=new Date(), t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const allApproved=ORDERS.filter(o=>o.status==='approved');
+  const since=d=>sum(allApproved.filter(o=>orderTime(o)>=d));
+  const d7=new Date(t0); d7.setDate(d7.getDate()-6); const d30=new Date(t0); d30.setDate(d30.getDate()-29); const m1=new Date(now.getFullYear(),now.getMonth(),1);
+  el('rptKpis').innerHTML=[
+    ['Doanh thu hôm nay',formatVND(since(t0)),'bất kể bộ lọc'],['Doanh thu 7 ngày',formatVND(since(d7)),'bất kể bộ lọc'],['Doanh thu 30 ngày',formatVND(since(d30)),'bất kể bộ lọc'],['Doanh thu tháng này',formatVND(since(m1)),'bất kể bộ lọc'],
+    ['Giá trị đơn trung bình',paid.length?formatVND(Math.round(sum(paid)/paid.length)):'—',paid.length+' đơn có phí đã duyệt'],
+    ['Tỉ lệ duyệt',decided.length?Math.round(approved.length/decided.length*100)+'%':'—',approved.length+'/'+decided.length+' đơn đã có kết quả'],
+    ['Khách mua lại',buyers?Math.round(repeat/buyers*100)+'%':'—',repeat+'/'+buyers+' khách có phí'],
+    ['Tỉ lệ chốt đơn','—','đơn duyệt ÷ khách truy cập']
+  ].map(([n,v,s])=>`<div class="astat"><div class="astat-n"${n==='Tỉ lệ chốt đơn'?' id="statConv"':''}>${v}</div><div class="astat-l">${n}</div><div class="asub">${s}</div></div>`).join('');
+  // theo loại
+  const types={}; approved.forEach(o=>{ const p=PRODUCTS.find(x=>String(x.id)===String(o.productId)); const t=p?productTypeLabel(p.type):'Khác'; const g=types[t]||(types[t]={n:0,rev:0}); g.n++; g.rev+=Number(o.price)||0; });
+  const tRows=Object.entries(types).sort((a,b)=>b[1].rev-a[1].rev), tMax=Math.max(1,...tRows.map(r=>r[1].rev));
+  const rowHtml=(l,sub,v,w)=>`<div class="rpt-row"><div><div>${l}${sub?' <span class="asub">'+sub+'</span>':''}</div>${w!=null?`<div class="bar" style="width:${Math.max(2,w)}%"></div>`:''}</div><b style="color:var(--gold);">${v}</b></div>`;
+  const card=(t,body)=>`<div class="atable-wrap"><div class="atable-head"><h3>${t}</h3></div>${body||'<div class="rpt-row asub">Chưa có dữ liệu</div>'}</div>`;
+  const byType=tRows.map(([t,g])=>rowHtml(escHtml(t),g.n+' đơn',formatVND(g.rev),g.rev/tMax*100)).join('');
+  // top người mua
+  const top=[...byBuyer.values()].sort((a,b)=>b.rev-a.rev).slice(0,5), tpMax=Math.max(1,...top.map(g=>g.rev));
+  const topHtml=top.map(g=>rowHtml(escHtml(g.name||'—'),g.n+' đơn',formatVND(g.rev),g.rev/tpMax*100)).join('');
+  // giờ cao điểm
+  const hrs=Array(24).fill(0); approved.forEach(o=>{ hrs[orderTime(o).getHours()]++; });
+  const hMax=Math.max(1,...hrs);
+  const hoursHtml=`<div class="abars" style="height:110px;">${hrs.map((v,h)=>`<div title="${h}h: ${v} đơn"><i style="height:${v?Math.max(4,Math.round(v/hMax*70)):1}px;opacity:${v?1:.25}"></i><span>${h}</span></div>`).join('')}</div>`;
+  // loại đơn & thanh toán
+  const free=approved.length-paid.length;
+  const mix=rowHtml('Đơn có phí','',paid.length+' đơn · '+formatVND(sum(paid)),approved.length?paid.length/approved.length*100:0)+rowHtml('Đơn miễn phí','',free+' đơn',approved.length?free/approved.length*100:0)
+    +rowHtml('Chờ duyệt','',list.filter(o=>o.status==='pending').length+' đơn',null)+rowHtml('Hết hạn / huỷ / từ chối','',(list.filter(o=>['expired','cancelled','rejected'].includes(o.status)).length)+' đơn',null);
+  el('rptGrid').innerHTML=card('Doanh thu theo loại sản phẩm',byType)+card('Top 5 người mua (đơn có phí)',topHtml)+card('Cơ cấu đơn',mix)+card('Giờ đặt hàng cao điểm (đơn đã duyệt)',hoursHtml);
+}
+
 function renderAdminDash(){
   const el=id=>document.getElementById(id);
   if(!el('dashOrderTable')) return;
-  loadUsage();
+  loadUsage(); renderLimMini();
   admFillProducts('dash');
   const list = admFilterOrders('dash');
   const approved = list.filter(o=>o.status==='approved');
@@ -5625,6 +5700,7 @@ function renderAdminDash(){
       <td>${statusHtml(o.status)}</td>
       <td>${linkStateHtml(o)}</td>
     </tr>`).join('') + (list.length>100?`<tr><td colspan="6" class="asub" style="text-align:center;">Đang hiện 100/${list.length} đơn mới nhất. Xem đủ ở mục Đơn hàng.</td></tr>`:'') : emptyRow(6);
+  renderDashReports(list);
   renderDashViews();
 }
 
@@ -7824,7 +7900,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       ]) +
       '<h3>4. Bên được tiếp nhận dữ liệu và nơi lưu trữ</h3>' + tbl(['Đơn vị','Nhận dữ liệu để làm gì'],[
         ['Supabase (máy chủ đặt tại Nhật Bản)','Lưu cơ sở dữ liệu tài khoản, đơn hàng'],
-        ['Vercel','Vận hành website, ghi nhật ký kỹ thuật'],
+        ['Cloudflare','Vận hành website, tên miền, ghi nhật ký kỹ thuật'],
         ['Google','Đăng nhập, giao file sản phẩm'],
         ['Resend','Gửi email đơn hàng'],
         ['SePay và ngân hàng','Xác nhận chuyển khoản']
