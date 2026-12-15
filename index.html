@@ -14,10 +14,10 @@
 <meta property="og:title" content="VDAPP – Giải pháp số & AI thực chiến">
 <meta property="og:description" content="Giải pháp số cho doanh nghiệp, học AI dễ hiểu và ứng dụng AI thực tế vào công việc, sáng tạo và đời sống.">
 <meta property="og:image" content="https://lh3.googleusercontent.com/d/1XNTWMdoWg1fNQ4JsjfmpEaGHxMpBcGEw">
-<meta property="og:url" content="https://www.vdapp.io.vn">
+<meta property="og:url" content="https://vdapp.io.vn">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://www.vdapp.io.vn">
+<link rel="canonical" href="https://vdapp.io.vn">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" id="biCss1">
@@ -3815,7 +3815,7 @@ function slotChip(p){
 function updateProductSchema(){
   let el=document.getElementById('ldProducts');
   if(!el){ el=document.createElement('script'); el.type='application/ld+json'; el.id='ldProducts'; document.head.appendChild(el); }
-  const site='https://www.vdapp.io.vn/';
+  const site='https://vdapp.io.vn/';
   el.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',itemListElement:PRODUCTS.map((p,n)=>{
     const i=promoInfo(p), url=site+'#product-'+p.id;
     return {'@type':'ListItem',position:n+1,item:{'@type':'Product',name:p.name.includes('|')?p.name.split('|')[1].trim():p.name,
