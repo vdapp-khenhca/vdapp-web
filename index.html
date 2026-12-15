@@ -1948,10 +1948,15 @@ footer{display:block !important;}
 #prodGrid .pcard-outer-price .promo-old{display:block;font-size:13px;font-weight:600;color:var(--text3);text-shadow:none;}
 #prodGrid .pcard-outer-price .owned-tag{text-shadow:none;}
 @media (max-width:560px){
-  #products #prodGrid .pcard-outer-foot{flex-direction:column;align-items:stretch;gap:8px;}
-  #products #prodGrid .pcard-outer-price{font-size:20px;min-height:40px;display:flex;flex-direction:column;justify-content:center;}
-  #products #prodGrid .pcard-outer-btn{width:100%;justify-content:center;padding:8px 10px;font-size:12.5px;}
+  #products #prodGrid .pcard-outer-foot{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;}
+  #products #prodGrid .pcard-outer-price{font-size:17px;min-height:40px;display:flex;flex-direction:column;justify-content:center;min-width:0;}
+  #products #prodGrid .pcard-outer-price .promo-old{font-size:11.5px;}
+  #products #prodGrid .pcard-outer-btn{width:auto;flex-shrink:0;margin-left:auto;justify-content:center;gap:4px;padding:8px 9px;font-size:12px;}
 }
+/* đường mảnh tách từng sản phẩm: dưới ảnh và trên hàng giá */
+#prodGrid .pcard-outer-body{position:relative;padding-top:10px;}
+#prodGrid .pcard-outer-body::before{content:"";position:absolute;top:0;left:6%;right:6%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,106,.55),transparent);}
+#prodGrid .pcard-outer-foot{border-top:1px solid rgba(212,175,106,.18);padding-top:8px;}
 
 /* ═══ Nghiêng 3D + zoom nhẹ ═══ */
 .prod-grid .pcard-outer{perspective:900px;}
