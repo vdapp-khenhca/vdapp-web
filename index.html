@@ -5904,8 +5904,8 @@ function renderAccTable(){
     <td style="font-size:12px;color:var(--text2);">${escHtml(a.email||'—')}</td>
     <td style="font-size:12px;color:var(--text2);white-space:nowrap;">${a.role==='admin'?'Google / mật khẩu quản trị':'Google'}</td>
     <td><span class="${a.role==='admin'?'badge-hot':'badge-free'}" style="text-transform:uppercase;">${a.role==='admin'?'Admin':a.role==='accountant'?'Kế toán':'Thành viên'}</span>
-      ${!isAcct()&&a.role!=='admin'?`<select onchange="setUserRole('${escHtml(a.username)}',this.value)" style="display:block;margin-top:6px;padding:4px 6px;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:11px;font-family:var(--font);">
-        <option value="user" ${a.role!=='accountant'?'selected':''}>Thành viên</option><option value="accountant" ${a.role==='accountant'?'selected':''}>Kế toán</option></select>`:''}</td>
+      ${!isAcct()&&!roleLocked(a)?`<select onchange="setUserRole('${escHtml(a.username)}',this.value)" style="display:block;margin-top:6px;padding:4px 6px;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:11px;font-family:var(--font);">
+        <option value="user" ${a.role!=='accountant'&&a.role!=='admin'?'selected':''}>Thành viên</option><option value="accountant" ${a.role==='accountant'?'selected':''}>Kế toán (chỉ xem)</option><option value="admin" ${a.role==='admin'?'selected':''}>Admin</option></select>`:(a.role==='admin'&&!isAcct()?'<div style="font-size:10px;color:var(--text3);margin-top:4px;">Không đổi được</div>':'')}</td>
     <td>
       <select ${isAcct()?'disabled':''} onchange="setUserMember('${escHtml(a.username)}',this.value)"
         style="padding:5px 8px;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;font-family:var(--font);">
@@ -5926,13 +5926,18 @@ function renderAccTable(){
 
 
 
+// hai email chủ web luôn là admin (hàm app_google_login tự nâng lại); không tự đổi vai trò của chính mình
+const OWNER_EMAILS=['nguyenvandamchp@gmail.com','vdapp.vn@gmail.com'];
+function roleLocked(a){ return OWNER_EMAILS.includes(String(a.email||'').toLowerCase()) || a.username===currentUser?.username || a.username==='admin'; }
 async function setUserRole(username, role){
-  if(isAcct() || !['user','accountant'].includes(role)) return;
-  const acc=ACCOUNTS.find(a=>a.username===username); if(!acc || acc.role==='admin') return;
+  if(isAcct() || !['user','accountant','admin'].includes(role)) return;
+  const acc=ACCOUNTS.find(a=>a.username===username); if(!acc || roleLocked(acc) || acc.role===role) { renderAccTable(); return; }
+  const label={user:'Thành viên',accountant:'Kế toán (chỉ xem)',admin:'Admin (toàn quyền)'}[role];
+  if(!(await uiConfirm('Đổi vai trò của '+username+' ('+(acc.email||'không có email')+') thành '+label+'?'))){ renderAccTable(); return; }
   const { data, error } = await sb.from('accounts').update({role}).eq('username', username).select('username');
   if(error || !data || !data.length){ showToast('Chưa đổi được vai trò: máy chủ không lưu.','error'); renderAccTable(); return; }
   acc.role=role; renderAccTable();
-  showToast(role==='accountant'?username+' đã là Kế toán (chỉ xem)':username+' đã về Thành viên','success');
+  showToast(username+' đã chuyển thành '+label,'success');
 }
 async function setUserMember(username, memberType){
   const acc = ACCOUNTS.find(a=>a.username===username);
