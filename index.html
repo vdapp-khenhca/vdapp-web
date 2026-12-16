@@ -3190,10 +3190,10 @@ footer{display:block !important;}
 
       <!-- VOUCHERS -->
       <div class="admin-view" id="view-vouchers">
-        <div class="afilter"><span class="grow" style="font-size:13px;color:var(--text2);">Mã giảm giá khi khách mua sản phẩm. Không dùng cho gói hội viên, sản phẩm miễn phí hoặc sản phẩm đang có giá khuyến mãi. Giá sau giảm thấp nhất là 1.000 ₫.</span>
+        <div class="afilter"><span class="grow" style="font-size:13px;color:var(--text2);">Mã giảm giá khi khách mua sản phẩm. Không dùng cho gói hội viên và sản phẩm miễn phí. Sản phẩm đang khuyến mãi chỉ áp được mã có bật "dùng chung khuyến mãi". Giá sau giảm thấp nhất là 1.000 ₫.</span>
           <button class="abtn" onclick="loadVouchers()"><i class="bi bi-arrow-clockwise"></i> Làm mới</button></div>
         <div class="aform" style="margin-bottom:20px;">
-          <div class="aform-title">Tạo mã mới</div>
+          <div class="aform-title" id="vcFormTitle">Tạo mã mới</div>
           <div class="aform-grid">
             <div><label>Mã (chữ không dấu, số, 3–24 ký tự)</label>
               <div style="display:flex;gap:8px;"><input type="text" id="vcCode" maxlength="24" placeholder="VD: TET2027" autocomplete="off" style="text-transform:uppercase;"><button type="button" class="abtn" onclick="vcRandom()" title="Tạo mã ngẫu nhiên"><i class="bi bi-shuffle"></i></button></div></div>
@@ -3202,11 +3202,13 @@ footer{display:block !important;}
             <div><label>Tổng số lượt dùng (trống = không giới hạn)</label><input type="number" id="vcMax" min="1" placeholder="VD: 50"></div>
             <div><label>Hết hạn hết ngày (trống = không hết hạn)</label><input type="date" id="vcExp"></div>
             <div><label>Mỗi khách</label><select id="vcOne"><option value="1">Chỉ dùng 1 lần</option><option value="0">Dùng nhiều lần</option></select></div>
+            <div><label>Dùng chung với giá khuyến mãi của sản phẩm</label><select id="vcStack"><option value="0">Không (sản phẩm đang khuyến mãi thì không áp mã)</option><option value="1">Có (giảm tiếp trên giá khuyến mãi)</option></select></div>
             <div class="aform-full"><label>Áp dụng cho sản phẩm (không chọn = tất cả sản phẩm có phí)</label>
               <div id="vcProds" style="max-height:170px;overflow:auto;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:grid;gap:6px;"></div></div>
             <div class="aform-full"><label>Ghi chú (chỉ bạn thấy)</label><input type="text" id="vcNote" maxlength="120" placeholder="VD: Tặng khách nhóm Zalo"></div>
           </div>
-          <div class="aform-actions"><button type="button" class="abtn" style="background:var(--gold);color:#111;font-weight:700;" onclick="createVoucher(this)"><i class="bi bi-plus-lg"></i> Tạo mã</button></div>
+          <div class="aform-actions"><button type="button" class="abtn" id="vcSaveBtn" style="background:var(--gold);color:#111;font-weight:700;" onclick="createVoucher(this)"><i class="bi bi-plus-lg"></i> Tạo mã</button>
+            <button type="button" class="abtn" id="vcCancelBtn" style="display:none;" onclick="vcCancelEdit()">Huỷ sửa</button></div>
         </div>
         <div id="vcList"></div>
       </div>
@@ -5524,17 +5526,46 @@ function renderVouchers(){
         <span style="font-weight:700;">${what}</span>
         <span style="margin-left:auto;display:flex;gap:8px;">
           <button class="abtn" onclick="copyVoucher('${cid}')" title="Sao chép mã"><i class="bi bi-copy"></i></button>
+          <button class="abtn" onclick="editVoucher('${cid}')"><i class="bi bi-pencil-square"></i> Sửa</button>
           <button class="abtn" onclick="toggleVoucher('${cid}',${v.active?'false':'true'})">${v.active?'Tắt mã':'Bật mã'}</button>
           <button class="abtn" onclick="deleteVoucher('${cid}')" title="Xoá mã"><i class="bi bi-trash3"></i></button>
         </span>
       </div>
       <div style="margin-top:10px;font-size:12.5px;color:var(--text2);line-height:1.8;">
-        Đã dùng: <b style="color:var(--text);">${used}${v.max_uses!=null?' / '+v.max_uses:''}</b> lượt · Hạn: <b style="color:var(--text);">${exp?exp.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric'}):'Không hết hạn'}</b> · ${v.one_per_customer?'Mỗi khách 1 lần':'Dùng nhiều lần'}<br>
+        Đã dùng: <b style="color:var(--text);">${used}${v.max_uses!=null?' / '+v.max_uses:''}</b> lượt · Hạn: <b style="color:var(--text);">${exp?exp.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric'}):'Không hết hạn'}</b> · ${v.one_per_customer?'Mỗi khách 1 lần':'Dùng nhiều lần'} · ${v.stack_promo?'Dùng chung khuyến mãi':'Không dùng chung khuyến mãi'}<br>
         Áp dụng: ${escHtml(scope)}${v.note?'<br>Ghi chú: '+escHtml(v.note):''}
       </div></div>`;
   }).join('');
 }
 function copyVoucher(code){ navigator.clipboard?.writeText(code).then(()=>showToast('Đã sao chép mã '+code,'success')).catch(()=>{}); }
+let VC_EDIT=null;
+function vcSetEditUI(on){
+  document.getElementById('vcFormTitle').textContent = on ? 'Sửa mã '+VC_EDIT : 'Tạo mã mới';
+  document.getElementById('vcSaveBtn').innerHTML = on ? '<i class="bi bi-check-lg"></i> Lưu thay đổi' : '<i class="bi bi-plus-lg"></i> Tạo mã';
+  document.getElementById('vcCancelBtn').style.display = on ? '' : 'none';
+}
+function vcClearForm(){
+  ['vcCode','vcValue','vcMax','vcExp','vcNote'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('vcKind').value='percent'; document.getElementById('vcOne').value='1'; document.getElementById('vcStack').value='0';
+  document.getElementById('vcCode').disabled=false; vcKindChange();
+  document.querySelectorAll('.vcProdChk').forEach(c=>c.checked=false);
+}
+function vcCancelEdit(){ VC_EDIT=null; vcClearForm(); vcSetEditUI(false); }
+function editVoucher(code){
+  const v=VOUCHERS.find(x=>x.code===code); if(!v) return;
+  VC_EDIT=code; vcClearForm();
+  const used=VOUCHER_USED[code]||0, f=id=>document.getElementById(id);
+  f('vcCode').value=v.code; f('vcCode').disabled=used>0;
+  f('vcKind').value=v.kind; vcKindChange(); f('vcValue').value=Number(v.value);
+  f('vcMax').value=v.max_uses!=null?v.max_uses:'';
+  f('vcExp').value=v.expires_at?new Date(v.expires_at).toLocaleDateString('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}):'';
+  f('vcOne').value=v.one_per_customer?'1':'0'; f('vcStack').value=v.stack_promo?'1':'0'; f('vcNote').value=v.note||'';
+  const ids=(v.product_ids||[]).map(String);
+  document.querySelectorAll('.vcProdChk').forEach(c=>c.checked=ids.includes(String(c.value)));
+  vcSetEditUI(true);
+  if(used>0) showToast('Mã đã có người dùng nên không đổi được tên mã, các phần khác sửa bình thường','info');
+  f('vcFormTitle').scrollIntoView({behavior:'smooth',block:'start'});
+}
 async function createVoucher(btn){
   const code=document.getElementById('vcCode').value.trim().toUpperCase();
   const kind=document.getElementById('vcKind').value, value=Number(document.getElementById('vcValue').value);
@@ -5542,19 +5573,20 @@ async function createVoucher(btn){
   if(!/^[A-Z0-9_-]{3,24}$/.test(code)){ showToast('Mã gồm 3–24 ký tự: chữ không dấu, số, gạch ngang','error'); return; }
   if(!(value>0) || (kind==='percent'&&value>100)){ showToast(kind==='percent'?'Mức giảm từ 1 đến 100%':'Nhập số tiền giảm','error'); return; }
   if(max && !(Number(max)>=1)){ showToast('Số lượt dùng phải từ 1 trở lên','error'); return; }
-  if(VOUCHERS.some(v=>v.code===code)){ showToast('Mã này đã tồn tại','error'); return; }
+  if(VOUCHERS.some(v=>v.code===code && v.code!==VC_EDIT)){ showToast('Mã này đã tồn tại','error'); return; }
   const ids=[...document.querySelectorAll('.vcProdChk:checked')].map(c=>Number(c.value));
   const row={ code, kind, value, max_uses:max?Math.floor(Number(max)):null,
     expires_at:exp?new Date(exp+'T23:59:59+07:00').toISOString():null,
-    one_per_customer:document.getElementById('vcOne').value==='1', product_ids:ids.length?ids:null,
-    active:true, note:document.getElementById('vcNote').value.trim().slice(0,120) };
+    one_per_customer:document.getElementById('vcOne').value==='1', stack_promo:document.getElementById('vcStack').value==='1',
+    product_ids:ids.length?ids:null, note:document.getElementById('vcNote').value.trim().slice(0,120) };
   if(btn) btn.disabled=true;
-  const { error } = await sb.from('vouchers').insert(row);
+  let error;
+  if(VC_EDIT){ ({ error } = await sb.from('vouchers').update(row).eq('code',VC_EDIT)); }
+  else { row.active=true; ({ error } = await sb.from('vouchers').insert(row)); }
   if(btn) btn.disabled=false;
-  if(error){ showToast('Chưa tạo được mã: '+(error.message||'lỗi'),'error'); return; }
-  showToast('Đã tạo mã '+code,'success');
-  ['vcCode','vcValue','vcMax','vcExp','vcNote'].forEach(i=>document.getElementById(i).value='');
-  document.querySelectorAll('.vcProdChk').forEach(c=>c.checked=false);
+  if(error){ showToast('Chưa lưu được mã: '+(error.message||'lỗi'),'error'); return; }
+  showToast(VC_EDIT?'Đã lưu mã '+code:'Đã tạo mã '+code,'success');
+  VC_EDIT=null; vcClearForm(); vcSetEditUI(false);
   loadVouchers();
 }
 async function toggleVoucher(code,on){
