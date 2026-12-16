@@ -419,6 +419,9 @@ nav {
 .auth-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;}
 .auth-links a{color:var(--gold);font-weight:600;text-decoration:none;}
 .auth-links a.off{opacity:.5;pointer-events:none;}
+.auth-guide{margin-top:16px;padding:12px 14px;background:var(--gold-pale);border:1px solid var(--border-gold);border-radius:10px;font-size:12.5px;color:var(--text2);line-height:1.6;}
+.auth-guide ol{margin:6px 0 0;padding-left:18px;}
+.auth-guide li{margin:3px 0;}
 .auth-or{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--text3);font-size:12px;}
 .auth-or:before,.auth-or:after{content:"";flex:1;height:1px;background:var(--border);}
 
@@ -2118,6 +2121,14 @@ footer{display:block !important;}
         <a href="#" id="authBack" onclick="event.preventDefault();authSetMode('login')">← Quay lại đăng nhập</a>
       </div>
     </form>
+    <div id="authGuide" class="auth-guide">
+      <b>Hướng dẫn:</b>
+      <ol>
+        <li><b>Lần đầu?</b> Bấm <b>Tạo tài khoản</b>, nhập email và tự đặt mật khẩu, rồi nhập mã 6 số gửi về email của bạn.</li>
+        <li><b>Đã từng mua hàng?</b> Tạo tài khoản bằng <b>đúng email đã mua</b>, các đơn cũ sẽ tự hiện trong "Sản phẩm của tôi".</li>
+        <li><b>Quên mật khẩu?</b> Bấm <b>Quên mật khẩu</b>, nhận mã qua email rồi đặt mật khẩu mới.</li>
+      </ol>
+    </div>
     <div class="auth-or"><span>hoặc</span></div>
     <button id="googleLoginBtn" onclick="doGoogleLogin()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:var(--font);color:var(--text);transition:all .2s;" onmouseover="this.style.borderColor='#4285F4';this.style.background='rgba(66,133,244,.06)'" onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--surface)'">
       <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
@@ -7751,12 +7762,12 @@ function _authRender(){
   show('fEmail', s===1); show('fName', m==='register'&&s===1);
   show('fPass', m==='login'||(m==='register'&&s===1)||(m==='reset'&&s===2));
   show('fCode', s===2);
-  show('authForgot', m==='login'); show('authResend', s===2); show('authBack', m==='reset');
+  show('authForgot', m==='login'); show('authResend', s===2); show('authBack', m==='reset'); show('authGuide', m==='login');
   const em=_$('authEmail').value.trim();
   _$('authHint').textContent = s===2 ? 'Mã đã gửi tới '+em+'. Mở email, nhập mã 6 số (có hiệu lực 10 phút). Chưa thấy thì xem thêm trong thư rác.'
     : m==='reset' ? 'Nhập email đã dùng để mua hàng, chúng tôi gửi mã để bạn đặt mật khẩu mới.'
     : m==='register' ? 'Tạo tài khoản bằng email, tự đặt mật khẩu riêng. Đơn đã mua bằng email này sẽ tự hiện trong tài khoản.'
-    : 'Đăng nhập bằng email và mật khẩu của VDAPP.';
+    : 'Đăng nhập bằng email và mật khẩu bạn tự đặt.';
   _$('authPassLbl').textContent = m==='reset' ? 'Mật khẩu mới' : (m==='register' ? 'Đặt mật khẩu (ít nhất 8 ký tự)' : 'Mật khẩu');
   _$('authPass').autocomplete = m==='login' ? 'current-password' : 'new-password';
   _$('authBtn').textContent = m==='login' ? 'Đăng nhập'
