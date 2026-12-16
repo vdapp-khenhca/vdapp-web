@@ -412,6 +412,16 @@ nav {
   cursor: pointer; display: flex; align-items: center; justify-content: center;
 }
 .login-box { position: relative; }
+.auth-tabs{display:flex;gap:6px;background:var(--bg3);border-radius:12px;padding:4px;margin-bottom:14px;}
+.auth-tabs button{flex:1;padding:10px 8px;border:none;border-radius:9px;background:transparent;color:var(--text2);font-weight:700;font-size:14px;cursor:pointer;font-family:var(--font);}
+.auth-tabs button.on{background:var(--gold);color:#17181A;}
+.auth-hint{font-size:12.5px;color:var(--text2);text-align:center;margin:0 0 14px;line-height:1.6;}
+.auth-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;}
+.auth-links a{color:var(--gold);font-weight:600;text-decoration:none;}
+.auth-links a.off{opacity:.5;pointer-events:none;}
+.auth-or{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--text3);font-size:12px;}
+.auth-or:before,.auth-or:after{content:"";flex:1;height:1px;background:var(--border);}
+
 
 /* ═══════════ HERO ═══════════ */
 .hero {
@@ -2080,7 +2090,7 @@ footer{display:block !important;}
   </div>
 </nav>
 
-<!-- LOGIN OVERLAY — chỉ Google Sign-In -->
+<!-- LOGIN OVERLAY — email + mật khẩu (xác nhận bằng OTP) hoặc Google -->
 <div class="overlay" id="loginOverlay" onclick="if(event.target===this)closeLogin()">
   <div class="login-box">
     <button class="login-close" onclick="closeLogin()" aria-label="Đóng đăng nhập"><i class="bi bi-x-lg"></i></button>
@@ -2091,17 +2101,32 @@ footer{display:block !important;}
     </div>
     <div class="login-err" id="loginErr"></div>
     <div class="login-ok" id="loginOk"></div>
-    <p style="font-size:12.5px;color:var(--text2);text-align:center;margin-bottom:18px;line-height:1.6;">
-      Đăng nhập bằng đúng Gmail bạn đã dùng lúc mua hàng để xem lại link tải và lịch sử đơn hàng.
-    </p>
+    <div id="authTabs" class="auth-tabs">
+      <button type="button" id="authTabLogin" onclick="authSetMode('login')">Đăng nhập</button>
+      <button type="button" id="authTabReg" onclick="authSetMode('register')">Tạo tài khoản</button>
+    </div>
+    <p id="authHint" class="auth-hint"></p>
+    <form id="authForm" onsubmit="event.preventDefault();authSubmit()" novalidate>
+      <div class="form-field" id="fEmail"><label for="authEmail">Email</label><input type="email" id="authEmail" autocomplete="username" inputmode="email" placeholder="email@gmail.com" autocapitalize="none"></div>
+      <div class="form-field" id="fName"><label for="authName">Tên của bạn <span style="font-weight:400;opacity:.7">(không bắt buộc)</span></label><input type="text" id="authName" autocomplete="name" placeholder="Nguyễn Văn A" maxlength="60"></div>
+      <div class="form-field" id="fPass"><label for="authPass" id="authPassLbl">Mật khẩu</label><input type="password" id="authPass" autocomplete="current-password" placeholder="Ít nhất 8 ký tự"></div>
+      <div class="form-field" id="fCode"><label for="authCode">Mã xác nhận 6 số</label><input type="text" id="authCode" autocomplete="one-time-code" inputmode="numeric" maxlength="6" placeholder="••••••" style="letter-spacing:8px;text-align:center;font-size:20px;font-weight:700;"></div>
+      <button type="submit" class="btn-login-submit" id="authBtn">Đăng nhập</button>
+      <div class="auth-links">
+        <a href="#" id="authForgot" onclick="event.preventDefault();authSetMode('reset')">Quên mật khẩu?</a>
+        <a href="#" id="authResend" onclick="event.preventDefault();authResend()">Gửi lại mã</a>
+        <a href="#" id="authBack" onclick="event.preventDefault();authSetMode('login')">← Quay lại đăng nhập</a>
+      </div>
+    </form>
+    <div class="auth-or"><span>hoặc</span></div>
     <button id="googleLoginBtn" onclick="doGoogleLogin()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:var(--font);color:var(--text);transition:all .2s;" onmouseover="this.style.borderColor='#4285F4';this.style.background='rgba(66,133,244,.06)'" onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--surface)'">
       <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
       Tiếp tục với Google
     </button>
-    <p style="font-size:11.5px;color:var(--text2);text-align:center;margin-top:10px;line-height:1.6;">Bấm nút trên là bạn đồng ý cho VDAPP nhận họ tên, email, ảnh đại diện từ Google để tạo tài khoản và quản lý đơn hàng, theo <a href="#policy-privacy" onclick="event.preventDefault();openPolicy('privacy')" style="color:var(--gold);font-weight:700;">Chính sách bảo mật</a>.</p>
+    <p style="font-size:11.5px;color:var(--text2);text-align:center;margin-top:10px;line-height:1.6;">Khi tạo tài khoản hoặc đăng nhập bằng Google, bạn đồng ý cho VDAPP dùng họ tên, email để tạo tài khoản và quản lý đơn hàng, theo <a href="#policy-privacy" onclick="event.preventDefault();openPolicy('privacy')" style="color:var(--gold);font-weight:700;">Chính sách bảo mật</a>.</p>
     <p style="text-align:center;margin-top:14px;"><a href="#" onclick="event.preventDefault();openAdminLogin()" style="font-size:11px;color:var(--text3);">Đăng nhập quản trị bằng mật khẩu</a></p>
     <p style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;line-height:1.6;">
-      Chưa từng mua hàng? Cứ chọn sản phẩm và bấm "Mua ngay" — không cần đăng nhập trước.
+      Mua sản phẩm trả phí không cần đăng nhập. Tài khoản dùng để nhận sản phẩm miễn phí và xem lại đơn trên mọi thiết bị.
     </p>
   </div>
 </div>
@@ -3445,7 +3470,7 @@ footer{display:block !important;}
 
         <div class="pay-field full" style="margin-bottom:14px;">
           <label style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text2);display:block;margin-bottom:6px;"><i class="bi bi-envelope-fill"></i> Gmail kích hoạt <span style="color:#e84040;">*</span></label>
-          <input id="pBuyerEmail" placeholder="Nhập địa chỉ Gmail của bạn" type="email" oninput="updateEmailNotice()">
+          <input id="pBuyerEmail" placeholder="Nhập email của bạn" type="email" oninput="updateEmailNotice()">
           <div id="emailNotice" style="display:none;margin-top:8px;padding:10px 13px;background:var(--gold-pale);border:1.5px solid var(--border-gold);border-radius:9px;font-size:12.5px;color:var(--gold);font-weight:600;line-height:1.6;">
             <i class="bi bi-info-circle-fill"></i> Sản phẩm sẽ gửi về: <strong id="emailNoticeVal"></strong>
           </div>
@@ -4104,12 +4129,12 @@ function uiConfirm(msg){
 }
 
 // ═══ AUTH ═══
-function openLogin(){
+function openLogin(mode){
   document.getElementById('loginOverlay').classList.add('open');
   const e=document.getElementById('loginErr'); if(e) e.textContent='';
-  if(typeof _isInAppBrowser==='function' && _isInAppBrowser()) _showInAppBrowserHelp();
+  if(typeof authSetMode==='function') authSetMode(mode==='register'?'register':'login');
 }
-function closeLogin(){ document.getElementById('loginOverlay').classList.remove('open'); document.getElementById('loginErr').textContent=''; document.getElementById('loginOk').textContent=''; }
+function closeLogin(){ document.getElementById('loginOverlay').classList.remove('open'); document.getElementById('loginErr').textContent=''; document.getElementById('loginOk').textContent=''; if(typeof _authReset==='function') _authReset(); }
 // loginOverlay listener — element exists in DOM above
 
 function openAdminLogin(){ closeLogin(); document.getElementById('adminLoginOverlay').classList.add('open'); }
@@ -4954,7 +4979,7 @@ let PAY = {type:'plan',planId:'gold',months:1,name:'',price:0,selectedVer:'',pro
 function startProductPayment(){
   const p=PRODUCTS.find(x=>String(x.id)===String(_activeProdId)); if(!p) return;
   closeProdModalNew();
-  if(p.onePerAccount && effPrice(p)===0 && !currentUser){ showToast('Đăng nhập Google để nhận miễn phí, mỗi tài khoản 1 lần','info'); openLogin(); return; }
+  if(p.onePerAccount && effPrice(p)===0 && !currentUser){ showToast('Hãy đăng nhập hoặc tạo tài khoản bằng email để nhận miễn phí, mỗi tài khoản 1 lần','info'); openLogin('register'); return; }
   openPayment({type:'product',productId:p.id,name:p.name.includes('|')?p.name.split('|')[1].trim():p.name,price:effPrice(p),versions:p.versions,free:p.free,selectedVer:_activeVer||p.versions[0]||''});
 }
 function openProductPayment(){ startProductPayment(); }
@@ -5128,8 +5153,8 @@ async function submitSingleOrder(){
   const em = document.getElementById('pBuyerEmail').value.trim();
   if(!document.getElementById('payAgree').checked){ showToast('Vui lòng tích đồng ý Điều khoản trước khi tiếp tục','error'); return; }
   const ph = document.getElementById('pBuyerPhone').value.trim();
-  if(!em || !em.includes('@')){ showToast('Vui lòng nhập Gmail hợp lệ','error'); return; }
-  if(!ph){ showToast('Vui lòng nhập số điện thoại','error'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){ showToast('Vui lòng nhập email hợp lệ','error'); return; }
+  if(ph.replace(/\D/g,'').length<9){ showToast('Vui lòng nhập số điện thoại hợp lệ','error'); return; }
 
   const btn = document.getElementById('paySingleSubmitBtn');
   btn.disabled = true;
@@ -5161,10 +5186,7 @@ async function submitSingleOrder(){
 
   const got=ORDERS.find(o=>String(o.id)===String(PAY._orderId));
   if(amount===0 && got?.downloadUrl && /^https:\/\//i.test(got.downloadUrl)){
-    status.innerHTML=`<div style="text-align:center;padding:14px 0;">
-      <div style="font-size:16px;font-weight:800;color:var(--gold);margin-bottom:12px;"><i class="bi bi-gift-fill"></i> Bạn đã nhận được suất miễn phí</div>
-      <a class="btn-prim" href="${escHtml(got.downloadUrl)}" target="_blank" rel="noopener"><i class="bi bi-download"></i> Tải về ngay</a>
-      <div style="color:var(--text2);font-size:12px;margin-top:12px;line-height:1.6;">Đăng nhập bằng đúng Gmail vừa nhập để tải lại trong mục "Sản phẩm của tôi".</div></div>`;
+    status.innerHTML=_deliveryHtml(got, got.downloadUrl, true);
     return;
   }
   if(amount===0){
@@ -7179,6 +7201,32 @@ function _notifyAdmin(order) {
   }catch(e){}
 }
 
+
+// Màn hình giao hàng: Cảm ơn → nút Tải về → thông tin đơn → lưu ý
+function _deliveryHtml(o, url, free){
+  const link = url ? safeUrl(toGSheetCopyLink(url)) : '';
+  const row=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13px;"><span style="color:var(--text2);">${k}</span><span style="text-align:right;font-weight:600;">${v}</span></div>`;
+  const ver=(o.version && o.version!=='—')?row('Phiên bản',escHtml(o.version)):'';
+  return `
+    <div style="text-align:center;padding:14px 0 4px;">
+      <div style="font-size:44px;margin-bottom:6px;">${free?'🎁':'🎉'}</div>
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px;">${free?'Cảm ơn bạn đã nhận sản phẩm!':'Cảm ơn bạn đã mua hàng!'}</div>
+      <div style="font-size:13px;color:var(--text2);">${free?'Sản phẩm miễn phí đã sẵn sàng':'Đơn <b>#'+String(o.id).slice(-6)+'</b> đã được xác nhận'}</div>
+      ${o.type==='plan'?`<div style="color:var(--text2);font-size:13px;margin:18px 0 12px;">Gói hội viên của bạn đã được kích hoạt.</div>`:link
+        ? `<a href="${escHtml(link)}" target="_blank" rel="noopener"
+            style="display:inline-flex;align-items:center;gap:8px;margin:20px 0 6px;padding:15px 34px;background:linear-gradient(135deg,#2E9E7E,#3AAE8D);border-radius:980px;color:#fff;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 4px 20px rgba(46,158,126,.4);">
+            <i class="bi bi-cloud-arrow-down-fill"></i> Tải xuống ngay</a>`
+        : `<div style="color:var(--text2);font-size:13px;margin:18px 0 6px;">Link tải đang được chuẩn bị, vui lòng đợi hoặc liên hệ Zalo hỗ trợ.</div>`}
+      ${o.email?`<div style="font-size:12px;color:var(--text3);margin-bottom:16px;">${free?'Tài khoản':'Link tải cũng đã gửi về'}: <b>${escHtml(o.email)}</b></div>`:''}
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:10px 16px;text-align:left;">
+      ${row('Sản phẩm',escHtml(o.name||''))}${ver}${row('Số tiền',o.price>0?formatVND(o.price):'Miễn phí')}
+    </div>
+    <div style="margin-top:12px;padding:10px 14px;background:var(--gold-pale);border:1px solid var(--border-gold);border-radius:10px;font-size:12.5px;color:var(--text2);line-height:1.6;text-align:left;">
+      ${o.type==='plan'?'Quyền lợi hội viên xem trong tài khoản của bạn.':'Đóng trang này vẫn không mất hàng: mở email hoặc vào <b>Sản phẩm của tôi</b> để tải lại.'}
+    </div>`;
+}
+
 function _onOrderApproved(order) {
   const back=document.getElementById('payBackBtn'); if(back) back.style.display='none';
   const vl = (typeof order.versionLinks==='object' && order.versionLinks) ? order.versionLinks : {};
@@ -7186,20 +7234,7 @@ function _onOrderApproved(order) {
   const waitStatus = document.getElementById('ghostWaitStatus');
   if(order.status === 'approved') {
     if(waitStatus) {
-      waitStatus.innerHTML = `
-        <div style="text-align:center;padding:20px 0;">
-          <div style="font-size:44px;margin-bottom:10px;">🎉</div>
-          <div style="font-size:18px;font-weight:700;color:#2E9E7E;margin-bottom:6px;">Đơn hàng đã được duyệt!</div>
-          ${dlUrl
-            ? `<a href="${escHtml(safeUrl(toGSheetCopyLink(dlUrl)))}" target="_blank"
-                style="display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:14px 28px;
-                  background:linear-gradient(135deg,#2E9E7E,#3AAE8D);border-radius:12px;color:#fff;
-                  font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 4px 20px rgba(46,158,126,.4);">
-                <i class="bi bi-cloud-arrow-down-fill"></i> Tải xuống ngay
-              </a>`
-            : `<div style="color:var(--text2);font-size:13px;margin-top:8px;">Admin đang chuẩn bị link — vui lòng đợi...</div>`
-          }
-        </div>`;
+      waitStatus.innerHTML = _deliveryHtml(order, dlUrl, false);
     }
     PAY._orderCreated = false;
     // Sync account purchases
@@ -7616,7 +7651,7 @@ function _isInAppBrowser(){
 }
 function _showInAppBrowserHelp(){
   const err = document.getElementById('loginErr');
-  if(err) err.innerHTML = 'Trình duyệt trong ứng dụng (Zalo, Facebook…) không cho đăng nhập Google. Hãy bấm <b>⋯</b> rồi chọn <b>Mở bằng Chrome/Safari</b>, hoặc <a href="#" onclick="event.preventDefault();_copyPageLink()" style="color:var(--gold);font-weight:700;">sao chép liên kết</a> để dán vào trình duyệt.';
+  if(err) err.innerHTML = 'Trình duyệt trong ứng dụng (TikTok, Zalo, Facebook…) không cho đăng nhập Google. Bạn cứ <b>đăng nhập hoặc tạo tài khoản bằng email</b> ở trên, hoặc bấm <b>⋯</b> rồi chọn <b>Mở bằng Chrome/Safari</b> (<a href="#" onclick="event.preventDefault();_copyPageLink()" style="color:var(--gold);font-weight:700;">sao chép liên kết</a>).';
 }
 function _copyPageLink(){
   try{ navigator.clipboard.writeText(location.href).then(()=>showToast('Đã sao chép liên kết, hãy dán vào Chrome/Safari','success')); }catch(e){ showToast('Hãy copy địa chỉ trang trên thanh địa chỉ','info'); }
@@ -7692,6 +7727,97 @@ async function _googleSignIn(payload){
   await refreshAfterAuth();
   showToast('Đăng nhập thành công! Chào '+escHtml(j.account.name||j.account.username)+' 👋','success');
   if(isStaffRole()) openAdmin();
+}
+
+
+// ═══ Đăng ký / đăng nhập bằng email + mật khẩu riêng của web (xác nhận email bằng mã OTP 6 số) ═══
+let _auth={mode:'login',step:1,busy:false,left:0,timer:null};
+function _$(id){return document.getElementById(id);}
+function _authReset(){
+  clearInterval(_auth.timer); _auth={mode:'login',step:1,busy:false,left:0,timer:null};
+  ['authPass','authCode'].forEach(i=>{const e=_$(i); if(e) e.value='';});
+}
+function authSetMode(mode){
+  clearInterval(_auth.timer); _auth.mode=mode; _auth.step=1; _auth.busy=false; _auth.left=0;
+  ['authPass','authCode'].forEach(i=>{const e=_$(i); if(e) e.value='';});
+  const er=_$('loginErr'); if(er) er.textContent='';
+  _authRender();
+  if(typeof _isInAppBrowser==='function' && _isInAppBrowser()) _showInAppBrowserHelp();
+}
+function _authRender(){
+  const m=_auth.mode, s=_auth.step, show=(id,on)=>{const e=_$(id); if(e) e.style.display=on?'':'none';};
+  show('authTabs', m!=='reset');
+  _$('authTabLogin').classList.toggle('on', m==='login'); _$('authTabReg').classList.toggle('on', m==='register');
+  show('fEmail', s===1); show('fName', m==='register'&&s===1);
+  show('fPass', m==='login'||(m==='register'&&s===1)||(m==='reset'&&s===2));
+  show('fCode', s===2);
+  show('authForgot', m==='login'); show('authResend', s===2); show('authBack', m==='reset');
+  const em=_$('authEmail').value.trim();
+  _$('authHint').textContent = s===2 ? 'Mã đã gửi tới '+em+'. Mở email, nhập mã 6 số (có hiệu lực 10 phút). Chưa thấy thì xem thêm trong thư rác.'
+    : m==='reset' ? 'Nhập email đã dùng để mua hàng, chúng tôi gửi mã để bạn đặt mật khẩu mới.'
+    : m==='register' ? 'Tạo tài khoản bằng email, tự đặt mật khẩu riêng. Đơn đã mua bằng email này sẽ tự hiện trong tài khoản.'
+    : 'Đăng nhập bằng email và mật khẩu của VDAPP.';
+  _$('authPassLbl').textContent = m==='reset' ? 'Mật khẩu mới' : (m==='register' ? 'Đặt mật khẩu (ít nhất 8 ký tự)' : 'Mật khẩu');
+  _$('authPass').autocomplete = m==='login' ? 'current-password' : 'new-password';
+  _$('authBtn').textContent = m==='login' ? 'Đăng nhập'
+    : m==='register' ? (s===1 ? 'Nhận mã xác nhận' : 'Tạo tài khoản')
+    : (s===1 ? 'Gửi mã về email' : 'Đặt mật khẩu mới');
+  _$('authBtn').disabled=_auth.busy; _$('authBtn').style.opacity=_auth.busy?'.6':'1';
+  const rs=_$('authResend'); if(rs){ rs.textContent=_auth.left>0?('Gửi lại mã ('+_auth.left+'s)'):'Gửi lại mã'; rs.classList.toggle('off', _auth.left>0); }
+}
+function _authCountdown(){
+  clearInterval(_auth.timer); _auth.left=60; _authRender();
+  _auth.timer=setInterval(()=>{ _auth.left--; if(_auth.left<=0){ _auth.left=0; clearInterval(_auth.timer); } _authRender(); },1000);
+}
+async function _authCall(body){
+  const res=await fetch(FN_URL+'auth-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let j={}; try{ j=await res.json(); }catch(e){}
+  return {ok:res.ok, j};
+}
+function _authErr(t){ const e=_$('loginErr'); if(e) e.textContent=t||''; }
+async function _authSendOtp(){
+  const email=_$('authEmail').value.trim();
+  const r=await _authCall({action:'otp',email,purpose:_auth.mode});
+  if(!r.ok){ _authErr(r.j.error||'Không gửi được mã, vui lòng thử lại'); return false; }
+  _auth.step=2; _authCountdown(); _authErr('');
+  setTimeout(()=>{ const c=_$('authCode'); if(c) c.focus(); },50);
+  return true;
+}
+async function authResend(){
+  if(_auth.busy || _auth.left>0 || _auth.step!==2) return;
+  _auth.busy=true; _authRender();
+  try{ await _authSendOtp(); }finally{ _auth.busy=false; _authRender(); }
+}
+async function authSubmit(){
+  if(_auth.busy) return;
+  const m=_auth.mode, s=_auth.step, email=_$('authEmail').value.trim(), pass=_$('authPass').value, code=_$('authCode').value.trim();
+  _authErr('');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ _authErr('Vui lòng nhập email hợp lệ'); return; }
+  if((m==='login'||(m==='register'&&s===1)) && !pass){ _authErr('Vui lòng nhập mật khẩu'); return; }
+  if((m==='register'&&s===1||m==='reset'&&s===2) && pass.length<8){ _authErr('Mật khẩu cần ít nhất 8 ký tự'); return; }
+  if(s===2 && !/^\d{6}$/.test(code)){ _authErr('Mã xác nhận gồm 6 chữ số'); return; }
+  _auth.busy=true; _authRender();
+  try{
+    if(m==='login'){
+      const r=await _authCall({action:'login',email,password:pass});
+      if(!r.ok||!r.j.token){ _authErr(r.j.error||'Đăng nhập không thành công'); return; }
+      await _authDone(r.j);
+    } else if(s===1){
+      await _authSendOtp();
+    } else {
+      const body=m==='register'?{action:'register',email,code,password:pass,name:_$('authName').value.trim()}:{action:'reset',email,code,password:pass};
+      const r=await _authCall(body);
+      if(!r.ok||!r.j.token){ _authErr(r.j.error||'Không thành công, vui lòng thử lại'); return; }
+      await _authDone(r.j, m==='register'?'Tạo tài khoản thành công!':'Đã đặt mật khẩu mới!');
+    }
+  }catch(e){ _authErr('Không kết nối được máy chủ, vui lòng thử lại'); }
+  finally{ _auth.busy=false; _authRender(); }
+}
+async function _authDone(j,msg){
+  setSessionToken(j.token);
+  closeLogin();
+  await refreshAfterAuth();
+  showToast((msg||'Đăng nhập thành công!')+' Chào '+escHtml(j.account.name||j.account.username)+' 👋','success');
 }
 
 // Google One Tap — tự động hiện nếu có Client ID
