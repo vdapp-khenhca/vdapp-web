@@ -1912,11 +1912,13 @@ footer{display:block !important;}
 
 /* ═══ Thẻ bán chạy: viền ánh sáng, nghiêng 3D, hào quang top 1-2 ═══ */
 .hcv-card{perspective:900px;}
-.po-list{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto;}
-.po-list li{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--border);border-radius:10px;}
+.po-list{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto;}
+.po-list li{display:flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid var(--border);border-radius:10px;}
 .po-pos{flex-shrink:0;width:24px;height:24px;border-radius:7px;background:var(--gold-pale);color:var(--gold);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;}
 .po-name{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #poAdmin .abtn:disabled{opacity:.3;cursor:default;}
+#poAdmin .abtn{padding:3px 9px;font-size:12px;min-height:0;line-height:1.3;}
+#poAdmin .po-list+.abtn{padding:5px 12px;}
 .po-note{font-size:11.5px;color:var(--text3);margin-top:8px;}
 /* thân thẻ co giãn, nút luôn nằm trong thẻ dù giá xuống 2 dòng */
 .hcv-frame{display:flex;flex-direction:column;}
@@ -3037,9 +3039,12 @@ body:has(#adminPanel.open) #fabBox{display:none!important;}
 
       <!-- PRODUCTS LIST -->
       <div class="admin-view" id="view-products-view">
-        <div class="aform" style="margin-bottom:16px;">
-          <div class="aform-title"><i class="bi bi-arrow-down-up" style="color:var(--gold)"></i> Thứ tự trong Kho sản phẩm</div>
-          <div id="poAdmin"></div>
+        <div class="aform" style="margin-bottom:12px;padding:8px 14px;">
+          <button type="button" id="poToggle" onclick="poToggle()" aria-expanded="false" style="all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;font-weight:700;padding:4px 0;color:var(--text);">
+            <i class="bi bi-arrow-down-up" style="color:var(--gold)"></i> Thứ tự trong Kho sản phẩm
+            <span style="flex:1"></span><span id="poToggleTxt" style="font-size:12px;font-weight:600;color:var(--text2);">Sắp xếp</span><i class="bi bi-chevron-down" id="poChev" style="color:var(--text2);transition:transform .2s;"></i>
+          </button>
+          <div id="poAdmin" style="display:none;margin-top:10px;"></div>
         </div>
         <div class="afilter" id="prdFilter"><label class="grow">Tìm sản phẩm<input type="search" id="prdQ" placeholder="Tên sản phẩm" autocomplete="off" oninput="admFilterChange('prd')"></label><label>Loại<select id="prdType" onchange="admFilterChange('prd')"><option value="" selected>Tất cả</option><option value="webapp">Webapp</option><option value="ggsheet">Google Sheets</option><option value="skillai">Skill AI</option><option value="prompt">Prompt AI</option></select></label><label>Giá<select id="prdPrice" onchange="admFilterChange('prd')"><option value="" selected>Tất cả</option><option value="paid">Có phí</option><option value="free">Miễn phí</option></select></label><label>Thời gian bán<select id="prdRange" onchange="admFilterChange('prd')"><option value="today">Hôm nay</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option><option value="month">Tháng này</option><option value="all" selected>Tất cả</option><option value="custom">Tuỳ chọn…</option></select></label><label id="prdFromWrap" style="display:none;">Từ ngày<input type="date" id="prdFrom" onchange="admFilterChange('prd')"></label><label id="prdToWrap" style="display:none;">Đến ngày<input type="date" id="prdTo" onchange="admFilterChange('prd')"></label><label>Sắp xếp<select id="prdSort" onchange="admFilterChange('prd')"><option value="" selected>Mặc định</option><option value="sold">Bán nhiều nhất</option><option value="rev">Doanh thu cao</option><option value="priceUp">Giá thấp → cao</option><option value="priceDown">Giá cao → thấp</option></select></label><button class="abtn" onclick="admResetFilter('prd')"><i class="bi bi-x-lg"></i> Xoá lọc</button><button class="abtn" onclick="admReload(this)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button></div>
         <div class="atable-wrap">
@@ -3946,7 +3951,7 @@ function updateProductSchema(){
   let el=document.getElementById('ldProducts');
   if(!el){ el=document.createElement('script'); el.type='application/ld+json'; el.id='ldProducts'; document.head.appendChild(el); }
   const site='https://vdapp.io.vn/';
-  el.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',itemListElement:PRODUCTS.map((p,n)=>{
+  el.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',itemListElement:shopProducts().map((p,n)=>{
     const i=promoInfo(p), url=site+'#product-'+p.id;
     return {'@type':'ListItem',position:n+1,item:{'@type':'Product',name:p.name.includes('|')?p.name.split('|')[1].trim():p.name,
       ...(/^https:/.test(p.imgUrl||'')?{image:p.imgUrl}:{}), description:String(p.desc||productTypeLabel(p.type)).slice(0,300), url,
@@ -4421,10 +4426,13 @@ document.addEventListener('pointermove',e=>{
 // Video chỉ phát khi mở sản phẩm; máy tiết kiệm dữ liệu / mạng 2G thì không tự chạy
 const VD={lite:!!navigator.connection?.saveData||/2g$/.test(navigator.connection?.effectiveType||'')};
 
+// trang trưng bày: không bao giờ hiện sản phẩm đang ẩn (kể cả khi admin xem) để admin thấy đúng bố cục khách thấy
+function shopProducts(){ return PRODUCTS.filter(p=>!p.hidden); }
 function renderProducts(){
   const g=document.getElementById('prodGrid');
   const empty=document.getElementById('searchEmpty');
-  let list=pFilter==='all'?PRODUCTS:pFilter==='free'?PRODUCTS.filter(isFreeNow):PRODUCTS.filter(p=>p.type===pFilter);
+  const SP=shopProducts();
+  let list=pFilter==='all'?SP:pFilter==='free'?SP.filter(isFreeNow):SP.filter(p=>p.type===pFilter);
   if(searchQuery) list=list.filter(p=>(p.name+' '+productTypeLabel(p.type)).toLowerCase().includes(searchQuery)||(p.desc||'').toLowerCase().includes(searchQuery)||(p.changelog||[]).some(c=>c.toLowerCase().includes(searchQuery)));
   // Sort
   list = [...list];
@@ -4468,7 +4476,7 @@ function renderProducts(){
           ${thumbHtml}
           <div class="badge-row">
             <div>${leftBadge}</div>
-            <div>${rightBadge}${pendingP?'<div class="badge-new" style="background:linear-gradient(90deg,#FFA500,#ffb733)"><i class="bi bi-hourglass-split"></i> Chờ duyệt</div>':''}${p.hidden?'<div class="badge-new" style="background:#666;color:#fff"><i class="bi bi-eye-slash-fill"></i> Đang ẩn với khách</div>':''}</div>
+            <div>${rightBadge}${pendingP?'<div class="badge-new" style="background:linear-gradient(90deg,#FFA500,#ffb733)"><i class="bi bi-hourglass-split"></i> Chờ duyệt</div>':''}</div>
           </div>
           ${ver?`<div class="pcard-vchip">${ver}</div>`:''}
         </div>
@@ -4508,6 +4516,13 @@ function byShopOrder(list){
   const ids=productOrderIds(), pos=p=>ids.indexOf(String(p.id));
   return [...list].sort((a,b)=>pos(a)-pos(b) || Number(b.id)-Number(a.id));
 }
+function poToggle(){
+  const box=document.getElementById('poAdmin'), open=box.style.display==='none';
+  box.style.display=open?'':'none';
+  document.getElementById('poToggle').setAttribute('aria-expanded',open?'true':'false');
+  document.getElementById('poToggleTxt').textContent=open?'Thu gọn':'Sắp xếp';
+  document.getElementById('poChev').style.transform=open?'rotate(180deg)':'';
+}
 function renderOrderAdmin(){
   const box=document.getElementById('poAdmin'); if(!box) return;
   const list=byShopOrder(PRODUCTS), last=list.length-1;
@@ -4536,7 +4551,7 @@ function poMove(id,d){
 function poReset(){ return poSave([]); }
 function _renderHotProds(){
   // top 5 theo doanh số: chỉ sản phẩm đã có người trả tiền mua, nhiều đơn đứng trước, bằng nhau thì doanh thu cao hơn
-  const hotList = PRODUCTS.filter(p => PAID[p.id]>0)
+  const hotList = shopProducts().filter(p => PAID[p.id]>0)
     .sort((a,b) => PAID[b.id]-PAID[a.id] || PAID[b.id]*b.price-PAID[a.id]*a.price).slice(0,5);
   const sec   = document.getElementById('hotProdsSection');
   const stage = document.getElementById('hotCoverStage');
@@ -4923,7 +4938,7 @@ function openProdNew(id){
   renderPmActions(p);
 
   // ── Recommended ──
-  const recoms = PRODUCTS.filter(x=>x.id!==id&&x.type===p.type).slice(0,4);
+  const recoms = shopProducts().filter(x=>x.id!==id&&x.type===p.type).slice(0,4);
   const rg = document.getElementById('recomGrid');
   if(rg){
     if(!recoms.length){ rg.innerHTML='<div style="color:var(--text2);font-size:13px;">Chưa có sản phẩm tương tự.</div>'; }
@@ -6576,7 +6591,7 @@ function navSearch(val){
   clearTimeout(navSearchTimeout);
   navSearchTimeout=setTimeout(()=>{
     const q=val.trim().toLowerCase(); if(!q){ hideNavResults(); return; }
-    const results=PRODUCTS.filter(p=>p.name.toLowerCase().includes(q)||(p.desc||'').toLowerCase().includes(q)).slice(0,6);
+    const results=shopProducts().filter(p=>p.name.toLowerCase().includes(q)||(p.desc||'').toLowerCase().includes(q)).slice(0,6);
     const box=document.getElementById('navSearchResults');
     if(!results.length){ box.innerHTML='<div class="nsr-empty"><i class="bi bi-search" style="font-size:20px;display:block;margin-bottom:6px;"></i>Không tìm thấy sản phẩm</div>'; }
     else box.innerHTML=results.map(p=>`<div class="nsr-item" onclick="openProdNew(${p.id});hideNavResults();"><div class="nsr-icon ${p.type}">${p.icon}</div><div style="flex:1;min-width:0;"><div class="nsr-name">${escHtml(p.name.split('|')[1]?.trim()||p.name)}</div><div class="nsr-type">${productTypeLabel(p.type)}</div></div><div class="nsr-price">${p.free?'Miễn phí':(p.price/1000).toFixed(0)+'K'}</div></div>`).join('');
