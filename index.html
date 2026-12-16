@@ -3191,8 +3191,9 @@ footer{display:block !important;}
       <!-- VOUCHERS -->
       <div class="admin-view" id="view-vouchers">
         <div class="afilter"><span class="grow" style="font-size:13px;color:var(--text2);">Mã giảm giá khi khách mua sản phẩm. Không dùng cho gói hội viên và sản phẩm miễn phí. Sản phẩm đang khuyến mãi chỉ áp được mã có bật "dùng chung khuyến mãi". Giá sau giảm thấp nhất là 1.000 ₫.</span>
+          <button class="abtn" id="vcAddBtn" style="background:var(--gold);color:#111;font-weight:700;" onclick="vcOpenNew()"><i class="bi bi-plus-lg"></i> Thêm mã</button>
           <button class="abtn" onclick="loadVouchers()"><i class="bi bi-arrow-clockwise"></i> Làm mới</button></div>
-        <div class="aform" style="margin-bottom:20px;">
+        <div class="aform" id="vcFormBox" style="margin-bottom:20px;display:none;">
           <div class="aform-title" id="vcFormTitle">Tạo mã mới</div>
           <div class="aform-grid">
             <div><label>Mã (chữ không dấu, số, 3–24 ký tự)</label>
@@ -3208,7 +3209,7 @@ footer{display:block !important;}
             <div class="aform-full"><label>Ghi chú (chỉ bạn thấy)</label><input type="text" id="vcNote" maxlength="120" placeholder="VD: Tặng khách nhóm Zalo"></div>
           </div>
           <div class="aform-actions"><button type="button" class="abtn" id="vcSaveBtn" style="background:var(--gold);color:#111;font-weight:700;" onclick="createVoucher(this)"><i class="bi bi-plus-lg"></i> Tạo mã</button>
-            <button type="button" class="abtn" id="vcCancelBtn" style="display:none;" onclick="vcCancelEdit()">Huỷ sửa</button></div>
+            <button type="button" class="abtn" id="vcCancelBtn" onclick="vcCancelEdit()">Đóng</button></div>
         </div>
         <div id="vcList"></div>
       </div>
@@ -5542,7 +5543,7 @@ let VC_EDIT=null;
 function vcSetEditUI(on){
   document.getElementById('vcFormTitle').textContent = on ? 'Sửa mã '+VC_EDIT : 'Tạo mã mới';
   document.getElementById('vcSaveBtn').innerHTML = on ? '<i class="bi bi-check-lg"></i> Lưu thay đổi' : '<i class="bi bi-plus-lg"></i> Tạo mã';
-  document.getElementById('vcCancelBtn').style.display = on ? '' : 'none';
+  document.getElementById('vcCancelBtn').style.display = '';
 }
 function vcClearForm(){
   ['vcCode','vcValue','vcMax','vcExp','vcNote'].forEach(i=>document.getElementById(i).value='');
@@ -5550,7 +5551,12 @@ function vcClearForm(){
   document.getElementById('vcCode').disabled=false; vcKindChange();
   document.querySelectorAll('.vcProdChk').forEach(c=>c.checked=false);
 }
-function vcCancelEdit(){ VC_EDIT=null; vcClearForm(); vcSetEditUI(false); }
+function vcShowForm(on){
+  document.getElementById('vcFormBox').style.display = on ? '' : 'none';
+  document.getElementById('vcAddBtn').style.display = on ? 'none' : '';
+}
+function vcOpenNew(){ VC_EDIT=null; vcClearForm(); vcSetEditUI(false); vcShowForm(true); document.getElementById('vcCode').focus(); }
+function vcCancelEdit(){ VC_EDIT=null; vcClearForm(); vcSetEditUI(false); vcShowForm(false); }
 function editVoucher(code){
   const v=VOUCHERS.find(x=>x.code===code); if(!v) return;
   VC_EDIT=code; vcClearForm();
@@ -5562,7 +5568,7 @@ function editVoucher(code){
   f('vcOne').value=v.one_per_customer?'1':'0'; f('vcStack').value=v.stack_promo?'1':'0'; f('vcNote').value=v.note||'';
   const ids=(v.product_ids||[]).map(String);
   document.querySelectorAll('.vcProdChk').forEach(c=>c.checked=ids.includes(String(c.value)));
-  vcSetEditUI(true);
+  vcSetEditUI(true); vcShowForm(true);
   if(used>0) showToast('Mã đã có người dùng nên không đổi được tên mã, các phần khác sửa bình thường','info');
   f('vcFormTitle').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -5586,7 +5592,7 @@ async function createVoucher(btn){
   if(btn) btn.disabled=false;
   if(error){ showToast('Chưa lưu được mã: '+(error.message||'lỗi'),'error'); return; }
   showToast(VC_EDIT?'Đã lưu mã '+code:'Đã tạo mã '+code,'success');
-  VC_EDIT=null; vcClearForm(); vcSetEditUI(false);
+  VC_EDIT=null; vcClearForm(); vcSetEditUI(false); vcShowForm(false);
   loadVouchers();
 }
 async function toggleVoucher(code,on){
