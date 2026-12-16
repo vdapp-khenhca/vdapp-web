@@ -3117,8 +3117,9 @@ footer{display:block !important;}
               <textarea id="pChangelog" placeholder="Thêm tính năng A&#10;Cải thiện B&#10;Sửa lỗi C"></textarea>
             </div>
             <div class="aform-full">
-              <label>Video (chọn loại, dán link YouTube hoặc MP4 / WebM)</label>
+              <label>Video (chọn loại, dán link YouTube, Google Drive hoặc MP4 / WebM)</label>
               <div id="pVideoRows"></div>
+              <div style="font-size:11.5px;color:var(--text3);margin:-2px 0 8px;">Video Google Drive: bấm Chia sẻ → "Bất kỳ ai có đường liên kết" (quyền Người xem), rồi dán link vào đây.</div>
               <button type="button" class="abtn sm" onclick="addVideoRow()"><i class="bi bi-plus-lg"></i> Thêm video</button>
             </div>
             <div class="aform-full" id="mediaOrderWrap" style="display:none;">
@@ -4249,7 +4250,7 @@ function productTypeLabel(t){ const c=getTypes().find(x=>x.key===t); return c?c.
 function productTypeIcon(t){ return ({webapp:'bi-lightning-charge-fill',ggsheet:'bi-file-earmark-spreadsheet-fill',skillai:'bi-stars',prompt:'bi-chat-square-text-fill'})[t] || (isAiType(t)?'bi-stars':'bi-box-seam'); }
 function badgeLabel(b){ const c=getBadges().find(x=>x.key===b); return c?c.label:''; }
 function productExtraBadge(b){ const n=badgeLabel(b); return n?`<div class="badge-ai">${n.toUpperCase()}</div>`:''; }
-function productVideoInfo(value){try{const u=new URL(String(value||'').trim());if(u.protocol!=='https:')return null;let id='';const h=u.hostname.toLowerCase();if(h==='youtu.be')id=u.pathname.split('/')[1];else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(h))id=u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1]||'';if(/^[A-Za-z0-9_-]{11}$/.test(id))return {kind:'youtube',id,short:u.pathname.startsWith('/shorts/')};if(/\.(mp4|webm|ogg)$/i.test(u.pathname))return {kind:'file',url:u.href};return null;}catch(e){return null;}}
+function productVideoInfo(value){try{const u=new URL(String(value||'').trim());if(u.protocol!=='https:')return null;let id='';const h=u.hostname.toLowerCase();if(h==='youtu.be')id=u.pathname.split('/')[1];else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(h))id=u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1]||'';if(/^[A-Za-z0-9_-]{11}$/.test(id))return {kind:'youtube',id,short:u.pathname.startsWith('/shorts/')};if(h==='drive.google.com'){const d=u.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]{10,})/)?.[1]||((u.pathname==='/open'||u.pathname==='/uc')?u.searchParams.get('id'):'');if(d&&/^[A-Za-z0-9_-]{10,}$/.test(d))return {kind:'drive',id:d};}if(/\.(mp4|webm|ogg)$/i.test(u.pathname))return {kind:'file',url:u.href};return null;}catch(e){return null;}}
 // mỗi dòng: "link | loại"
 function productVideoList(value){return String(value||'').split('\n').map(line=>{const i=line.indexOf('|');const [label,pos]=(i<0?'':line.slice(i+1)).split('|');return {url:(i<0?line:line.slice(0,i)).trim(),label:(label||'').trim()||'Demo',pos:parseInt(pos,10)||0};}).filter(v=>v.url);}
 const VIDEO_LABELS=['Demo','Hướng dẫn','Giới thiệu','Cài đặt'];
@@ -4259,7 +4260,7 @@ function addVideoRow(url='',label='',pos=0){
   const names=VIDEO_LABELS.includes(label)?VIDEO_LABELS:[label,...VIDEO_LABELS];
   const row=document.createElement('div'); row.className='pv-row'; row.dataset.pos=pos;
   row.style.cssText='display:flex;gap:8px;margin-bottom:8px;';
-  row.innerHTML=`<select class="pv-label" aria-label="Loại video" style="width:130px;flex-shrink:0;">${names.map(n=>`<option${n===label?' selected':''}>${escHtml(n)}</option>`).join('')}</select><input type="text" class="pv-url" aria-label="Link video" placeholder="https://youtube.com/..." value="${escHtml(url)}" style="flex:1;min-width:0;"><button type="button" class="abtn sm" aria-label="Xóa video này"><i class="bi bi-x-lg"></i></button>`;
+  row.innerHTML=`<select class="pv-label" aria-label="Loại video" style="width:130px;flex-shrink:0;">${names.map(n=>`<option${n===label?' selected':''}>${escHtml(n)}</option>`).join('')}</select><input type="text" class="pv-url" aria-label="Link video" placeholder="https://youtube.com/... hoặc link Google Drive" value="${escHtml(url)}" style="flex:1;min-width:0;"><button type="button" class="abtn sm" aria-label="Xóa video này"><i class="bi bi-x-lg"></i></button>`;
   row.querySelector('button').onclick=()=>{ row.remove(); if(!box.children.length) addVideoRow(); renderMediaOrder(); };
   row.onchange=()=>renderMediaOrder();
   box.appendChild(row);
@@ -4288,7 +4289,7 @@ function renderMediaOrder(){
   document.getElementById('mediaOrderWrap').style.display=items.length>1?'':'none';
   box.innerHTML=items.map((it,i)=>{
     const info=it.type==='video'?productVideoInfo(it.v.url):null;
-    const src=it.type==='img'?it.img.url:(info?.kind==='youtube'?`https://i.ytimg.com/vi/${info.id}/default.jpg`:'');
+    const src=it.type==='img'?it.img.url:(info?.kind==='youtube'?`https://i.ytimg.com/vi/${info.id}/default.jpg`:info?.kind==='drive'?`https://drive.google.com/thumbnail?id=${info.id}&sz=w160`:'');
     const name=it.type==='img'?'Ảnh':it.v.label;
     const arrow=(d,icon,off)=>`<button type="button" class="abtn sm" style="flex:1;justify-content:center;padding:4px 0;${off?'opacity:.3;':''}" ${off?'disabled':''} aria-label="${d<0?'Đưa lên trước':'Đưa ra sau'}" onclick="moveMedia(${i},${d})"><i class="bi bi-chevron-${icon}"></i></button>`;
     return `<div class="mo-item" style="width:92px;"><div style="position:relative;height:62px;border-radius:8px;overflow:hidden;border:2px solid ${it.type==='video'?'var(--gold)':'var(--border)'};background:var(--bg3);">${src?`<img src="${escHtml(src)}" alt="" style="width:100%;height:100%;object-fit:cover;">`:''}<span style="position:absolute;left:0;bottom:0;right:0;background:rgba(0,0,0,.75);color:#fff;font-size:10px;text-align:center;padding:1px 2px;">${i+1}. ${it.type==='video'?'▶ ':''}${escHtml(name)}</span></div><div style="display:flex;gap:4px;margin-top:4px;">${arrow(-1,'left',i===0)}${arrow(1,'right',i===items.length-1)}</div></div>`;
@@ -4305,8 +4306,8 @@ function moveMedia(i,d){
 }
 document.addEventListener('DOMContentLoaded',()=>setVideoRows(''));
 function productSafeImage(value){try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:'';}catch(e){return '';}}
-function productThumb(p){const v=productVideoInfo(productVideoList(p.video)[0]?.url),poster=productSafeImage(p.imgUrl||p.thumb||p.image),ph=`<div class="vd-thumb-fallback"><i class="bi ${productTypeIcon(p.type)}"></i><span>${escHtml(productTypeLabel(p.type))}</span></div>`;let html=ph;const cover=poster||(v?.kind==='youtube'?`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`:'');if(cover)html+=`<img class="vd-cover" loading="lazy" src="${escHtml(cover)}" alt="${escHtml(p.name)}" onerror="this.remove()">`;if(v)html+=`<button type="button" class="vd-play" aria-label="Xem video demo" onclick="event.stopPropagation();openProdNew('${escHtml(p.id)}')"><i class="bi bi-play-fill"></i> ${escHtml('Video '+productVideoList(p.video)[0].label.toLowerCase())}</button>`;return html;}
-function productVideoPlayer(value){const v=productVideoInfo(value);if(!v)return '<div class="vd-thumb-fallback">Video không được hỗ trợ.</div>';const auto=!VD.lite;if(v.kind==='file')return `<video controls playsinline ${auto?'autoplay loop':''} preload="metadata" src="${escHtml(v.url)}" style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML=\'<p>Không thể phát video. Hãy kiểm tra link.</p>\'"></video>`;return `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&playsinline=1&enablejsapi=1${auto?'&autoplay=1&loop=1&playlist='+v.id:''}" referrerpolicy="strict-origin-when-cross-origin" title="Video demo sản phẩm" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen style="width:100%;height:100%"></iframe>`;}
+function productThumb(p){const v=productVideoInfo(productVideoList(p.video)[0]?.url),poster=productSafeImage(p.imgUrl||p.thumb||p.image),ph=`<div class="vd-thumb-fallback"><i class="bi ${productTypeIcon(p.type)}"></i><span>${escHtml(productTypeLabel(p.type))}</span></div>`;let html=ph;const cover=poster||(v?.kind==='youtube'?`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`:v?.kind==='drive'?`https://drive.google.com/thumbnail?id=${v.id}&sz=w640`:'');if(cover)html+=`<img class="vd-cover" loading="lazy" src="${escHtml(cover)}" alt="${escHtml(p.name)}" onerror="this.remove()">`;if(v)html+=`<button type="button" class="vd-play" aria-label="Xem video demo" onclick="event.stopPropagation();openProdNew('${escHtml(p.id)}')"><i class="bi bi-play-fill"></i> ${escHtml('Video '+productVideoList(p.video)[0].label.toLowerCase())}</button>`;return html;}
+function productVideoPlayer(value){const v=productVideoInfo(value);if(!v)return '<div class="vd-thumb-fallback">Video không được hỗ trợ.</div>';const auto=!VD.lite;if(v.kind==='file')return `<video controls playsinline ${auto?'autoplay loop':''} preload="metadata" src="${escHtml(v.url)}" style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML=\'<p>Không thể phát video. Hãy kiểm tra link.</p>\'"></video>`;if(v.kind==='drive')return `<iframe src="https://drive.google.com/file/d/${v.id}/preview" title="Video demo sản phẩm" frameborder="0" allow="autoplay;fullscreen" allowfullscreen referrerpolicy="no-referrer" style="width:100%;height:100%"></iframe>`;return `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&playsinline=1&enablejsapi=1${auto?'&autoplay=1&loop=1&playlist='+v.id:''}" referrerpolicy="strict-origin-when-cross-origin" title="Video demo sản phẩm" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen style="width:100%;height:100%"></iframe>`;}
 // Mở sản phẩm là phát có tiếng; trình duyệt nào chặn thì phát không tiếng, khách bấm loa để bật
 function playWithSound(box){
   const v=box?.querySelector('video'); if(!v||VD.lite) return;
@@ -5825,7 +5826,7 @@ async function saveProduct(){
   if(!name){ showToast('Vui lòng nhập tên sản phẩm','error'); return; }
   const videoList=readVideoRows();
   const badVideo=videoList.findIndex(v=>!productVideoInfo(v.url));
-  if(badVideo>=0){showToast('Link video thứ '+(badVideo+1)+' chưa đúng. Dùng link YouTube hoặc URL HTTPS MP4/WebM.','error');return;}
+  if(badVideo>=0){showToast('Link video thứ '+(badVideo+1)+' chưa đúng. Dùng link YouTube, Google Drive hoặc URL HTTPS MP4/WebM.','error');return;}
   const videoValue=mergeMedia(videoList,_pendingImages).filter(m=>m.type==='video').map(m=>m.v.url+' | '+m.v.label+(m.v.pos?' | '+m.v.pos:'')).join('\n');
   const editId=parseInt(document.getElementById('pName').dataset.editId)||0;
   const richDesc=quillEditorInst?quillEditorInst.root.innerHTML:(document.getElementById('pDesc').value||'');
