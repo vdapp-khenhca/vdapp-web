@@ -3701,7 +3701,8 @@ function _prodFromRow(r){
     changelog:r.changelog||[], createdAt:r.created_at, updatedAt:r.updated_at,
     icon:r.icon||'📦', badge:r.badge||'', free:!!r.is_free,
     images:r.images||[], descRich:r.desc_rich||'', video:r.video||'',
-    promoPrice:r.promo_price==null?null:Number(r.promo_price), promoSlots:r.promo_slots||0, promoSince:r.promo_since||null, onePerAccount:!!r.one_per_account || !!r.is_free
+    promoPrice:r.promo_price==null?null:Number(r.promo_price), promoSlots:r.promo_slots||0, promoSince:r.promo_since||null, onePerAccount:!!r.one_per_account || !!r.is_free,
+    hidden:!!r.hidden
   };
 }
 function _prodToRow(p){
@@ -4467,7 +4468,7 @@ function renderProducts(){
           ${thumbHtml}
           <div class="badge-row">
             <div>${leftBadge}</div>
-            <div>${rightBadge}${pendingP?'<div class="badge-new" style="background:linear-gradient(90deg,#FFA500,#ffb733)"><i class="bi bi-hourglass-split"></i> Chờ duyệt</div>':''}</div>
+            <div>${rightBadge}${pendingP?'<div class="badge-new" style="background:linear-gradient(90deg,#FFA500,#ffb733)"><i class="bi bi-hourglass-split"></i> Chờ duyệt</div>':''}${p.hidden?'<div class="badge-new" style="background:#666;color:#fff"><i class="bi bi-eye-slash-fill"></i> Đang ẩn với khách</div>':''}</div>
           </div>
           ${ver?`<div class="pcard-vchip">${ver}</div>`:''}
         </div>
@@ -6020,16 +6021,26 @@ function renderAdminProds(){
   if(by) list.sort(by);
   tb.innerHTML=list.length ? list.map(({p,sold,rev},i)=>`<tr>
     <td style="color:var(--text2);">${i+1}</td>
-    <td>${escHtml(shortName(p.name))}</td>
+    <td>${escHtml(shortName(p.name))}${p.hidden?' <span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(150,150,150,.2);color:var(--text2);white-space:nowrap;"><i class="bi bi-eye-slash-fill"></i> Đang ẩn</span>':''}</td>
     <td><span class="${(isAiType(p.type)?'badge-ai':p.type==='webapp'?'badge-wb':'badge-gs')}">${escHtml(productTypeLabel(p.type))}</span></td>
     <td style="color:var(--gold);font-weight:600;white-space:nowrap;">${p.free?'Miễn phí':formatVND(p.price)}</td>
     <td>${sold}</td>
     <td style="white-space:nowrap;">${formatVND(rev)}</td>
     <td>${prodLinksHtml(p)}</td>
-    <td><div class="tact"><button onclick="editProd('${p.id}')"><i class="bi bi-pencil-fill"></i> Sửa</button><button class="del" onclick="deleteProd(${p.id})"><i class="bi bi-trash3-fill"></i> Xoá</button></div></td>
+    <td><div class="tact"><button onclick="toggleProdHidden('${p.id}')" title="${p.hidden?'Đang ẩn với khách, bấm để hiện lên web':'Đang hiện trên web, bấm để ẩn'}"><i class="bi ${p.hidden?'bi-eye-slash-fill':'bi-eye-fill'}"></i> ${p.hidden?'Hiện':'Ẩn'}</button><button onclick="editProd('${p.id}')"><i class="bi bi-pencil-fill"></i> Sửa</button><button class="del" onclick="deleteProd(${p.id})"><i class="bi bi-trash3-fill"></i> Xoá</button></div></td>
   </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text2);">Không có sản phẩm nào khớp bộ lọc.</td></tr>';
 }
 
+async function toggleProdHidden(id){
+  const p=PRODUCTS.find(x=>String(x.id)===String(id)); if(!p) return;
+  const hide=!p.hidden;
+  if(hide && !(await uiConfirm('Ẩn "'+shortName(p.name)+'" khỏi web?\nKhách sẽ không thấy và không mua được. Khách đã mua vẫn tải lại bình thường.'))) return;
+  const { error } = await sb.from('products').update({hidden:hide}).eq('id',id);
+  if(error){ showToast('Chưa đổi được trạng thái sản phẩm','error'); return; }
+  p.hidden=hide; try{ LS.set('products',PRODUCTS.map(x=>x.free?x:{...x,versionLinks:{}})); }catch(e){}
+  renderAdminProds(); renderProducts();
+  showToast(hide?'Đã ẩn sản phẩm khỏi web':'Đã hiện sản phẩm lên web','success');
+}
 function editProd(id){
   const p=PRODUCTS.find(x=>String(x.id)===String(id)); if(!p) return;
   // Chuyển view trước, sau đó fill form (tránh race condition với Quill init)
