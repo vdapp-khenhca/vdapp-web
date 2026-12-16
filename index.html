@@ -2049,10 +2049,10 @@ footer{display:block !important;}
 
 <!-- BONG BÓNG LIÊN HỆ: Đặt Training Skill + Zalo -->
 <div id="fabBox">
-  <a class="fab-row" id="trainFloatBtn" href="https://zalo.me/0946770648" target="_blank" rel="noopener" aria-label="Liên hệ đặt Training Skill theo yêu cầu">
-    <span class="fab-label">Đặt Training Skill theo yêu cầu</span>
-    <span class="fab-round fab-train"><i class="bi bi-mortarboard-fill"></i></span>
-  </a>
+  <div class="fab-row">
+    <span class="fab-hint fab-hint-train" aria-hidden="true">Đặt Training Skill theo yêu cầu</span>
+    <a class="fab-round fab-train" id="trainFloatBtn" href="https://zalo.me/0946770648" target="_blank" rel="noopener" title="Đặt Training Skill theo yêu cầu" aria-label="Liên hệ đặt Training Skill theo yêu cầu"><i class="bi bi-mortarboard-fill"></i></a>
+  </div>
   <div class="fab-row">
     <span class="fab-hint" aria-hidden="true">Bạn cần hỗ trợ liên hệ mình nhé</span>
     <a class="fab-round fab-zalo" id="zaloFloatBtn" href="https://zalo.me/0946770648" target="_blank" rel="noopener" title="Chat Zalo với VDAPP" aria-label="Chat Zalo với VDAPP">
@@ -2061,18 +2061,23 @@ footer{display:block !important;}
   </div>
 </div>
 <style>
+body:has(#adminPanel.open) #fabBox{display:none!important;}
 #fabBox{position:fixed;right:22px;bottom:22px;z-index:9990;display:flex;flex-direction:column;align-items:flex-end;gap:14px;pointer-events:none;}
 #fabBox .fab-row{display:flex;align-items:center;gap:10px;text-decoration:none;pointer-events:none;}
 #fabBox .fab-round{pointer-events:auto;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .2s;flex-shrink:0;}
 #fabBox .fab-round:hover{transform:scale(1.08);}
 #fabBox .fab-zalo{background:#0068FF;box-shadow:0 6px 24px rgba(0,104,255,.45);animation:zaloPulse 2.2s ease-in-out infinite;}
-#fabBox .fab-train{width:50px;height:50px;background:linear-gradient(135deg,#E8C56A,#C9962A);color:#1a1405;font-size:22px;box-shadow:0 6px 20px rgba(201,150,42,.45);margin-right:4px;}
-#fabBox .fab-label{pointer-events:auto;background:rgba(20,20,22,.92);color:#fff;border:1px solid rgba(232,197,106,.55);font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35);}
+#fabBox .fab-train{background:linear-gradient(135deg,#E8C56A,#C9962A);color:#1a1405;font-size:26px;box-shadow:0 6px 24px rgba(201,150,42,.5);animation:trainPulse 2.2s ease-in-out infinite;}
 #fabBox .fab-hint{position:relative;background:#fff;color:#0a3d91;font-size:12.5px;font-weight:700;padding:9px 14px;border-radius:14px;white-space:nowrap;box-shadow:0 4px 18px rgba(0,104,255,.35);opacity:0;transform-origin:right center;animation:zaloHint 7s ease-in-out infinite;pointer-events:none;}
+#fabBox .fab-hint-train{color:#7a5200;box-shadow:0 4px 18px rgba(201,150,42,.4);animation-delay:-3.5s;}
 #fabBox .fab-hint::after{content:"";position:absolute;right:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#fff;transform:rotate(45deg);border-radius:2px;}
 @keyframes zaloPulse{
   0%,100%{box-shadow:0 6px 24px rgba(0,104,255,.45),0 0 0 0 rgba(0,104,255,.5);}
   50%{box-shadow:0 6px 24px rgba(0,104,255,.45),0 0 0 12px rgba(0,104,255,0);}
+}
+@keyframes trainPulse{
+  0%,100%{box-shadow:0 6px 24px rgba(201,150,42,.5),0 0 0 0 rgba(232,197,106,.55);}
+  50%{box-shadow:0 6px 24px rgba(201,150,42,.5),0 0 0 12px rgba(232,197,106,0);}
 }
 @keyframes zaloHint{
   0%{opacity:0;transform:translateX(10px) scale(.92);}
@@ -2083,10 +2088,10 @@ footer{display:block !important;}
 }
 @media(max-width:600px){
   #fabBox{right:12px;bottom:88px;gap:12px;}
-  #fabBox .fab-round{width:52px;height:52px;} #fabBox .fab-train{width:46px;height:46px;font-size:20px;margin-right:3px;}
-  #fabBox .fab-label,#fabBox .fab-hint{font-size:12px;padding:7px 12px;}
+  #fabBox .fab-round{width:52px;height:52px;} #fabBox .fab-train{font-size:23px;}
+  #fabBox .fab-hint{font-size:12px;padding:7px 12px;}
 }
-@media(prefers-reduced-motion:reduce){#fabBox .fab-zalo{animation:none;}#fabBox .fab-hint{animation:none;opacity:1;}}
+@media(prefers-reduced-motion:reduce){#fabBox .fab-zalo,#fabBox .fab-train{animation:none;}#fabBox .fab-hint{animation:none;opacity:1;}}
 </style>
 
 <!-- NAV -->
@@ -7130,7 +7135,7 @@ function renderCategories(){
   const free=document.getElementById('fbFree');
   if(free){
     document.querySelectorAll('.fb[data-type]').forEach(b=>b.remove());
-    types.forEach(t=>{
+    [...types].sort((a,b)=>(b.drive?1:0)-(a.drive?1:0)).forEach(t=>{
       const b=document.createElement('button');
       b.className='fb'+(pFilter===t.key?' active':''); b.dataset.type='1'; b.dataset.filter=t.key;
       b.innerHTML=`<i class="bi ${productTypeIcon(t.key)}"></i> ${t.label}`;
