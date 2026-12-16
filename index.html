@@ -3158,6 +3158,7 @@ footer{display:block !important;}
           <label>Trạng thái đơn<select id="ordStatus" onchange="admFilterChange('ord')">
             <option value="">Tất cả</option><option value="pending">Chờ duyệt</option><option value="approved">Đã duyệt</option><option value="rejected">Từ chối</option><option value="expired">Hết hạn</option><option value="cancelled">Đã huỷ</option></select></label>
           <label>Loại đơn<select id="ordPay" onchange="admFilterChange('ord')"><option value="">Tất cả</option><option value="paid">Có phí</option><option value="free">Miễn phí</option></select></label>
+          <label>Khách hàng<select id="ordRepeat" onchange="admFilterChange('ord')"><option value="">Tất cả</option><option value="repeat">Khách mua lại (từ 2 đơn đã thanh toán)</option><option value="new">Khách mua lần đầu</option></select></label>
           <label>Link tải<select id="ordLink" onchange="admFilterChange('ord')">
             <option value="">Tất cả</option><option value="has">Đã trả link</option><option value="sent">Đã gửi email link</option><option value="none">Chưa trả link</option></select></label>
           <button class="abtn" onclick="admResetFilter('ord')"><i class="bi bi-x-lg"></i> Xoá lọc</button>
@@ -5665,7 +5666,24 @@ function admRange(p){
   }
   return [null,null];
 }
+// Nhận ra một khách qua email hoặc số điện thoại (cùng email hoặc cùng SĐT là cùng một người)
+let _REP={key:'',cnt:null,root:null};
+function buyerStats(){
+  const key=ORDERS.length+':'+ORDERS.filter(o=>o.status==='approved').length;
+  if(_REP.key===key) return _REP;
+  const par=new Map(); const find=x=>{ while(par.get(x)!==x){ par.set(x,par.get(par.get(x))); x=par.get(x); } return x; };
+  const add=x=>{ if(!par.has(x)) par.set(x,x); return x; };
+  const nodes=o=>{ const n=[]; const e=String(o.email||'').trim().toLowerCase(), d=String(o.phone||'').replace(/\D/g,'');
+    if(e) n.push('e:'+e); if(d.length>=9) n.push('p:'+d); return n; };
+  ORDERS.forEach(o=>{ const n=nodes(o); n.forEach(add); for(let i=1;i<n.length;i++){ const a=find(n[0]), b=find(n[i]); if(a!==b) par.set(b,a); } });
+  const root=new Map(), cnt=new Map();
+  ORDERS.forEach(o=>{ const n=nodes(o); if(!n.length) return; const r=find(n[0]); root.set(String(o.id),r);
+    if(o.status==='approved' && Number(o.price)>0) cnt.set(r,(cnt.get(r)||0)+1); });
+  _REP={key,cnt,root}; return _REP;
+}
+function buyerPaidCount(o){ const b=buyerStats(), r=b.root.get(String(o.id)); return r?(b.cnt.get(r)||0):0; }
 function admFilterOrders(p){
+  const rep = admVal(p+'Repeat');
   const [from,to] = admRange(p);
   const prod = admVal(p+'Product'), st = admVal(p+'Status'), link = admVal(p+'Link'), pay = admVal(p+'Pay');
   const q = admVal(p+'Buyer').trim().toLowerCase();
@@ -5676,6 +5694,7 @@ function admFilterOrders(p){
     if(prod && String(o.productId||o.name)!==prod) return false;
     if(st && o.status!==st) return false;
     if(pay && (pay==='paid') !== (Number(o.price)>0)) return false;
+    if(rep && (rep==='repeat') !== (buyerPaidCount(o)>=2)) return false;
     const has = o.status==='approved' && !!o.downloadUrl;
     if(link==='has' && !has) return false;
     if(link==='sent' && !(has && o.linkSentAt)) return false;
@@ -5755,7 +5774,8 @@ function linkStateHtml(o){
     ${u&&!isAcct()?`<a href="${escHtml(u)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--gold);">Mở link</a>`:''}`;
 }
 function buyerHtml(o){
-  return `<div style="font-weight:600;">${escHtml(o.buyer||'—')}</div><div class="asub">${escHtml(o.phone||'')}</div><div class="asub">${escHtml(o.email||'')}</div>`;
+  const n=buyerPaidCount(o), badge=n>=2?`<span style="display:inline-block;margin-left:6px;font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(46,158,126,.15);color:#2E9E7E;white-space:nowrap;">Mua lại · ${n} đơn</span>`:'';
+  return `<div style="font-weight:600;">${escHtml(o.buyer||'—')}${badge}</div><div class="asub">${escHtml(o.phone||'')}</div><div class="asub">${escHtml(o.email||'')}</div>`;
 }
 function emptyRow(cols){ return `<tr><td colspan="${cols}" style="text-align:center;padding:28px;color:var(--text2);">${ORDERS.length?'Không có đơn nào khớp bộ lọc.':'Chưa có đơn hàng nào.'}</td></tr>`; }
 
