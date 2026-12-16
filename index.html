@@ -3628,7 +3628,7 @@ function _prodFromRow(r){
     changelog:r.changelog||[], createdAt:r.created_at, updatedAt:r.updated_at,
     icon:r.icon||'📦', badge:r.badge||'', free:!!r.is_free,
     images:r.images||[], descRich:r.desc_rich||'', video:r.video||'',
-    promoPrice:r.promo_price==null?null:Number(r.promo_price), promoSlots:r.promo_slots||0, promoSince:r.promo_since||null, onePerAccount:!!r.one_per_account
+    promoPrice:r.promo_price==null?null:Number(r.promo_price), promoSlots:r.promo_slots||0, promoSince:r.promo_since||null, onePerAccount:!!r.one_per_account || !!r.is_free
   };
 }
 function _prodToRow(p){
