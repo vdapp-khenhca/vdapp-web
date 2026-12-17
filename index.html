@@ -3551,6 +3551,7 @@ body:has(#adminPanel.open) #fabBox{display:none!important;}
         <div class="pay-field full" style="margin-bottom:14px;">
           <label style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text2);display:block;margin-bottom:6px;"><i class="bi bi-envelope-fill"></i> Gmail kích hoạt <span style="color:#e84040;">*</span></label>
           <input id="pBuyerEmail" placeholder="Nhập email của bạn" type="email" oninput="updateEmailNotice()">
+          <div id="pEmailHint" style="font-size:11.5px;color:var(--text3);margin-top:5px;line-height:1.5;">Nhập đúng <b>Gmail</b> bạn dùng để mở Google Drive: hệ thống sẽ tự cấp quyền tải cho email này.</div>
           <div id="emailNotice" style="display:none;margin-top:8px;padding:10px 13px;background:var(--gold-pale);border:1.5px solid var(--border-gold);border-radius:9px;font-size:12.5px;color:var(--gold);font-weight:600;line-height:1.6;">
             <i class="bi bi-info-circle-fill"></i> Sản phẩm sẽ gửi về: <strong id="emailNoticeVal"></strong>
           </div>
@@ -3726,7 +3727,8 @@ function _orderFromRow(r){
     buyer:r.buyer, phone:r.phone, email:r.email, _userId:r.user_id, productId:r.product_id,
     note:r.note, status:r.status, createdAt:r.created_at, downloadUrl:r.download_url,
     versionLinks:r.version_links||{}, orderCode:r.order_code||'', linkSentAt:r.link_sent_at||null,
-    voucherCode:r.voucher_code||'', discount:Number(r.discount)||0
+    voucherCode:r.voucher_code||'', discount:Number(r.discount)||0,
+    driveAccess:r.drive_access||'', driveError:r.drive_access_error||''
   };
 }
 function _orderToRow(o){
@@ -5337,6 +5339,7 @@ function voucherReset(){
   document.getElementById('pVoucherBtn').disabled=false;
   const prod=PAY.type==='product' ? PRODUCTS.find(x=>String(x.id)===String(PAY.productId)) : null;
   box.style.display = (prod && !prod.free && PAY._base>0) ? '' : 'none';
+  const eh=document.getElementById('pEmailHint'); if(eh) eh.style.display = (PAY.type==='product' && !(prod&&prod.free)) ? '' : 'none';
 }
 function voucherMsg(html,ok){
   const m=document.getElementById('pVoucherMsg'); m.style.display=''; m.style.color=ok?'#2E9E7E':'#e84040'; m.innerHTML=html;
@@ -6266,10 +6269,29 @@ function renderAdminOrders(){
             <button class="abtn sm no" onclick="rejectOrder('${id}')"><i class="bi bi-x-circle-fill"></i>Từ chối</button>`:''}
           ${!isAcct()&&(o.status==='expired'||o.status==='cancelled')?`<button class="abtn sm ok" onclick="approveOrder('${id}')" title="Khách đã chuyển khoản muộn"><i class="bi bi-check-circle-fill"></i>Duyệt</button>`:''}
           ${!isAcct()&&o.status==='approved'?`<button class="abtn sm" onclick="resendLink('${id}')" ${o.downloadUrl&&o.email?'':'disabled'}><i class="bi bi-envelope-fill"></i>${o.linkSentAt?'Gửi lại':'Gửi email link'}</button>`:''}
+          ${!isAcct()&&o.status==='approved'&&o.type!=='plan'&&o.email?`<button class="abtn sm" onclick="driveGrantOrder('${id}',this)" title="${o.driveAccess==='granted'?'Đã cấp quyền Drive cho email khách. Bấm để cấp lại':o.driveAccess==='failed'?escHtml('Lần trước lỗi: '+(o.driveError||'')):'Thêm email khách vào quyền xem Google Drive'}"><i class="bi bi-google"></i>${o.driveAccess==='granted'?'Cấp lại Drive':'Cấp quyền Drive'}</button>`:''}
+          ${o.status==='approved'&&o.driveAccess?`<span style="font-size:11px;font-weight:600;color:${o.driveAccess==='granted'?'#2E9E7E':'#e84040'};align-self:center;">${o.driveAccess==='granted'?'Drive ✓':'Drive lỗi'}</span>`:''}
         </div>
       </td>
     </tr>`;
   }).join('');
+}
+// cấp quyền xem Google Drive cho email khách (qua Apps Script của chủ shop); trả {ok,status,error}
+async function driveGrant(id){
+  try{
+    const r=await fetch(FN_URL+'drive-grant',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({orderId:Number(id)})});
+    return await r.json();
+  }catch(e){ return {ok:false,status:'failed',error:'Không kết nối được máy chủ'}; }
+}
+async function driveGrantOrder(id,btn){
+  const o=ORDERS.find(x=>String(x.id)===String(id)); if(!o) return;
+  if(btn) btn.disabled=true;
+  const g=await driveGrant(id);
+  if(btn) btn.disabled=false;
+  if(g.ok){ o.driveAccess='granted'; o.driveError=''; showToast('Đã cấp quyền Drive cho '+o.email,'success'); }
+  else if(g.status==='not_configured'){ showToast('Chưa cài Apps Script cấp quyền Drive (xem hướng dẫn)','info'); }
+  else { o.driveAccess='failed'; o.driveError=g.error||''; showToast('Chưa cấp được quyền Drive: '+(g.error||'lỗi'),'error'); }
+  renderAdminOrders();
 }
 async function resendLink(id){
   const o=ORDERS.find(x=>String(x.id)===String(id)); if(!o) return;
@@ -6307,6 +6329,11 @@ async function approveOrder(id){
   }
   renderAdminOrders(); renderAdminDash(); refreshPendingBadge();
   showToast('✅ Đã duyệt đơn #'+String(id).slice(-6),'success');
+  if(o.type!=='plan' && o.email){
+    const g=await driveGrant(id);
+    if(g.ok){ o.driveAccess='granted'; showToast('Đã tự cấp quyền Drive cho '+o.email,'success'); renderAdminOrders(); }
+    else if(g.status==='failed'){ o.driveAccess='failed'; o.driveError=g.error||''; showToast('Chưa cấp được quyền Drive: '+(g.error||'lỗi')+'. Bấm "Cấp quyền Drive" ở đơn để thử lại.','error'); renderAdminOrders(); }
+  }
   sendApprovalEmailToCustomer(o);
 }
 
@@ -7513,6 +7540,7 @@ function _deliveryHtml(o, url, free){
             style="display:inline-flex;align-items:center;gap:8px;margin:20px 0 6px;padding:15px 34px;background:linear-gradient(135deg,#2E9E7E,#3AAE8D);border-radius:980px;color:#fff;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 4px 20px rgba(46,158,126,.4);">
             <i class="bi bi-cloud-arrow-down-fill"></i> Tải xuống ngay</a>`
         : `<div style="color:var(--text2);font-size:13px;margin:18px 0 6px;">Link tải đang được chuẩn bị, vui lòng đợi hoặc liên hệ Zalo hỗ trợ.</div>`}
+      ${(!free&&o.driveAccess==='granted'&&o.email)?`<div style="font-size:12.5px;color:#2E9E7E;margin:2px 0 6px;"><i class="bi bi-check-circle-fill"></i> Đã cấp quyền truy cập cho <b>${escHtml(o.email)}</b>. Hãy đăng nhập đúng tài khoản Google này khi mở link.</div>`:''}
       ${o.email?`<div style="font-size:12px;color:var(--text3);margin-bottom:16px;">${free?'Tài khoản':'Link tải cũng đã gửi về'}: <b>${escHtml(o.email)}</b></div>`:''}
     </div>
     <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:10px 16px;text-align:left;">
@@ -8131,7 +8159,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 });
 
 // Kế toán chỉ xem: chặn mọi thao tác ghi ở giao diện (máy chủ cũng từ chối)
-['approveOrder','rejectOrder','setDownloadUrl','resendLink','setUserMember','setUserExpiry','saveAccount','deleteAcc','setUserRole',
+['approveOrder','rejectOrder','setDownloadUrl','resendLink','driveGrantOrder','setUserMember','setUserExpiry','saveAccount','deleteAcc','setUserRole',
  'saveProduct','deleteProd','editProd','saveProfile','saveSettings','saveProducts','saveAccounts','saveProductLinks','poSave','poMove','poReset',
  'saveBankSettings','saveDriveSettings','saveLogoSetting','savePromos','uploadPromoImg','addPromoFromImages','addPromoItem','saveLibrary','removeLibrary','addLibraryFiles'
 ].forEach(n=>{ const f=window[n]; if(typeof f!=='function') return;
