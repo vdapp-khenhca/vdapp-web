@@ -201,8 +201,8 @@ nav {
   gap: 16px;
   padding: 0 4vw;
   background: var(--nav-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
   transition: background .3s, border .3s;
 }
@@ -7653,7 +7653,8 @@ function startAdminGhostPoll(){ /* handled by SyncEngine */ }
     [176, 230, 190],  // sage
     [150, 205, 215]   // aqua
   ];
-  const COUNT = 170;   // số lượng chấm (tăng nhiều hơn)
+  const COUNT = window.innerWidth<700 ? 45 : 90;   // giảm số chấm cho web nhẹ (điện thoại ít hơn nữa)
+  let _last = 0;
   let dots = [];
   let hidden = false;
   document.addEventListener('visibilitychange',()=>{ hidden = document.hidden; });
@@ -7679,8 +7680,10 @@ function startAdminGhostPoll(){ /* handled by SyncEngine */ }
 
   function init(){ dots=[]; for(let i=0;i<COUNT;i++) dots.push(new Dot()); }
 
-  function draw(){
+  function draw(ts){
     if(hidden){ requestAnimationFrame(draw); return; }
+    if(ts && ts-_last < 33){ requestAnimationFrame(draw); return; }   // tối đa ~30 khung hình/giây
+    _last = ts||0;
     ctx.clearRect(0,0,W,H);
     const t = Date.now()/1000;
     dots.forEach(d=>{
@@ -7701,7 +7704,7 @@ function startAdminGhostPoll(){ /* handled by SyncEngine */ }
   }
 
   window.addEventListener('resize',()=>{ resize(); init(); });
-  resize(); init(); draw();
+  resize(); init(); requestAnimationFrame(draw);
 })();
 
 // ═══ COMET DUST TRAIL — TỐI ƯU (arc đơn, không radialGradient) ═══
@@ -7726,8 +7729,11 @@ function startAdminGhostPoll(){ /* handled by SyncEngine */ }
     [80,180,255],[150,230,255],[200,240,255],
   ];
 
+  const TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;   // điện thoại: không bụi theo ngón tay
+  let running = false;
   function spawnDust(x,y,vx,vy){
-    if(particles.length >= MAX_P) return;
+    if(TOUCH || particles.length >= MAX_P) return;
+    if(!running){ running = true; requestAnimationFrame(draw); }
     const c = BLUES[Math.floor(Math.random()*BLUES.length)];
     particles.push({
       x,y,
@@ -7774,6 +7780,7 @@ function startAdminGhostPoll(){ /* handled by SyncEngine */ }
   function draw(){
     if(hidden){ requestAnimationFrame(draw); return; }
     ctx.clearRect(0,0,W,H);
+    if(!particles.length){ running = false; return; }   // hết bụi thì nghỉ, không vẽ vô ích
 
     for(let i=particles.length-1;i>=0;i--){
       const p=particles[i];
@@ -7808,7 +7815,6 @@ function startAdminGhostPoll(){ /* handled by SyncEngine */ }
     ctx.globalAlpha=1;
     requestAnimationFrame(draw);
   }
-  draw();
 })();
 
 
