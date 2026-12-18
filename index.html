@@ -2099,7 +2099,7 @@ body:has(#adminPanel.open) #fabBox{display:none!important;}
 <!-- NAV -->
 <nav>
   <a href="#" class="logo">
-    <img src="https://lh3.googleusercontent.com/d/1XNTWMdoWg1fNQ4JsjfmpEaGHxMpBcGEw" alt="VDAPP Logo" class="logo-img" onerror="this.style.display='none';">
+    <img data-brand-logo src="https://lh3.googleusercontent.com/d/1XNTWMdoWg1fNQ4JsjfmpEaGHxMpBcGEw" alt="VDAPP Logo" class="logo-img" onerror="this.style.display='none';">
     <div class="logo-stack">
       <div class="logo-wordmark">
         <span class="lw-vd">VD</span><span class="lw-app">APP</span><span class="lw-dot">.</span>
@@ -2136,7 +2136,7 @@ body:has(#adminPanel.open) #fabBox{display:none!important;}
   <div class="login-box">
     <button class="login-close" onclick="closeLogin()" aria-label="Đóng đăng nhập"><i class="bi bi-x-lg"></i></button>
     <div class="login-logo">
-      <img src="https://lh3.googleusercontent.com/d/1XNTWMdoWg1fNQ4JsjfmpEaGHxMpBcGEw" alt="VDAPP" style="height:52px;width:auto;object-fit:contain;margin:0 auto 14px;display:block;border-radius:10px;" onerror="this.style.display='none';">
+      <img data-brand-logo src="https://lh3.googleusercontent.com/d/1XNTWMdoWg1fNQ4JsjfmpEaGHxMpBcGEw" alt="VDAPP" style="height:52px;width:auto;object-fit:contain;margin:0 auto 14px;display:block;border-radius:10px;" onerror="this.style.display='none';">
       <h2>VDAPP</h2>
       <p>Đăng nhập để xem đơn hàng đã mua</p>
     </div>
@@ -2851,7 +2851,7 @@ body:has(#adminPanel.open) #fabBox{display:none!important;}
     <!-- Brand col -->
     <div>
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
-        <img src="https://lh3.googleusercontent.com/d/1XNTWMdoWg1fNQ4JsjfmpEaGHxMpBcGEw" alt="VDAPP Logo"
+        <img data-brand-logo src="https://lh3.googleusercontent.com/d/1XNTWMdoWg1fNQ4JsjfmpEaGHxMpBcGEw" alt="VDAPP Logo"
           class="footer-logo-img"
           style="height:64px;width:auto;border-radius:10px;
                  filter:brightness(0) invert(1) drop-shadow(0 2px 10px rgba(212,175,106,0.45));
@@ -2961,7 +2961,7 @@ body:has(#adminPanel.open) #fabBox{display:none!important;}
 <!-- ADMIN PANEL -->
 <div class="admin-panel" id="adminPanel">
   <div class="admin-sidebar">
-    <div class="admin-logo"><img src="https://lh3.googleusercontent.com/d/1XNTWMdoWg1fNQ4JsjfmpEaGHxMpBcGEw" style="height:28px;width:auto;object-fit:contain;border-radius:6px;" onerror="this.style.display='none'"> VDAPP Admin</div>
+    <div class="admin-logo"><img data-brand-logo src="https://lh3.googleusercontent.com/d/1XNTWMdoWg1fNQ4JsjfmpEaGHxMpBcGEw" style="height:28px;width:auto;object-fit:contain;border-radius:6px;" onerror="this.style.display='none'"> VDAPP Admin</div>
     <div style="padding:8px 10px;border-bottom:1px solid var(--border);">
       <button onclick="document.getElementById('adminPanel').classList.remove('open');document.body.style.overflow='';"
         style="width:100%;padding:8px 12px;border-radius:9px;background:var(--gold-pale);border:1px solid var(--border-gold);color:var(--gold);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:7px;transition:all .2s;"
@@ -3432,7 +3432,11 @@ body:has(#adminPanel.open) #fabBox{display:none!important;}
             <div class="aform-full">
               <label>URL logo (lh3.googleusercontent.com/d/...) — dùng làm favicon trình duyệt</label>
               <input type="text" id="logoUrl" placeholder="https://lh3.googleusercontent.com/d/..." value="">
-              <div style="font-size:11px;color:var(--text3);margin-top:4px;">Upload logo lên Drive → lấy link lh3 → dán vào đây</div>
+              <div style="font-size:11px;color:var(--text3);margin-top:4px;">Hoặc bấm nút dưới để tải ảnh logo (PNG nền trong) lên kho Supabase: nhanh hơn Drive, hiện ổn định trên điện thoại.</div>
+              <div style="margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <label class="btn-asave" style="cursor:pointer;margin:0;"><i class="bi bi-cloud-arrow-up-fill"></i> Tải logo lên<input type="file" accept="image/png,image/webp,image/jpeg" style="display:none" onchange="uploadLogoFile(this)"></label>
+                <img id="logoPrev" alt="" style="height:44px;width:auto;max-width:120px;object-fit:contain;background:#222;border-radius:8px;padding:4px;display:none;">
+              </div>
             </div>
           </div>
           <div class="aform-actions">
@@ -4070,11 +4074,8 @@ async function loadData(){
   renderCategories();
   try{ PROMOS = (typeof SETTINGS.promos==='string') ? JSON.parse(SETTINGS.promos) : (SETTINGS.promos||[]); }catch(e){ PROMOS=[]; }
   renderPromoSlider();
-  // Update favicon from settings
-  if(SETTINGS.logoUrl){
-    const fav=document.getElementById('faviconEl');
-    if(fav) fav.href=SETTINGS.logoUrl;
-  }
+  // Logo + favicon từ Cài đặt
+  applyBrandLogo();
 }
 // Sau khi đăng nhập / đăng xuất: tải lại đúng phần dữ liệu mình được xem
 async function refreshAfterAuth(){ await loadData(); renderProducts(); }
@@ -6477,7 +6478,7 @@ function loadSettingsToForm(){
   const bnote=document.getElementById('bankNote'); if(bnote) bnote.value=SETTINGS.bankNote||'';
   const df=document.getElementById('driveFolder'); if(df) df.value=SETTINGS.driveFolder||'';
   const qr=document.getElementById('qrDriveLink'); if(qr){ qr.value=SETTINGS.qrUrl||''; previewQR(qr.value); }
-  const lu=document.getElementById('logoUrl'); if(lu) lu.value=SETTINGS.logoUrl||'';
+  const lu=document.getElementById('logoUrl'); if(lu) lu.value=SETTINGS.logoUrl||''; const lp=document.getElementById('logoPrev'); if(lp&&SETTINGS.logoUrl){ lp.src=SETTINGS.logoUrl; lp.style.display=''; }
   const _pf = {prName:'prName', prPhone:'prPhone', prFb:'prFb', prYt:'prYt', prZalo:'prZalo', prSite:'prSite', prAddr:'prAddr', prEmail:'prEmail', taxCode:'prTax', workHours:'prHours'};
   Object.keys(_pf).forEach(k=>{ const el=document.getElementById(_pf[k]); if(el && SETTINGS[k]!==undefined) el.value=SETTINGS[k]; });
   // Load promos
@@ -6554,11 +6555,36 @@ function savePromos(){
   showToast('✅ Đã lưu slideshow','success');
 }
 
+// Tải logo lên Supabase (PNG giữ nền trong, thu về cao tối đa 256px) rồi lưu làm logo web
+async function uploadLogoFile(inp){
+  const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
+  try{
+    showToast('Đang tải logo...','info');
+    const img=await new Promise((ok,no)=>{const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=URL.createObjectURL(f);});
+    const k=Math.min(1,256/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const res=await fetch(FN_URL+'upload-image?folder=brand',{method:'POST',headers:authHeaders({'Content-Type':'image/png'}),body:blob});
+    const j=await res.json().catch(()=>({}));
+    if(!res.ok||!j.url) throw new Error(j.error||res.status);
+    document.getElementById('logoUrl').value=j.url;
+    saveLogoSetting();
+    const pv=document.getElementById('logoPrev'); if(pv){ pv.src=j.url; pv.style.display=''; }
+  }catch(e){ showToast('Tải logo thất bại: '+(e.message||e),'error'); }
+}
+// Dùng logo trong Cài đặt (kho Supabase) cho đầu trang, chân trang, đăng nhập, admin, favicon
+function applyBrandLogo(){
+  const u=SETTINGS&&SETTINGS.logoUrl; if(!u||!/^https?:\/\//.test(u)) return;
+  document.querySelectorAll('img[data-brand-logo]').forEach(i=>{ if(i.getAttribute('src')!==u){ i.style.display=''; i.src=u; } });
+  const fav=document.getElementById('faviconEl'); if(fav) fav.href=u;
+}
 function saveLogoSetting(){
   const url=document.getElementById('logoUrl')?.value.trim()||'';
   SETTINGS.logoUrl=url;
   saveSettings();
   if(url){ const fav=document.getElementById('faviconEl'); if(fav) fav.href=url; }
+  applyBrandLogo();
   showToast('✅ Đã lưu logo','success');
 }
 
