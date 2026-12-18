@@ -8602,11 +8602,11 @@ window.addEventListener('DOMContentLoaded',()=>{
     var pretty=phone.replace(/^(\d{4})(\d{3})(\d{3})$/,'$1 $2 $3');
     var h='<button id="bioX" type="button" aria-label="Đóng" onclick="bioClose()"><i class="bi bi-x-lg"></i></button>'+
       '<div id="bioLogo"><img src="https://lh3.googleusercontent.com/d/1XNTWMdoWg1fNQ4JsjfmpEaGHxMpBcGEw" alt="VDAPP" onerror="this.style.display=\'none\'"></div>'+
-      '<div class="bio-name">HỘ KINH DOANH<br>VINA DIGITAL APPLICATION</div>'+
+      '<div class="bio-name">VINA DIGITAL APPLICATION</div>'+
       '<div class="bio-tag">VDAPP · Giải pháp số &amp; AI</div>'+
       '<div class="bio-sub">Website bán Webapp · Google Sheets · Skill AI · Prompt AI</div>'+
       '<div class="bio-list">'+
-        row('bi-person-badge-fill','Chủ hộ',esc(S.prName||'Nguyễn Văn Đảm'))+
+        row('bi-person-badge-fill','Người đại diện',esc(S.prName||'Nguyễn Văn Đảm'))+
         (tax?row('bi-file-earmark-text-fill','Mã số thuế',esc(tax),tax):'')+
         row('bi-credit-card-2-front-fill','Tài khoản ngân hàng duy nhất',esc(acc)+'<div style="font-size:11.5px;font-weight:600;color:#a9a397;margin-top:2px;">'+esc(bank)+' · '+esc(owner)+'</div>',acc)+
         row('bi-telephone-fill','Zalo / SĐT','<a href="tel:'+esc(phone)+'">'+esc(pretty)+'</a>',phone)+
