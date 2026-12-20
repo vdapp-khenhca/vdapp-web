@@ -4289,6 +4289,7 @@ function renderNavUser(){
           </div>
           <button class="ud-item" onclick="openMyProds()"><i class="bi bi-collection-fill"></i> Sản phẩm của tôi</button>
           ${isStaffRole()?'<button class="ud-item" onclick="hideUserDropdown();openAdmin()"><i class="bi bi-speedometer2"></i> '+(isAcct()?'Trang kế toán (chỉ xem)':'Trang quản trị')+'</button>':''}
+          ${(!isStaffRole() && currentUser.role!=='admin')?'<button class="ud-item" onclick="openAcct(\'pw\')"><i class="bi bi-key-fill"></i> Đổi mật khẩu</button><button class="ud-item" onclick="openAcct(\'del\')"><i class="bi bi-person-x-fill"></i> Xóa tài khoản</button>':''}
           <button class="ud-item danger" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Đăng xuất</button>
         </div>
       </div>`;
@@ -8719,6 +8720,80 @@ window.addEventListener('DOMContentLoaded',()=>{
       bioOpen();
     },900);
   });
+})();
+</script>
+
+<style>
+#acctOv{position:fixed;inset:0;z-index:100002;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#acctOv.open{display:flex}
+#acctCard{position:relative;width:100%;max-width:420px;max-height:calc(100vh - 32px);overflow:auto;background:var(--surface,#17181a);border:1px solid var(--border-gold,rgba(212,175,106,.35));border-radius:18px;padding:24px 22px;color:var(--text,#F5F1E8)}
+#acctCard h3{margin:0 0 4px;font-size:18px;font-weight:800}
+#acctCard .ac-sub{font-size:12.5px;color:var(--text2,#a9a397);margin-bottom:14px;line-height:1.6}
+#acctCard label{display:block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3,#8d887d);margin:12px 0 5px}
+#acctCard input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--border,rgba(255,255,255,.12));background:var(--bg2,#101113);color:inherit;font-size:15px;font-family:inherit}
+#acctCard .ac-err{min-height:18px;margin-top:10px;font-size:13px;color:#e84040}
+#acctCard .ac-btns{display:flex;gap:9px;margin-top:14px}
+#acctCard .ac-btns button{flex:1;padding:12px;border-radius:980px;border:0;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+#acctCard .ac-ok{background:linear-gradient(135deg,#D4AF6A,#B9924E);color:#1a1405}
+#acctCard .ac-no{background:rgba(255,255,255,.08);color:inherit}
+#acctCard .ac-danger{background:#c0392b;color:#fff}
+#acctCard .ac-warn{margin:10px 0 0;padding:11px 13px;border-radius:12px;background:rgba(232,64,64,.1);border:1px solid rgba(232,64,64,.3);font-size:12.5px;line-height:1.65;color:#f0b4ac}
+</style>
+<div id="acctOv" role="dialog" aria-modal="true" onclick="if(event.target===this)closeAcct()"><div id="acctCard"></div></div>
+<script>
+(function(){
+  function card(h){ document.getElementById('acctCard').innerHTML=h; document.getElementById('acctOv').classList.add('open'); }
+  window.closeAcct=function(){ document.getElementById('acctOv').classList.remove('open'); };
+  function err(m){ var e=document.getElementById('acErr'); if(e) e.textContent=m||''; }
+  function busy(b,t){ var x=document.getElementById('acGo'); if(!x) return; x.disabled=b; if(t) x.textContent=t; }
+  window.openAcct=function(mode){
+    if(typeof hideUserDropdown==='function') hideUserDropdown();
+    if(!currentUser){ openLogin(); return; }
+    if(mode==='pw'){
+      card('<h3>Đổi mật khẩu</h3><div class="ac-sub">Sau khi đổi, các thiết bị khác sẽ bị đăng xuất. Thiết bị này vẫn giữ đăng nhập.</div>'+
+        '<label>Mật khẩu hiện tại</label><input id="acOld" type="password" autocomplete="current-password">'+
+        '<label>Mật khẩu mới (ít nhất 8 ký tự)</label><input id="acNew" type="password" autocomplete="new-password">'+
+        '<label>Nhập lại mật khẩu mới</label><input id="acNew2" type="password" autocomplete="new-password">'+
+        '<div class="ac-sub" style="margin:10px 0 0;">Đăng nhập bằng Google và chưa có mật khẩu? Hãy đăng xuất rồi chọn <b>Quên mật khẩu</b> để tạo.</div>'+
+        '<div class="ac-err" id="acErr"></div><div class="ac-btns"><button class="ac-no" type="button" onclick="closeAcct()">Hủy</button><button class="ac-ok" id="acGo" type="button" onclick="doChangePw()">Đổi mật khẩu</button></div>');
+    } else {
+      var member = (typeof memberTier==='function' && memberTier(currentUser)!=='free');
+      card('<h3>Xóa tài khoản</h3><div class="ac-sub">Tài khoản <b>'+escHtml(currentUser.email||currentUser.username)+'</b> sẽ bị xóa vĩnh viễn và không khôi phục được.</div>'+
+        '<div class="ac-warn">Bạn sẽ mất quyền xem mục "Sản phẩm của tôi" khi đăng nhập. Link tải đã gửi qua email vẫn nằm trong hộp thư của bạn.'+
+        (member?'<br><b>Gói hội viên đang còn hạn sẽ mất và không được hoàn tiền.</b>':'')+
+        '<br>Theo quy định kế toán và thuế, lịch sử đơn hàng được giữ lại để làm chứng từ nhưng không còn gắn với tài khoản.</div>'+
+        '<label>Nhập lại email để xác nhận</label><input id="acEmail" type="email" autocomplete="off" placeholder="'+escHtml(currentUser.email||'')+'">'+
+        '<label>Mật khẩu (bỏ trống nếu đăng nhập bằng Google)</label><input id="acPw" type="password" autocomplete="current-password">'+
+        '<div class="ac-err" id="acErr"></div><div class="ac-btns"><button class="ac-no" type="button" onclick="closeAcct()">Giữ tài khoản</button><button class="ac-danger" id="acGo" type="button" onclick="doDeleteAcct()">Xóa vĩnh viễn</button></div>');
+    }
+  };
+  window.doChangePw=async function(){
+    var o=document.getElementById('acOld').value, n=document.getElementById('acNew').value, n2=document.getElementById('acNew2').value;
+    if(!o){ err('Nhập mật khẩu hiện tại'); return; }
+    if(n.length<8){ err('Mật khẩu mới cần ít nhất 8 ký tự'); return; }
+    if(n!==n2){ err('Hai lần nhập mật khẩu mới chưa giống nhau'); return; }
+    err(''); busy(true,'Đang đổi...');
+    var r; try{ r=await sb.rpc('change_password',{p_old:o,p_new:n}); }catch(e){ r={error:e}; }
+    busy(false,'Đổi mật khẩu');
+    var d=r&&r.data;
+    if(!d||r.error){ err('Chưa đổi được, vui lòng thử lại'); return; }
+    if(d.error){ err(d.error); return; }
+    closeAcct(); showToast('Đã đổi mật khẩu','success');
+  };
+  window.doDeleteAcct=async function(){
+    var em=document.getElementById('acEmail').value.trim(), pw=document.getElementById('acPw').value;
+    if(!em){ err('Nhập lại email để xác nhận'); return; }
+    if(!confirm('Xóa vĩnh viễn tài khoản này?')) return;
+    err(''); busy(true,'Đang xóa...');
+    var r; try{ r=await sb.rpc('delete_my_account',{p_password:pw||null,p_confirm:em}); }catch(e){ r={error:e}; }
+    busy(false,'Xóa vĩnh viễn');
+    var d=r&&r.data;
+    if(!d||r.error){ err('Chưa xóa được, vui lòng thử lại'); return; }
+    if(d.error){ err(d.error); return; }
+    closeAcct();
+    try{ await endSession(); }catch(e){}
+    showToast('Đã xóa tài khoản của bạn','success');
+  };
 })();
 </script>
 </body>
