@@ -2066,6 +2066,7 @@ footer{display:block !important;}
 </div>
 <style>
 body:has(#adminPanel.open) #fabBox{display:none!important;}
+body:has(#payOverlay.open) #fabBox .fab-hint,body:has(#payOverlay.open) #fabBox .fab-train,body:has(#payOverlay.open) #fabBox .fab-row:has(.fab-train){display:none!important;}
 #fabBox{position:fixed;right:22px;bottom:22px;z-index:9990;display:flex;flex-direction:column;align-items:flex-end;gap:14px;pointer-events:none;}
 #fabBox .fab-row{display:flex;align-items:center;gap:10px;text-decoration:none;pointer-events:none;}
 #fabBox .fab-round{pointer-events:auto;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .2s;flex-shrink:0;}
