@@ -3755,7 +3755,7 @@ function _orderFromRow(r){
     note:r.note, status:r.status, createdAt:r.created_at, downloadUrl:r.download_url,
     versionLinks:r.version_links||{}, orderCode:r.order_code||'', linkSentAt:r.link_sent_at||null,
     voucherCode:r.voucher_code||'', discount:Number(r.discount)||0,
-    driveAccess:r.drive_access||'', driveError:r.drive_access_error||''
+    driveAccess:r.drive_access||'', driveError:r.drive_access_error||'', driveAt:r.drive_access_at||''
   };
 }
 function _orderToRow(o){
@@ -6277,6 +6277,22 @@ function clearProductForm(){
   _updateImagesPreviewUI(); applyDefaultImages();
 }
 
+// trạng thái quyền xem Google Drive của từng đơn (hiện dưới cột Trạng thái)
+function driveBadgeHtml(o){
+  if(!DRIVE_AUTO || o.status!=='approved' || o.type==='plan' || !o.email) return '';
+  const st='display:inline-block;margin-top:5px;padding:2px 8px;border-radius:980px;font-size:11px;font-weight:700;white-space:nowrap;';
+  if(o.driveAccess==='granted'){
+    const when=o.driveAt?' lúc '+formatDT(o.driveAt):'';
+    return `<div><span style="${st}background:rgba(46,158,126,.14);color:#2E9E7E;" title="${escHtml('Đã thêm '+o.email+' vào quyền xem Drive'+when)}"><i class="bi bi-google"></i> Drive: đã duyệt xem</span></div>`;
+  }
+  if(o.driveAccess==='failed'){
+    return `<div><span style="${st}background:rgba(232,64,64,.12);color:#e84040;" title="${escHtml(o.driveError||'Lỗi')}"><i class="bi bi-google"></i> Drive: lỗi, bấm cấp lại</span></div>`;
+  }
+  if(o.downloadUrl && !/google\.com\//i.test(o.downloadUrl)){
+    return `<div><span style="${st}background:var(--bg2);color:var(--text3);"><i class="bi bi-google"></i> Drive: link ngoài Drive</span></div>`;
+  }
+  return `<div><span style="${st}background:rgba(240,170,40,.15);color:#b7791f;"><i class="bi bi-google"></i> Drive: chưa duyệt</span></div>`;
+}
 function renderAdminOrders(){
   const tb=document.getElementById('ordersTable'); if(!tb) return;
   const el=id=>document.getElementById(id);
@@ -6300,7 +6316,7 @@ function renderAdminOrders(){
       <td><div>${escHtml(shortName(o.name))}</div>${o.version&&o.version!=='—'?`<div style="font-size:11px;color:var(--gold);">${escHtml(o.version)}</div>`:''}</td>
       <td style="color:var(--gold);font-weight:700;white-space:nowrap;">${Number(o.price)>0?formatVND(o.price):'Miễn phí'}${o.voucherCode?`<div style="font-size:11px;font-weight:600;color:#2E9E7E;">Mã ${escHtml(o.voucherCode)} −${formatVND(o.discount)}</div>`:''}</td>
       <td style="font-size:12px;color:var(--text2);">${formatDT(orderTime(o).toISOString())}</td>
-      <td>${statusHtml(o.status)}</td>
+      <td>${statusHtml(o.status)}${driveBadgeHtml(o)}</td>
       <td style="min-width:200px;">
         ${linkStateHtml(o)}
         ${o.status==='approved'&&!isAcct()?`<input type="text" placeholder="Dán link tải (https://…)" value="${escHtml(o.downloadUrl||'')}" onchange="setDownloadUrl(${id},this.value)"
@@ -6314,7 +6330,6 @@ function renderAdminOrders(){
           ${!isAcct()&&(o.status==='expired'||o.status==='cancelled')?`<button class="abtn sm ok" onclick="approveOrder('${id}')" title="Khách đã chuyển khoản muộn"><i class="bi bi-check-circle-fill"></i>Duyệt</button>`:''}
           ${!isAcct()&&o.status==='approved'?`<button class="abtn sm" onclick="resendLink('${id}')" ${o.downloadUrl&&o.email?'':'disabled'}><i class="bi bi-envelope-fill"></i>${o.linkSentAt?'Gửi lại':'Gửi email link'}</button>`:''}
           ${DRIVE_AUTO&&!isAcct()&&o.status==='approved'&&o.type!=='plan'&&o.email?`<button class="abtn sm" onclick="driveGrantOrder('${id}',this)" title="${o.driveAccess==='granted'?'Đã cấp quyền Drive cho email khách. Bấm để cấp lại':o.driveAccess==='failed'?escHtml('Lần trước lỗi: '+(o.driveError||'')):'Thêm email khách vào quyền xem Google Drive'}"><i class="bi bi-google"></i>${o.driveAccess==='granted'?'Cấp lại Drive':'Cấp quyền Drive'}</button>`:''}
-          ${o.status==='approved'&&o.driveAccess?`<span style="font-size:11px;font-weight:600;color:${o.driveAccess==='granted'?'#2E9E7E':'#e84040'};align-self:center;">${o.driveAccess==='granted'?'Drive ✓':'Drive lỗi'}</span>`:''}
         </div>
       </td>
     </tr>`;
@@ -6334,7 +6349,7 @@ async function driveGrantOrder(id,btn){
   if(btn) btn.disabled=true;
   const g=await driveGrant(id);
   if(btn) btn.disabled=false;
-  if(g.ok){ o.driveAccess='granted'; o.driveError=''; showToast('Đã cấp quyền Drive cho '+o.email,'success'); }
+  if(g.ok){ o.driveAccess='granted'; o.driveError=''; o.driveAt=new Date().toISOString(); showToast('Đã cấp quyền Drive cho '+o.email,'success'); }
   else if(g.status==='not_configured'){ showToast('Chưa cài Apps Script cấp quyền Drive (xem hướng dẫn)','info'); }
   else { o.driveAccess='failed'; o.driveError=g.error||''; showToast('Chưa cấp được quyền Drive: '+(g.error||'lỗi'),'error'); }
   renderAdminOrders();
@@ -6377,7 +6392,7 @@ async function approveOrder(id){
   showToast('✅ Đã duyệt đơn #'+String(id).slice(-6),'success');
   if(DRIVE_AUTO && o.type!=='plan' && o.email){
     const g=await driveGrant(id);
-    if(g.ok){ o.driveAccess='granted'; showToast('Đã tự cấp quyền Drive cho '+o.email,'success'); renderAdminOrders(); }
+    if(g.ok){ o.driveAccess='granted'; o.driveAt=new Date().toISOString(); showToast('Đã tự cấp quyền Drive cho '+o.email,'success'); renderAdminOrders(); }
     else if(g.status==='failed'){ o.driveAccess='failed'; o.driveError=g.error||''; showToast('Chưa cấp được quyền Drive: '+(g.error||'lỗi')+'. Bấm "Cấp quyền Drive" ở đơn để thử lại.','error'); renderAdminOrders(); }
   }
   sendApprovalEmailToCustomer(o);
