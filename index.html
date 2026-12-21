@@ -8990,8 +8990,8 @@ window.addEventListener('DOMContentLoaded',()=>{
 #xmGarland i{position:absolute;top:8px;width:8px;height:12px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:xmTw 1.8s ease-in-out infinite}
 @keyframes xmTw{0%,100%{opacity:1;filter:brightness(1.25)}50%{opacity:.35;filter:brightness(.7)}}
 #xmSnow{position:fixed;inset:0;width:100%;height:100%;z-index:8999;pointer-events:none}
-.xm-on .logo{position:relative}
-.xm-on .logo::before{content:"";position:absolute;left:-4px;top:-4px;width:26px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M4 26C6 12 16 3 30 2c-4 6-3 13 2 24z' fill='%23d62828'/%3E%3Crect x='2' y='24' width='34' height='8' rx='4' fill='%23fff'/%3E%3Ccircle cx='31' cy='4' r='4.5' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-14deg);pointer-events:none;z-index:2}
+.xm-on nav .logo{position:relative}
+.xm-hat{position:absolute;width:26px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M4 26C6 12 16 3 30 2c-4 6-3 13 2 24z' fill='%23d62828'/%3E%3Crect x='2' y='24' width='34' height='8' rx='4' fill='%23fff'/%3E%3Ccircle cx='31' cy='4' r='4.5' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-14deg);pointer-events:none;z-index:2}
 #xmToggle{position:fixed;left:10px;bottom:26px;z-index:9000;width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:15px;line-height:1;cursor:pointer;opacity:.55;padding:0}
 #xmToggle:hover{opacity:1}
 @media(prefers-reduced-motion:reduce){#xmGarland i{animation:none}}
@@ -9014,6 +9014,14 @@ window.addEventListener('DOMContentLoaded',()=>{
       for(var i=0;i<n;i++){ var c=colors[i%4]; h+='<i style="left:'+(i*step+15)+'px;background:'+c+';box-shadow:0 0 8px '+c+';animation-delay:'+((i%5)*.35)+'s"></i>'; }
       g.innerHTML=h; document.body.appendChild(g);
     }
+    function hat(){
+      var o=document.querySelector('.xm-hat'); if(o) o.remove();
+      var lg=document.querySelector('nav .logo'), im=lg&&lg.querySelector('.logo-img');
+      if(!on||!im||!im.offsetWidth||getComputedStyle(im).display==='none') return;
+      var h=document.createElement('span'); h.className='xm-hat'; h.setAttribute('aria-hidden','true');
+      h.style.left=(im.offsetLeft-5)+'px'; h.style.top=Math.max(im.offsetTop-4,0)+'px'; lg.appendChild(h);
+      if(!im.dataset.xm){ im.dataset.xm=1; im.addEventListener('load',hat); }
+    }
     function resize(){ if(!snow) return; W=snow.width=window.innerWidth; H=snow.height=window.innerHeight; }
     function seed(){
       var n=window.innerWidth<700?32:70; flakes=[];
@@ -9027,12 +9035,12 @@ window.addEventListener('DOMContentLoaded',()=>{
       if(!reduce) raf=requestAnimationFrame(draw);
     }
     function start(){
-      document.documentElement.classList.add('xm-on'); garland();
+      document.documentElement.classList.add('xm-on'); garland(); hat(); setTimeout(hat,1500);
       snow=document.createElement('canvas'); snow.id='xmSnow'; snow.setAttribute('aria-hidden','true');
       document.body.appendChild(snow); ctx=snow.getContext('2d'); resize(); seed(); draw();
     }
     function stop(){
-      document.documentElement.classList.remove('xm-on'); cancelAnimationFrame(raf);
+      document.documentElement.classList.remove('xm-on'); cancelAnimationFrame(raf); var hh=document.querySelector('.xm-hat'); if(hh) hh.remove();
       var a=document.getElementById('xmGarland'), b=document.getElementById('xmSnow'); if(a) a.remove(); if(b) b.remove(); snow=null;
     }
     var t=document.createElement('button'); t.id='xmToggle'; t.type='button'; t.textContent='\u2744'; t.title='Bật hoặc tắt trang trí Giáng sinh'; t.setAttribute('aria-label','Bật hoặc tắt trang trí Giáng sinh');
