@@ -3225,7 +3225,8 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
           <div class="astat"><div class="astat-n" id="statRevenue">—</div><div class="astat-l">Doanh thu</div></div>
         </div>
         <div class="atable-wrap">
-          <div class="atable-head"><h3><i class="bi bi-receipt" style="color:var(--gold)"></i> Danh sách đơn hàng</h3></div>
+          <div class="atable-head"><h3><i class="bi bi-receipt" style="color:var(--gold)"></i> Danh sách đơn hàng</h3>
+            <button class="abtn" id="driveAllBtn" onclick="driveGrantAll(this)" style="display:none;"><i class="bi bi-google"></i> Duyệt Drive tất cả đơn chưa cấp</button></div>
           <div class="ascroll">
             <table style="min-width:900px;">
               <thead><tr><th>Mã đơn</th><th>Người mua</th><th>Sản phẩm</th><th>Giá</th><th>Thời gian</th><th>Trạng thái</th><th>Link tải</th><th>Thao tác</th></tr></thead>
@@ -6277,6 +6278,29 @@ function clearProductForm(){
   _updateImagesPreviewUI(); applyDefaultImages();
 }
 
+// đơn đã duyệt, có email và link Google mà chưa được cấp quyền xem Drive
+function driveTodoOrders(){
+  return ORDERS.filter(o=>o.status==='approved' && o.type!=='plan' && o.email && o.driveAccess!=='granted' && /google\.com\//i.test(o.downloadUrl||''));
+}
+async function driveGrantAll(btn){
+  if(isAcct() || !DRIVE_AUTO) return;
+  const todo=driveTodoOrders();
+  if(!todo.length){ showToast('Không còn đơn nào chưa cấp quyền Drive','info'); return; }
+  if(!(await uiConfirm('Cấp quyền XEM Google Drive cho '+todo.length+' đơn đã duyệt chưa cấp? Mỗi email khách sẽ được thêm vào thư mục/file đã mua (chỉ quyền xem, không gửi mail thông báo).'))) return;
+  const label=btn?btn.innerHTML:''; if(btn) btn.disabled=true;
+  let ok=0, fail=0;
+  for(let i=0;i<todo.length;i++){
+    const o=todo[i];
+    if(btn) btn.innerHTML='<i class="bi bi-hourglass-split"></i> Đang cấp '+(i+1)+'/'+todo.length+'...';
+    const g=await driveGrant(o.id);
+    if(g&&g.ok){ o.driveAccess='granted'; o.driveError=''; o.driveAt=new Date().toISOString(); ok++; }
+    else if(g&&g.status==='not_configured'){ showToast('Chưa cài Apps Script cấp quyền Drive','error'); break; }
+    else { o.driveAccess='failed'; o.driveError=(g&&g.error)||''; fail++; }
+  }
+  if(btn){ btn.disabled=false; btn.innerHTML=label; }
+  renderAdminOrders();
+  showToast('Đã cấp Drive '+ok+' đơn'+(fail?', lỗi '+fail+' đơn (xem nhãn đỏ, bấm cấp lại)':''), fail?'error':'success');
+}
 // trạng thái quyền xem Google Drive của từng đơn (hiện dưới cột Trạng thái)
 function driveBadgeHtml(o){
   if(!DRIVE_AUTO || o.status!=='approved' || o.type==='plan' || !o.email) return '';
@@ -6305,6 +6329,7 @@ function renderAdminOrders(){
   el('ordMissing').textContent = numVN(approved.filter(o=>!o.downloadUrl).length);
   el('statRevenue').textContent = formatVND(approved.reduce((s,o)=>s+(Number(o.price)||0),0));
   refreshPendingBadge();
+  const dab=el('driveAllBtn'); if(dab){ const n=(DRIVE_AUTO&&!isAcct())?driveTodoOrders().length:0; dab.style.display=n?'':'none'; if(!dab.disabled) dab.innerHTML='<i class="bi bi-google"></i> Duyệt Drive tất cả đơn chưa cấp ('+n+')'; }
   if(!list.length){ tb.innerHTML=emptyRow(8); return; }
   tb.innerHTML=list.map(o=>{
     // Escape toan bo du lieu khach nhap truoc khi chen vao HTML
