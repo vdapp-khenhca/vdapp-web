@@ -3553,7 +3553,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
         <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:3px;" id="payModalLabel">Mua sản phẩm</div>
         <h3 id="payModalTitle">Tên sản phẩm</h3>
       </div>
-      <button onclick="closePayment()" aria-label="Đóng thanh toán" style="width:32px;height:32px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-x-lg"></i></button>
+      <button onclick="closePaymentX()" aria-label="Đóng thanh toán" style="width:32px;height:32px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-x-lg"></i></button>
     </div>
 
     <div class="pay-single-body">
@@ -5178,8 +5178,28 @@ function retryPayment(){
   _watchOrderId = null;
   openPayment({ type, planId, months, name, price, selectedVer, productId, versions, free });
 }
-function closePayment(){ stopPayTimer(); const el=document.getElementById('payOverlay'); if(el) el.classList.remove('open'); document.body.style.overflow=''; }
-document.getElementById('payOverlay').addEventListener('click',function(e){ if(e.target===this) closePayment(); });
+// đóng khung thanh toán = bỏ đơn đang chờ tiền (bấm mua lại sẽ tạo đơn mới). Chỉ nút X (hoặc nút Quay lại của trình duyệt) mới đóng, bấm ra ngoài không đóng.
+function cancelPendingPayOrder(){
+  if(!PAY._orderCreated || !PAY._orderId || !(PAY.price>0)) return;
+  const id=PAY._orderId, key=PAY._key;
+  const o=ORDERS.find(x=>String(x.id)===String(id));
+  if(!o || o.status!=='pending') return;
+  o.status='cancelled'; _watchOrderId=null;
+  const refreshUi=()=>{ try{ refreshPromo(); }catch(e){} try{ renderProducts(); }catch(e){} try{ const pr=PRODUCTS.find(x=>String(x.id)===String(_activeProdId)); if(pr && document.getElementById('prodModalOv')?.classList.contains('open')) renderPmActions(pr); }catch(e){} refreshPendingBadge(); };
+  refreshUi();
+  sb.rpc('cancel_order',{ p_id:id, p_key:key }).then(({data,error})=>{
+    if(!error && data==='approved'){ o.status='approved'; }   // đơn vừa được duyệt đúng lúc đóng: giữ nguyên
+    refreshUi();
+  }).catch(()=>{});
+}
+function closePayment(){ cancelPendingPayOrder(); stopPayTimer(); const el=document.getElementById('payOverlay'); if(el) el.classList.remove('open'); document.body.style.overflow=''; }
+async function closePaymentX(){
+  const o=PAY._orderCreated ? ORDERS.find(x=>String(x.id)===String(PAY._orderId)) : null;
+  if(o && o.status==='pending' && PAY.price>0){
+    if(!(await uiConfirm('Đóng sẽ huỷ đơn DH'+String(PAY._orderId).slice(-6)+', bấm mua lại sẽ tạo đơn mới.\nNếu bạn ĐÃ chuyển khoản thì đừng đóng, hệ thống sẽ tự duyệt.'))) return;
+  }
+  closePayment();
+}
 
 function renderPaySingle(){
   document.getElementById('payModalLabel').textContent = PAY.type==='plan' ? 'Đăng ký hội viên' : 'Mua sản phẩm';
