@@ -1820,6 +1820,13 @@ select, textarea {
 .astat-n,.admin-stats .astat-n{font-size:20px;letter-spacing:-.5px;}
 .astat-l{font-size:11px;margin-top:2px;}
 .admin-stats .asub{font-size:10px;margin-top:1px;}
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;width:fit-content;max-width:100%}
+.stab{border:0;background:transparent;color:var(--text2);font:600 13px var(--font);height:34px;padding:0 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.stab:hover{color:var(--gold)}
+.stab.on{background:var(--gold);color:#1a1305}
+#view-profile .aform[data-stab]{display:none;margin-bottom:14px!important;padding:16px 18px}
+#view-profile .aform[data-stab] .aform-title{margin-bottom:14px;padding-bottom:10px;font-size:15px}
+#view-profile[data-stab-on="shop"] .aform[data-stab="shop"],#view-profile[data-stab-on="pay"] .aform[data-stab="pay"],#view-profile[data-stab-on="look"] .aform[data-stab="look"],#view-profile[data-stab-on="media"] .aform[data-stab="media"]{display:block}
 </style>
 <style>
 .nav-login-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 20px;border:none;border-radius:980px;background:var(--gold);color:#17181A;font-family:var(--font);font-size:13.5px;font-weight:700;letter-spacing:-.1px;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(212,175,106,.28);transition:filter .2s,transform .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent;}
@@ -3356,11 +3363,17 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
       </div>
 
       <!-- PROFILE -->
-      <div class="admin-view" id="view-profile">
+      <div class="admin-view" id="view-profile" data-stab-on="shop">
         <div class="success-msg" id="profileSuccessMsg"><i class="bi bi-check-circle-fill"></i> Đã cập nhật thông tin!</div>
+        <div class="stabs" role="tablist">
+          <button type="button" class="stab on" data-t="shop" onclick="stabShow('shop')"><i class="bi bi-shop"></i> Cửa hàng</button>
+          <button type="button" class="stab" data-t="pay" onclick="stabShow('pay')"><i class="bi bi-bank"></i> Thanh toán</button>
+          <button type="button" class="stab" data-t="look" onclick="stabShow('look')"><i class="bi bi-palette"></i> Giao diện</button>
+          <button type="button" class="stab" data-t="media" onclick="stabShow('media')"><i class="bi bi-images"></i> Ảnh và Drive</button>
+        </div>
 
         <!-- Personal info -->
-        <div class="aform" style="margin-bottom:20px;">
+        <div class="aform" data-stab="shop" style="margin-bottom:20px;">
           <div class="aform-title"><i class="bi bi-person-fill" style="color:var(--gold)"></i> Thông tin cá nhân & Website</div>
           <div class="aform-grid">
             <div><label>Họ và tên</label><input type="text" id="prName" value="Nguyễn Văn Đảm"></div>
@@ -3389,7 +3402,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
         </div>
 
         <!-- Google Drive Settings -->
-        <div class="aform" style="margin-bottom:20px;">
+        <div class="aform" data-stab="media" style="margin-bottom:20px;">
           <div class="aform-title"><i class="bi bi-google" style="color:#4285F4"></i> Google Drive – Lưu trữ hình ảnh</div>
           <div style="background:rgba(66,133,244,.08);border:1px solid rgba(66,133,244,.2);border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:13px;color:var(--text2);line-height:1.8;">
             <strong style="color:var(--text);"><i class="bi bi-folder2-open" style="color:#4285F4;"></i> Cấu trúc thư mục đề xuất:</strong><br>
@@ -3427,7 +3440,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
 
         <!-- Bank Settings -->
         <!-- THƯ VIỆN ẢNH MẪU -->
-        <div class="aform" style="margin-bottom:20px;">
+        <div class="aform" data-stab="media" style="margin-bottom:20px;">
           <div class="aform-title"><i class="bi bi-cloud-check-fill" style="color:var(--gold)"></i> Thư viện ảnh mẫu</div>
           <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.7;">
             Tải lên một lần, dùng lại cho mọi sản phẩm. Ảnh được đánh dấu <strong>Tự thêm</strong> sẽ có sẵn trong phần ảnh mô tả mỗi khi đăng sản phẩm mới.
@@ -3443,7 +3456,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
         </div>
 
         <!-- PROMO SLIDESHOW MANAGER -->
-        <div class="aform" style="margin-bottom:20px;">
+        <div class="aform" data-stab="look" style="margin-bottom:20px;">
           <div class="aform-title"><i class="bi bi-collection-play-fill" style="color:var(--gold)"></i> Slideshow khuyến mãi / App mới</div>
           <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.7;">
             Thêm các banner quảng cáo, chương trình khuyến mãi, sản phẩm mới. Mỗi slide có thể dùng <strong>ảnh Drive</strong> hoặc <strong>màu nền tùy chỉnh</strong>.
@@ -3464,7 +3477,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
           </div>
         </div>
 
-        <div class="aform" style="margin-bottom:20px;">
+        <div class="aform" data-stab="look" style="margin-bottom:20px;">
           <div class="aform-title"><i class="bi bi-snow2" style="color:var(--gold)"></i> Trang trí Giáng sinh</div>
           <div class="aform-grid">
             <div class="aform-full">
@@ -3477,7 +3490,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
           </div>
         </div>
 
-        <div class="aform" style="margin-bottom:20px;">
+        <div class="aform" data-stab="look" style="margin-bottom:20px;">
           <div class="aform-title"><i class="bi bi-image-fill" style="color:var(--gold)"></i> Logo & Favicon</div>
           <div class="aform-grid">
             <div class="aform-full">
@@ -3495,7 +3508,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
           </div>
         </div>
 
-        <div class="aform">
+        <div class="aform" data-stab="pay">
           <div class="aform-title"><i class="bi bi-bank" style="color:var(--gold)"></i> Thông tin thanh toán</div>
           <div class="aform-grid">
             <div><label>Tên ngân hàng</label><input type="text" id="bankName" value="MB Bank – Quân Đội"></div>
@@ -6780,6 +6793,13 @@ function applyBrandLogo(){
   document.querySelectorAll('img[data-brand-logo]').forEach(i=>{ if(i.getAttribute('src')!==u){ i.style.display=''; i.src=u; } });
   const fav=document.getElementById('faviconEl'); if(fav) fav.href=u;
 }
+function stabShow(t){
+  const v=document.getElementById('view-profile'); if(!v) return;
+  v.setAttribute('data-stab-on',t);
+  v.querySelectorAll('.stab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  try{ sessionStorage.setItem('vd_stab',t); }catch(e){}
+}
+try{ document.addEventListener('DOMContentLoaded',()=>{ const t=sessionStorage.getItem('vd_stab'); if(t) stabShow(t); }); }catch(e){}
 async function saveXmasTheme(){
   const v=document.getElementById('xmasTheme').value;
   const before=SETTINGS.xmasTheme;
@@ -9052,13 +9072,16 @@ window.addEventListener('DOMContentLoaded',()=>{
   function resize(){ if(!snow) return; W=snow.width=window.innerWidth; H=snow.height=window.innerHeight; }
   function seed(){
     var n=window.innerWidth<700?26:55; flakes=[];
-    for(var i=0;i<n;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+1.2,v:Math.random()*.35+.25,s:Math.random()*6.283,w:Math.random()*.5+.3});
+    for(var i=0;i<n;i++) flakes.push(i%4===0?{ice:1,x:Math.random()*W,y:Math.random()*H,r:Math.random()*3+4.5,v:Math.random()*.3+.22,s:Math.random()*6.283,w:Math.random()*.5+.3,a:Math.random()*6.283,rv:(Math.random()-.5)*.012}:{x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+1.2,v:Math.random()*.35+.25,s:Math.random()*6.283,w:Math.random()*.5+.3});
   }
   function draw(){
     ctx.clearRect(0,0,W,H);
     for(var i=0;i<flakes.length;i++){ var f=flakes[i];
       f.y+=f.v; f.s+=.008; f.x+=Math.sin(f.s)*f.w*.5;
       if(f.y>H+6){ f.y=-6; f.x=Math.random()*W; }
+      if(f.ice){ f.a+=f.rv; ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.a); ctx.strokeStyle='rgba(130,205,255,.9)'; ctx.lineWidth=1.2; ctx.lineCap='round'; ctx.shadowColor='rgba(120,200,255,.8)'; ctx.shadowBlur=5;
+        ctx.beginPath(); for(var k=0;k<6;k++){ ctx.save(); ctx.rotate(k*1.0472); ctx.moveTo(0,0); ctx.lineTo(0,-f.r); ctx.moveTo(0,-f.r*.55); ctx.lineTo(-f.r*.28,-f.r*.8); ctx.moveTo(0,-f.r*.55); ctx.lineTo(f.r*.28,-f.r*.8); ctx.restore(); }
+        ctx.stroke(); ctx.restore(); continue; }
       ctx.fillStyle='rgba(255,255,255,'+(.45+f.r*.18)+')';
       ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283); ctx.fill(); }
     raf=requestAnimationFrame(draw);
