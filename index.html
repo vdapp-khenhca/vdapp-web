@@ -5124,6 +5124,7 @@ function openPayment(opts){
   PAY._orderCode = 'DH'+String(PAY._orderId).slice(-6);
   document.getElementById('payOverlay').classList.add('open');
   document.body.style.overflow='hidden';
+  try{ tsInit(); }catch(e){}
   renderPaySingle();
 }
 let _payTimer = null;
@@ -5401,6 +5402,52 @@ function clearVoucher(){
   updatePaySinglePrice(); buildPaySingleQR();
   document.getElementById('paySingleSubmitBtn').innerHTML=paySubmitLabel();
 }
+// ═══ CHỐNG BOT (Cloudflare Turnstile): chỉ hiện ô tick khi Cloudflare nghi ngờ, khách bình thường không thấy gì ═══
+const TS_SITEKEY='0x4AAAAAAG6ul4ilRvRX0ye4';
+let _tsWid=null, _tsToken='', _tsWait=[];
+function tsLoad(){
+  return new Promise(res=>{
+    if(window.turnstile) return res(true);
+    let s=document.getElementById('tsScript');
+    if(!s){ s=document.createElement('script'); s.id='tsScript'; s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async=true; s.onerror=()=>res(false); document.head.appendChild(s); }
+    const t=setInterval(()=>{ if(window.turnstile){ clearInterval(t); res(true); } },200);
+    setTimeout(()=>{ clearInterval(t); res(!!window.turnstile); },8000);
+  });
+}
+async function tsInit(){
+  if(!(await tsLoad())) return;
+  let box=document.getElementById('tsBox');
+  if(!box){ const b=document.getElementById('paySingleSubmitBtn'); if(!b) return; box=document.createElement('div'); box.id='tsBox'; box.style.cssText='display:flex;justify-content:center;margin:8px 0;'; b.insertAdjacentElement('beforebegin',box); }
+  _tsToken='';
+  if(_tsWid!==null){ try{ turnstile.reset(_tsWid); }catch(e){} return; }
+  try{
+    _tsWid=turnstile.render(box,{ sitekey:TS_SITEKEY, appearance:'interaction-only',
+      callback:t=>{ _tsToken=t; _tsWait.splice(0).forEach(f=>f(t)); },
+      'expired-callback':()=>{ _tsToken=''; }, 'error-callback':()=>{ _tsToken=''; } });
+  }catch(e){}
+}
+function tsToken(ms){
+  return new Promise(res=>{
+    if(_tsToken) return res(_tsToken);
+    const f=t=>{ clearTimeout(tm); res(t); };
+    const tm=setTimeout(()=>{ const i=_tsWait.indexOf(f); if(i>=0) _tsWait.splice(i,1); res(''); },ms);
+    _tsWait.push(f);
+  });
+}
+// đổi kết quả xác minh của Cloudflare lấy "vé qua cổng" dùng một lần cho bước tạo đơn
+async function getOrderPass(){
+  const token=await tsToken(15000);
+  if(!token) return null;
+  _tsToken='';
+  let pass=null;
+  try{
+    const r=await fetch(FN_URL+'turnstile-pass',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({token})});
+    const j=await r.json(); if(j&&j.ok) pass=j.pass;
+  }catch(e){}
+  try{ if(_tsWid!==null) turnstile.reset(_tsWid); }catch(e){}
+  return pass;
+}
+
 let _vTimer=null;
 function voucherAuto(){
   clearTimeout(_vTimer);
@@ -5439,17 +5486,19 @@ async function createOrder(){
   PAY._creating = true;
   const orderId=PAY._orderId || Date.now();      // dùng mã đã sinh khi mở modal
   const key=newOrderKey();
+  const pass=await getOrderPass();
   const { data, error } = await sb.rpc('create_order', {
     p_id:orderId, p_type:PAY.type, p_product_id:PAY.type==='plan'?null:PAY.productId,
     p_version:PAY.type==='plan'?null:(PAY.selectedVer||null),
     p_plan:PAY.type==='plan'?PAY.planId:null, p_months:PAY.type==='plan'?PAY.months:null,
     p_email:document.getElementById('pBuyerEmail').value.trim(),
     p_phone:document.getElementById('pBuyerPhone').value.trim(), p_guest_key:key,
-    p_voucher:PAY.voucher||null
+    p_voucher:PAY.voucher||null, p_pass:pass
   });
   PAY._creating = false;
   if(error){
     showToast(error.code==='P0001' ? error.message : 'Không tạo được đơn, vui lòng thử lại','error');
+    if(/chống bot/i.test(error.message||'')) tsInit();
     if(error.code==='P0001' && /đăng nhập/i.test(error.message||'')){ try{ closePayment(); }catch(e){} openLogin('register'); }
     if(PAY.voucher && error.code==='P0001' && /giảm giá|dùng mã/i.test(error.message||'')) clearVoucher();
     return false;
