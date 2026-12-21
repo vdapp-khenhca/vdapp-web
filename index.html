@@ -6307,7 +6307,7 @@ function renderAdminOrders(){
   }).join('');
 }
 // cấp quyền xem Google Drive cho email khách (qua Apps Script của chủ shop); trả {ok,status,error}
-const DRIVE_AUTO=false;   // chủ shop tự duyệt quyền Drive: tắt tự cấp quyền (đổi true nếu cài lại Apps Script)
+const DRIVE_AUTO=true;   // tự cấp quyền xem Google Drive cho email khách khi đơn được duyệt (Apps Script gắn với sheet VDAPP Company)
 async function driveGrant(id){
   if(!DRIVE_AUTO) return {ok:false,status:'off'};
   try{
