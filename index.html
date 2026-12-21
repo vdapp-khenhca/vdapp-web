@@ -3593,7 +3593,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
         <div class="pay-field full" id="payVoucherBox" style="display:none;margin-bottom:16px;">
           <label style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text2);display:block;margin-bottom:6px;"><i class="bi bi-ticket-perforated-fill"></i> Mã giảm giá (nếu có)</label>
           <div style="display:flex;gap:8px;">
-            <input id="pVoucher" placeholder="Nhập mã giảm giá" maxlength="24" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;flex:1;min-width:0;" onkeydown="if(event.key==='Enter'){event.preventDefault();applyVoucher();}">
+            <input id="pVoucher" placeholder="Nhập mã giảm giá" maxlength="24" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;flex:1;min-width:0;" onkeydown="if(event.key==='Enter'){event.preventDefault();applyVoucher();}" onblur="voucherAuto()">
             <button type="button" id="pVoucherBtn" onclick="applyVoucher()" style="padding:0 18px;border-radius:10px;border:1.5px solid var(--gold);background:var(--gold-pale);color:var(--gold);font-weight:700;font-family:var(--font);cursor:pointer;white-space:nowrap;">Áp dụng</button>
           </div>
           <div id="pVoucherMsg" style="margin-top:8px;font-size:12.5px;line-height:1.6;display:none;"></div>
@@ -5109,7 +5109,7 @@ let PAY = {type:'plan',planId:'gold',months:1,name:'',price:0,selectedVer:'',pro
 function startProductPayment(){
   const p=PRODUCTS.find(x=>String(x.id)===String(_activeProdId)); if(!p) return;
   closeProdModalNew();
-  if(p.onePerAccount && effPrice(p)===0 && !currentUser){ showToast('Hãy đăng nhập hoặc tạo tài khoản bằng email để nhận miễn phí, mỗi tài khoản 1 lần','info'); openLogin('register'); return; }
+  if(p.onePerAccount && effPrice(p)===0 && !currentUser){ showToast('Hãy đăng nhập để dùng mã miễn phí (mỗi tài khoản 1 lần). Chưa có tài khoản thì tạo mới bằng email','info'); openLogin('register'); return; }
   openPayment({type:'product',productId:p.id,name:p.name.includes('|')?p.name.split('|')[1].trim():p.name,price:effPrice(p),versions:p.versions,free:p.free,selectedVer:_activeVer||p.versions[0]||''});
 }
 function openProductPayment(){ startProductPayment(); }
@@ -5380,12 +5380,25 @@ function clearVoucher(){
   updatePaySinglePrice(); buildPaySingleQR();
   document.getElementById('paySingleSubmitBtn').innerHTML=paySubmitLabel();
 }
-async function applyVoucher(){
+let _vTimer=null;
+function voucherAuto(){
+  clearTimeout(_vTimer);
+  if(PAY._orderCreated || PAY.voucher) return;
+  const el=document.getElementById('pVoucher'); if(!el) return;
+  if(el.value.trim().length<3) return;
+  _vTimer=setTimeout(()=>applyVoucher(true),900);   // gõ xong ~1 giây thì tự áp, không cần bấm nút
+}
+document.addEventListener('input',e=>{ const id=e.target&&e.target.id; if(id==='pVoucher'||id==='pBuyerEmail'||id==='pBuyerPhone') voucherAuto(); });
+async function applyVoucher(auto){
   if(PAY._orderCreated || PAY.voucher) return;
   const code=document.getElementById('pVoucher').value.trim().toUpperCase();
-  if(!code){ voucherMsg('Nhập mã giảm giá trước nhé',false); return; }
+  if(!code){ if(!auto) voucherMsg('Nhập mã giảm giá trước nhé',false); return; }
   const em=document.getElementById('pBuyerEmail').value.trim(), ph=document.getElementById('pBuyerPhone').value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){ voucherMsg('Nhập email của bạn ở trên trước rồi áp mã',false); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){
+    if(auto){ const m=document.getElementById('pVoucherMsg'); m.style.display=''; m.style.color='var(--text2)'; m.textContent='Nhập email của bạn ở trên, mã sẽ tự được áp'; }
+    else voucherMsg('Nhập email của bạn ở trên trước rồi áp mã',false);
+    return;
+  }
   const btn=document.getElementById('pVoucherBtn'); btn.disabled=true;
   let r; try{ r=await sb.rpc('check_voucher',{ p_code:code, p_product_id:PAY.productId, p_email:em, p_phone:ph, p_base:PAY._base }); }catch(e){ r={error:e}; }
   btn.disabled=false;
@@ -5416,6 +5429,7 @@ async function createOrder(){
   PAY._creating = false;
   if(error){
     showToast(error.code==='P0001' ? error.message : 'Không tạo được đơn, vui lòng thử lại','error');
+    if(error.code==='P0001' && /đăng nhập/i.test(error.message||'')){ try{ closePayment(); }catch(e){} openLogin('register'); }
     if(PAY.voucher && error.code==='P0001' && /giảm giá|dùng mã/i.test(error.message||'')) clearVoucher();
     return false;
   }
