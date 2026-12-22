@@ -3262,6 +3262,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
       <div class="admin-view" id="view-limits">
         <div class="afilter"><span class="grow" id="limitNote" style="font-size:13px;color:var(--text2);">Đang tải số liệu…</span>
           <button class="abtn" onclick="loadUsage(true)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button></div>
+        <div id="healthBox"></div>
         <div id="limitList"></div>
       </div>
 
@@ -6047,6 +6048,93 @@ async function loadUsage(force){
   let r; try{ r=await sb.rpc('admin_usage'); }catch(e){ r={error:e}; }
   USAGE=(r && !r.error && r.data) || null;
   renderLimits(); renderLimMini();
+  loadHealth();
+}
+// ===== Sức khỏe hệ thống =====
+const HEALTH_FN=[
+  {n:'auth-google', t:'Đăng nhập Google'},
+  {n:'auth-email', t:'Đăng nhập bằng email'},
+  {n:'send-email', t:'Gửi email'},
+  {n:'sepay-webhook', t:'Nhận tiền chuyển khoản'},
+  {n:'drive-grant', t:'Cấp quyền Drive tự động'},
+  {n:'upload-image', t:'Tải ảnh lên'}
+];
+async function pingFn(name, post){
+  const t0=performance.now(); let code=0;
+  const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch(FN_URL+name,{method:post?'POST':'OPTIONS',signal:ctl.signal,
+      headers:post?{'Content-Type':'application/json','apikey':SUPABASE_KEY}:{},body:post?'{}':undefined});
+    code=r.status;
+  }catch(e){ code=0; }
+  clearTimeout(to);
+  return {code, ms:Math.round(performance.now()-t0)};
+}
+function hRow(ok,label,detail){
+  const c=ok===2?'#e5484d':ok===1?'#f5a623':'#30a46c';
+  const ic=ok===2?'bi-x-circle-fill':ok===1?'bi-exclamation-triangle-fill':'bi-check-circle-fill';
+  return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:13px;">
+    <i class="bi ${ic}" style="color:${c};font-size:15px;"></i><span style="flex:1;">${label}</span>
+    <span style="color:${ok?c:'var(--text3)'};text-align:right;">${detail}</span></div>`;
+}
+function fmtAgo(d){
+  if(!d) return 'chưa có';
+  const m=Math.round((Date.now()-new Date(d).getTime())/60000);
+  if(m<1) return 'vừa xong'; if(m<60) return m+' phút trước';
+  if(m<1440) return Math.round(m/60)+' giờ trước'; return Math.round(m/1440)+' ngày trước';
+}
+let _healthBusy=false;
+async function loadHealth(){
+  const box=document.getElementById('healthBox'); if(!box||_healthBusy) return;
+  _healthBusy=true;
+  box.innerHTML='<div class="aform" style="margin-bottom:14px;"><div style="font-weight:700;font-size:15px;">Sức khỏe hệ thống</div><div style="font-size:13px;color:var(--text3);padding-top:8px;">Đang kiểm tra…</div></div>';
+  try{
+    const t0=performance.now();
+    const [h, ...fn]=await Promise.all([
+      sb.rpc('admin_health').then(r=>({d:r.data,e:r.error,ms:Math.round(performance.now()-t0)})).catch(e=>({e})),
+      ...HEALTH_FN.map(f=>pingFn(f.n,false)),
+      pingFn('turnstile-pass',true)
+    ]);
+    const ts=fn.pop();
+    const d=h.d||{};
+    let rows='', bad=0, warn=0;
+    const add=(lv,l,t)=>{ if(lv===2) bad++; else if(lv===1) warn++; rows+=hRow(lv,l,t); };
+    // Cơ sở dữ liệu
+    if(h.e||!h.d) add(2,'Cơ sở dữ liệu','Không đọc được');
+    else add(h.ms>2500?1:0,'Cơ sở dữ liệu', h.ms+' ms'+(h.ms>2500?' · hơi chậm':''));
+    // Máy chủ xử lý
+    HEALTH_FN.forEach((f,i)=>{
+      const x=fn[i]; const okc=x.code>0&&x.code<500;
+      add(!okc?2:x.ms>2500?1:0, f.t, !okc?(x.code?('Lỗi '+x.code):'Không phản hồi'):(x.ms+' ms'+(x.ms>2500?' · chậm':'')));
+    });
+    // Chống bot
+    if(d.turnstile_required===false) add(1,'Chống bot','Đang TẮT');
+    else if(ts.code===403||ts.code===400) add(ts.ms>2500?1:0,'Chống bot (Turnstile)','Hoạt động · '+ts.ms+' ms');
+    else if(ts.code===503) add(2,'Chống bot (Turnstile)','Thiếu khóa xác minh, khách có thể không đặt được đơn');
+    else if(ts.code===0||ts.code>=500) add(2,'Chống bot (Turnstile)', ts.code?('Lỗi '+ts.code):'Không phản hồi');
+    else add(1,'Chống bot (Turnstile)','Phản hồi lạ ('+ts.code+')');
+    // Sao lưu
+    if(d.backup_at){
+      const hrs=(Date.now()-new Date(d.backup_at).getTime())/3600000;
+      add(!d.backup_ok||hrs>36?2:hrs>26?1:0,'Sao lưu', (d.backup_ok?'Lần gần nhất ':'LỖI lần ')+fmtAgo(d.backup_at)+(d.backup_bytes?' · '+fmtSize(Number(d.backup_bytes)):''));
+    } else add(1,'Sao lưu','Chưa có dấu sao lưu, sẽ hiện sau lần chạy đêm nay (2:00 sáng)');
+    // Đơn hàng
+    if(d.stuck_pending>0) add(1,'Đơn chờ tiền quá 35 phút', d.stuck_pending+' đơn, kiểm tra webhook nhận tiền');
+    else if(d.stuck_pending===0) add(0,'Đơn chờ tiền quá 35 phút','Không có');
+    if(d.drive_failed>0) add(2,'Cấp Drive thất bại (7 ngày)', d.drive_failed+' đơn, cần cấp tay');
+    if(d.drive_waiting>0) add(1,'Đơn đã duyệt chưa có kết quả Drive', d.drive_waiting+' đơn');
+    if(d.orders_24h!==undefined) add(0,'Đơn hàng', d.orders_1h+' đơn trong 1 giờ · '+d.orders_24h+' trong 24 giờ · đơn cuối '+fmtAgo(d.last_order_at));
+    const head=bad?`<span style="color:#e5484d;font-weight:700;">${bad} chỗ lỗi</span>`:warn?`<span style="color:#f5a623;font-weight:700;">${warn} chỗ cần để ý</span>`:'<span style="color:#30a46c;font-weight:700;">Mọi thứ bình thường</span>';
+    box.innerHTML=`<div class="aform" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap;">
+        <div style="font-weight:700;font-size:15px;">Sức khỏe hệ thống</div><div style="font-size:13px;">${head}</div></div>
+      ${rows}
+      <div style="font-size:12px;color:var(--text3);padding-top:8px;">Đo từ trình duyệt của bạn lúc ${new Date().toLocaleTimeString('vi-VN')}. Xanh là tốt, vàng là chậm hoặc cần để ý, đỏ là hỏng.</div>
+    </div>`;
+  }catch(e){
+    box.innerHTML='<div class="aform" style="margin-bottom:14px;"><div style="font-weight:700;">Sức khỏe hệ thống</div><div style="font-size:13px;color:#e5484d;padding-top:8px;">Không kiểm tra được, thử bấm Làm mới.</div></div>';
+  }
+  _healthBusy=false;
 }
 function renderLimits(){
   const box=document.getElementById('limitList'); if(!box) return;
