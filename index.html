@@ -9137,6 +9137,14 @@ window.addEventListener('DOMContentLoaded',()=>{
 @media(max-width:700px){#xmRope{height:84px;transform:scale(.8)}}
 #xmToggle{position:fixed;left:10px;bottom:26px;z-index:9000;width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:15px;line-height:1;cursor:pointer;opacity:.55;padding:0}
 #xmToggle:hover{opacity:1}
+html.xmas-on{--bg:#0a121a;--bg2:#0f1a25;--bg3:#172636;--surface2:#122030;--border:#223548}
+html.xmas-on body{background:radial-gradient(ellipse 90% 40% at 50% 0,rgba(110,190,255,.10),transparent 70%),var(--bg)}
+html.xmas-on .pcard-wrap::after{display:block;content:"";position:absolute;left:16px;right:16px;top:-7px;height:20px;z-index:3;pointer-events:none;
+ background:linear-gradient(#fff,#eaf5ff) top/100% 7px no-repeat,
+ radial-gradient(circle at 50% 0,#fff 10px,transparent 10.5px) 0 3px/30px 18px repeat-x,
+ radial-gradient(circle at 50% 0,#eaf5ff 6px,transparent 6.5px) 15px 5px/30px 18px repeat-x;
+ border-radius:8px 8px 10px 10px;filter:drop-shadow(0 2px 3px rgba(120,190,255,.45))}
+html.xmas-on .pcard-wrap:hover::after{transform:translateY(-14px) scale(1.04);transition:transform .5s}
 </style>
 <script id="vdapp-xmas-js">
 (function(){
@@ -9191,7 +9199,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     raf=requestAnimationFrame(draw);
   }
   function start(){
-    if(running) return; running=true;
+    if(running) return; running=true; document.documentElement.classList.add('xmas-on');
     snow=document.createElement('canvas'); snow.id='xmSnow'; snow.setAttribute('aria-hidden','true');
     var sc=document.createElement('div'); sc.id='xmScene'; sc.setAttribute('aria-hidden','true');
     sc.innerHTML='<svg class="xt %CLS%" viewBox="0 0 260 470" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#5f7da3"><path d="M92 470 C94 400 88 340 100 280 C108 235 104 190 112 140" stroke-width="15"/><path d="M99 330 C70 300 48 290 24 262" stroke-width="8"/><path d="M96 380 C130 350 170 340 212 306" stroke-width="8"/><path d="M103 270 C80 238 66 210 50 168" stroke-width="7"/><path d="M106 235 C136 205 168 190 196 150" stroke-width="7"/><path d="M111 160 C98 130 96 100 84 70" stroke-width="6"/><path d="M112 150 C126 120 140 96 158 62" stroke-width="6"/><path d="M48 262 C40 246 30 240 18 236" stroke-width="4"/><path d="M180 322 C186 300 198 290 214 284" stroke-width="4"/><path d="M62 190 C54 176 46 170 34 166" stroke-width="4"/><path d="M170 176 C176 160 188 152 202 148" stroke-width="4"/></g><g stroke="#eaf6ff" stroke-width="3.4" opacity=".95"><path d="M96 346 C84 330 74 322 66 314"/><path d="M142 352 C160 342 178 334 196 320"/><path d="M60 214 C56 200 54 190 50 180"/><path d="M142 204 C156 194 170 184 184 170"/><path d="M90 86 C88 80 86 74 84 70"/><path d="M146 84 C150 76 154 70 158 62"/><path d="M28 266 C26 264 25 263 24 262"/><path d="M200 314 C206 310 210 308 214 305"/></g><g stroke="#f4fbff" stroke-width="5"><path d="M18 237 l7 -1"/><path d="M204 285 l8 -2"/><path d="M34 166 l6 -1"/><path d="M194 150 l8 -2"/><path d="M84 70 l5 -3"/><path d="M157 62 l5 -3"/></g></g><path d="M60 470 Q92 458 126 470Z" fill="#eaf6ff" opacity=".9"/></svg>'.replace('%CLS%','xtl')+'<svg class="xt %CLS%" viewBox="0 0 260 470" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#5f7da3"><path d="M92 470 C94 400 88 340 100 280 C108 235 104 190 112 140" stroke-width="15"/><path d="M99 330 C70 300 48 290 24 262" stroke-width="8"/><path d="M96 380 C130 350 170 340 212 306" stroke-width="8"/><path d="M103 270 C80 238 66 210 50 168" stroke-width="7"/><path d="M106 235 C136 205 168 190 196 150" stroke-width="7"/><path d="M111 160 C98 130 96 100 84 70" stroke-width="6"/><path d="M112 150 C126 120 140 96 158 62" stroke-width="6"/><path d="M48 262 C40 246 30 240 18 236" stroke-width="4"/><path d="M180 322 C186 300 198 290 214 284" stroke-width="4"/><path d="M62 190 C54 176 46 170 34 166" stroke-width="4"/><path d="M170 176 C176 160 188 152 202 148" stroke-width="4"/></g><g stroke="#eaf6ff" stroke-width="3.4" opacity=".95"><path d="M96 346 C84 330 74 322 66 314"/><path d="M142 352 C160 342 178 334 196 320"/><path d="M60 214 C56 200 54 190 50 180"/><path d="M142 204 C156 194 170 184 184 170"/><path d="M90 86 C88 80 86 74 84 70"/><path d="M146 84 C150 76 154 70 158 62"/><path d="M28 266 C26 264 25 263 24 262"/><path d="M200 314 C206 310 210 308 214 305"/></g><g stroke="#f4fbff" stroke-width="5"><path d="M18 237 l7 -1"/><path d="M204 285 l8 -2"/><path d="M34 166 l6 -1"/><path d="M194 150 l8 -2"/><path d="M84 70 l5 -3"/><path d="M157 62 l5 -3"/></g></g><path d="M60 470 Q92 458 126 470Z" fill="#eaf6ff" opacity=".9"/></svg>'.replace('%CLS%','xtr');
@@ -9200,7 +9208,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     deco(); setTimeout(deco,1500);
   }
   function stop(){
-    running=false; cancelAnimationFrame(raf); deco();
+    running=false; document.documentElement.classList.remove('xmas-on'); cancelAnimationFrame(raf); deco();
     var b=document.getElementById('xmSnow'); if(b) b.remove(); snow=null; var sc=document.getElementById('xmScene'); if(sc) sc.remove();
   }
   function sync(){
