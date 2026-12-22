@@ -6055,7 +6055,6 @@ const HEALTH_FN=[
   {n:'auth-google', t:'Đăng nhập Google'},
   {n:'auth-email', t:'Đăng nhập bằng email'},
   {n:'send-email', t:'Gửi email'},
-  {n:'sepay-webhook', t:'Nhận tiền chuyển khoản'},
   {n:'drive-grant', t:'Cấp quyền Drive tự động'},
   {n:'upload-image', t:'Tải ảnh lên'}
 ];
@@ -6063,8 +6062,8 @@ async function pingFn(name, post){
   const t0=performance.now(); let code=0;
   const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),8000);
   try{
-    const r=await fetch(FN_URL+name,{method:post?'POST':'OPTIONS',signal:ctl.signal,
-      headers:post?{'Content-Type':'application/json','apikey':SUPABASE_KEY}:{},body:post?'{}':undefined});
+    const r=await fetch(FN_URL+name,{method:'POST',signal:ctl.signal,
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:'{}'});
     code=r.status;
   }catch(e){ code=0; }
   clearTimeout(to);
