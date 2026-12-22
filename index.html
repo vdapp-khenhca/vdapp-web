@@ -9139,12 +9139,13 @@ window.addEventListener('DOMContentLoaded',()=>{
 #xmToggle:hover{opacity:1}
 html.xmas-on{--bg:#0a121a;--bg2:#0f1a25;--bg3:#172636;--surface2:#122030;--border:#223548}
 html.xmas-on body{background:radial-gradient(ellipse 90% 40% at 50% 0,rgba(110,190,255,.10),transparent 70%),var(--bg)}
-html.xmas-on .pcard-wrap::after{display:block;content:"";position:absolute;left:16px;right:16px;top:-7px;height:20px;z-index:3;pointer-events:none;
+html.xmas-on .pcard-outer{position:relative}
+html.xmas-on .pcard-frame{background:#121e2b}
+html.xmas-on .pcard-outer::after{content:"";position:absolute;left:12px;right:12px;top:-6px;height:20px;z-index:5;pointer-events:none;
  background:linear-gradient(#fff,#eaf5ff) top/100% 7px no-repeat,
  radial-gradient(circle at 50% 0,#fff 10px,transparent 10.5px) 0 3px/30px 18px repeat-x,
  radial-gradient(circle at 50% 0,#eaf5ff 6px,transparent 6.5px) 15px 5px/30px 18px repeat-x;
  border-radius:8px 8px 10px 10px;filter:drop-shadow(0 2px 3px rgba(120,190,255,.45))}
-html.xmas-on .pcard-wrap:hover::after{transform:translateY(-14px) scale(1.04);transition:transform .5s}
 </style>
 <script id="vdapp-xmas-js">
 (function(){
