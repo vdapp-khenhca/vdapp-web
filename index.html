@@ -6609,8 +6609,9 @@ async function syncSepay(btn){
   const d=prompt('Lấy giao dịch trong bao nhiêu ngày gần đây? (1 đến 400)','30'); if(d===null) return;
   const days=Math.min(400,Math.max(1,parseInt(d,10)||30));
   const old=btn.innerHTML; btn.disabled=true; btn.innerHTML='Đang tìm…';
+  let account='';
   const call=async dry=>{
-    const r=await fetch(FN_URL+'sepay-sync',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({days,dry})});
+    const r=await fetch(FN_URL+'sepay-sync',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({days,dry,account})});
     return r.json();
   };
   try{
@@ -6620,8 +6621,18 @@ async function syncSepay(btn){
         :a.error==='sepay_unauthorized'?'SePay từ chối khóa. Cần tạo API Token ở my.sepay.vn rồi cài vào máy chủ (SEPAY_API_TOKEN)'
         :'Chưa đồng bộ được: '+(a.error||'lỗi lạ'),'error'); return;
     }
-    if(!a.toAdd){ showToast('Đã quét '+a.scanned+' khoản tiền vào, không có khoản nào thiếu','success'); return; }
-    if(!confirm('Tìm thấy '+a.toAdd+' khoản tiền vào chưa có đơn, tổng '+formatVND(a.amount)+'. Ghi hết vào Đơn hàng?')) return;
+    let c=a;
+    const accs=a.accounts||[];
+    if(accs.length>1){
+      const list=accs.map((x,i)=>(i+1)+'. '+(x.bank||'Ngân hàng')+' '+x.number+' ('+x.count+' khoản tiền vào)').join('\n');
+      const pick=prompt('Có '+accs.length+' tài khoản ngân hàng. Lấy tài khoản nào?\n\n'+list+'\n\nGõ số thứ tự, hoặc gõ 0 để lấy tất cả','1');
+      if(pick===null) return;
+      const k=parseInt(pick,10);
+      if(k>=1&&k<=accs.length){ account=accs[k-1].number; c=await call(true); if(!c.ok){ showToast('Chưa đồng bộ được','error'); return; } }
+    }
+    if(!c.toAdd){ showToast('Đã quét '+c.scanned+' khoản tiền vào, không có khoản nào thiếu','success'); return; }
+    const who=account?(' của tài khoản '+account):'';
+    if(!confirm('Tìm thấy '+c.toAdd+' khoản tiền vào'+who+' chưa có đơn, tổng '+formatVND(c.amount)+'. Ghi hết vào Đơn hàng?')) return;
     const b=await call(false);
     if(!b.ok){ showToast('Chưa ghi được: '+(b.error||'lỗi lạ'),'error'); return; }
     showToast('Đã ghi '+b.added+' khoản vào Đơn hàng','success');
