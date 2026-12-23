@@ -3271,6 +3271,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
           <label>Loại<select id="cfKind" onchange="admFilterChange('cf')"><option value="">Thu và chi</option><option value="in">Chỉ thu</option><option value="out">Chỉ chi</option></select></label>
           <label>Tài khoản<select id="cfAcct" onchange="admFilterChange('cf')"><option value="">Tất cả tài khoản</option></select></label>
           <label class="grow">Tìm<input type="search" id="cfQ" placeholder="Nội dung hoặc danh mục" autocomplete="off" oninput="admFilterChange('cf')"></label>
+          <button class="abtn" id="cfPickBtn" onclick="cfPickAccounts()" title="Chọn ngân hàng cần lấy dữ liệu, web nhớ cho các lần sau"><i class="bi bi-sliders"></i> <span id="cfPickLbl">Chọn ngân hàng</span></button>
           <button class="abtn" id="cfSyncBtn" onclick="cfSync(this)" title="Lấy tiền vào và tiền ra của các tài khoản ngân hàng từ SePay"><i class="bi bi-bank"></i> Lấy từ ngân hàng</button>
           <label style="min-width:0;"><select id="cfDays"><option value="7">7 ngày</option><option value="30">30 ngày</option><option value="90">90 ngày</option><option value="365">1 năm</option></select></label>
           <button class="abtn" onclick="loadCashflow(true)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button>
@@ -6665,10 +6666,11 @@ async function cfFetchAll(){
 }
 async function loadCashflow(force){
   const d=document.getElementById('cfNewDate'); if(d&&!d.value){ const n=new Date(Date.now()+7*3600000); d.value=n.toISOString().slice(0,10); }
-  cfFillCats();
+  cfFillCats(); cfPickLabel();
   const add=document.getElementById('cfAdd'); if(add) add.style.display=isAcct()?'none':'';
   const sb_=document.getElementById('cfSyncBtn'), dd=document.getElementById('cfDays');
-  if(sb_) sb_.style.display=isAcct()?'none':''; if(dd&&dd.closest('label')) dd.closest('label').style.display=isAcct()?'none':'';
+  if(sb_) sb_.style.display=isAcct()?'none':'';
+  const pk=document.getElementById('cfPickBtn'); if(pk) pk.style.display=isAcct()?'none':''; if(dd&&dd.closest('label')) dd.closest('label').style.display=isAcct()?'none':'';
   if(!_cfLoaded||force){
     try{ CASHFLOW=await cfFetchAll(); _cfLoaded=true; }catch(e){ showToast('Không tải được thu chi: '+e.message,'error'); return; }
   }
@@ -6676,13 +6678,54 @@ async function loadCashflow(force){
   // tự lấy giao dịch mới nhất từ ngân hàng khi mở trang (mỗi 5 phút một lần, chỉ quản trị)
   if(!isAcct() && Date.now()-_cfAuto>300000){ _cfAuto=Date.now(); cfSync(null,3,true); }
 }
+function cfSavedAccs(){ const v=SETTINGS&&SETTINGS.cfAccounts; return Array.isArray(v)?v.map(String):[]; }
+function cfPickLabel(){ const l=document.getElementById('cfPickLbl'); if(!l) return; const n=cfSavedAccs().length; l.textContent=n?('Ngân hàng đã chọn ('+n+')'):'Chọn ngân hàng'; }
+async function cfPickAccounts(after){
+  if(isAcct()) return;
+  document.getElementById('cfPickModal')?.remove();
+  const o=document.createElement('div'); o.id='cfPickModal';
+  o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px;';
+  o.innerHTML=`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;width:min(520px,100%);max-height:90vh;display:flex;flex-direction:column;color:var(--text);">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border);"><b>Lấy dữ liệu từ ngân hàng nào?</b>
+      <button class="abtn sm" onclick="document.getElementById('cfPickModal').remove()">Đóng</button></div>
+    <div id="cfPickBody" style="padding:16px 18px;overflow:auto;"><div style="color:var(--text2);padding:20px 0;text-align:center;">Đang lấy danh sách từ SePay…</div></div></div>`;
+  o.addEventListener('mousedown',e=>{ if(e.target===o) o.remove(); });
+  document.body.appendChild(o);
+  let a; try{
+    const r=await fetch(FN_URL+'sepay-sync',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({mode:'accounts'})});
+    a=await r.json();
+  }catch(e){ a={ok:false,error:'Không kết nối được máy chủ'}; }
+  const b=document.getElementById('cfPickBody'); if(!b) return;
+  if(!a.ok){ b.innerHTML=`<div style="color:#e5484d;">${escHtml(syErr(a))}</div>`; return; }
+  const saved=new Set(a.saved||[]);
+  window._cfPickList=a.accounts||[];
+  b.innerHTML=`<div style="font-size:13px;color:var(--text2);margin-bottom:10px;">Tích các tài khoản cần lấy. Web nhớ lựa chọn này, các lần đồng bộ sau không hỏi lại.</div>
+    ${window._cfPickList.map((x,i)=>`<label style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border);cursor:pointer;">
+      <input type="checkbox" class="cfPickCb" value="${escHtml(x.number)}" ${saved.has(x.number)?'checked':''}>
+      <div><div style="font-weight:600;">${escHtml(x.bank||'Ngân hàng')} ${escHtml(x.number)}</div>${x.holder?`<div style="font-size:12px;color:var(--text3);">${escHtml(x.holder)}</div>`:''}</div></label>`).join('')||'<div style="padding:14px 0;color:var(--text2);">SePay chưa có tài khoản nào.</div>'}
+    <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:14px;border-top:1px solid var(--border);margin-top:6px;">
+      <button class="abtn ok" id="cfPickSave">Lưu lựa chọn</button></div>`;
+  const sv=document.getElementById('cfPickSave');
+  if(sv) sv.onclick=async()=>{
+    const list=[...document.querySelectorAll('.cfPickCb:checked')].map(e=>e.value);
+    if(!list.length){ showToast('Chọn ít nhất một tài khoản','error'); return; }
+    sv.disabled=true;
+    const { error } = await sb.from('settings').upsert([{key:'cfAccounts',value:list}],{onConflict:'key'});
+    if(error){ sv.disabled=false; showToast('Chưa lưu được: '+error.message,'error'); return; }
+    SETTINGS.cfAccounts=list; cfPickLabel();
+    document.getElementById('cfPickModal')?.remove();
+    showToast('Đã lưu, các lần sau không hỏi lại','success');
+    if(typeof after==='function') after();
+  };
+}
 async function cfSync(btn,days,quiet){
   days=days||Number(admVal('cfDays'))||7;
+  if(!cfSavedAccs().length){ if(!quiet) cfPickAccounts(()=>cfSync(btn,days)); return; }
   const old=btn?btn.innerHTML:''; if(btn){ btn.disabled=true; btn.innerHTML='Đang lấy…'; }
   try{
     const r=await fetch(FN_URL+'sepay-sync',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({mode:'cashflow',days})});
     const a=await r.json();
-    if(!a.ok){ if(!quiet||a.error==='sepay_unauthorized'||a.error==='no_token') showToast(syErr(a),'error'); return; }
+    if(!a.ok){ if(a.error==='no_accounts'&&!quiet){ cfPickAccounts(()=>cfSync(btn,days)); return; } if(!quiet||a.error==='sepay_unauthorized'||a.error==='no_token') showToast(syErr(a),'error'); return; }
     if(a.added>0||!quiet){
       CASHFLOW=await cfFetchAll(); renderCashflow();
       showToast(a.added>0?('Đã thêm '+a.added+' giao dịch từ ngân hàng'):'Không có giao dịch mới','success');
@@ -6770,7 +6813,8 @@ async function syCall(dry,pick){
   return r.json();
 }
 function syErr(a){
-  return a.error==='no_token'?'Chưa có khóa API của SePay trên máy chủ'
+  return a.error==='no_accounts'?'Chưa chọn ngân hàng cần lấy dữ liệu. Bấm "Chọn ngân hàng" ở trang Thu chi'
+    :a.error==='no_token'?'Chưa có khóa API của SePay trên máy chủ'
     :a.error==='sepay_unauthorized'?'SePay từ chối khóa API Token (kiểm tra SEPAY_API_TOKEN)'
     :'Chưa đồng bộ được: '+(a.error||'lỗi lạ');
 }
@@ -6805,7 +6849,7 @@ async function syFind(days,account){
   b.innerHTML='<div style="padding:30px;text-align:center;color:var(--text2);">Đang lấy giao dịch từ SePay…</div>';
   let a; try{ a=await syCall(true); }catch(e){ a={ok:false,error:'Không kết nối được máy chủ'}; }
   if(!document.getElementById('syncModal')) return;
-  if(!a.ok){ b.innerHTML=`<div style="color:#e5484d;padding:12px 0;">${escHtml(syErr(a))}</div><button class="abtn" onclick="syStart(syLastBatch())">Quay lại</button>`; return; }
+  if(!a.ok){ b.innerHTML=`<div style="color:#e5484d;padding:12px 0;">${escHtml(syErr(a))}</div>${a.error==='no_accounts'?'<button class="abtn ok" onclick="cfPickAccounts(()=>syFind(_sy.days))">Chọn ngân hàng</button> ':''}<button class="abtn" onclick="syStart(syLastBatch())">Quay lại</button>`; return; }
   if(!_sy.accs.length||!_sy.account) _sy.accs=a.accounts||[];
   _sy.items=a.items||[];
   _sy.sel=new Set(_sy.items.filter(x=>!x.flag||x.flag==='dh').map(x=>x.ck));
