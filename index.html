@@ -3021,6 +3021,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
       <button class="adnav" onclick="showAdView('analytics',this);renderAnalytics()"><i class="bi bi-graph-up-arrow ico"></i> Thống kê</button>
       <button class="adnav adm-only" onclick="showAdView('email-marketing',this);renderEmailMarketing()"><i class="bi bi-envelope-paper-fill ico"></i> Email & Marketing</button>
       <button class="adnav adm-only" id="vouchersNavBtn" onclick="showAdView('vouchers',this);loadVouchers()"><i class="bi bi-ticket-perforated-fill ico"></i> Mã giảm giá</button>
+      <button class="adnav" onclick="showAdView('cashflow',this)"><i class="bi bi-cash-stack ico"></i> Thu chi</button>
       <button class="adnav adm-only" id="limitsNavBtn" onclick="showAdView('limits',this)"><i class="bi bi-hdd-stack-fill ico"></i> Hạn mức <span id="limitBadge" class="pend-badge" style="display:none;">!</span></button>
       <button class="adnav adm-only" onclick="showAdView('profile',this)"><i class="bi bi-gear-fill ico"></i> Thông tin</button>
     </div>
@@ -3257,6 +3258,45 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
             </table>
           </div>
         </div>
+      </div>
+
+      <!-- THU CHI -->
+      <div class="admin-view" id="view-cashflow">
+        <div class="afilter" id="cfFilter">
+          <label>Thời gian<select id="cfRange" onchange="admFilterChange('cf')">
+            <option value="today">Hôm nay</option><option value="yesterday">Hôm qua</option><option value="7">7 ngày qua</option><option value="week">Tuần này</option><option value="lastweek">Tuần trước</option><option value="30">30 ngày qua</option>
+            <option value="month" selected>Tháng này</option><option value="lastmonth">Tháng trước</option><option value="all">Tất cả</option><option value="custom">Tuỳ chọn…</option></select></label>
+          <label id="cfFromWrap" style="display:none;">Từ ngày<input type="date" id="cfFrom" onchange="admFilterChange('cf')"></label>
+          <label id="cfToWrap" style="display:none;">Đến ngày<input type="date" id="cfTo" onchange="admFilterChange('cf')"></label>
+          <label>Loại<select id="cfKind" onchange="admFilterChange('cf')"><option value="">Thu và chi</option><option value="in">Chỉ thu</option><option value="out">Chỉ chi</option></select></label>
+          <label class="grow">Tìm<input type="search" id="cfQ" placeholder="Nội dung hoặc danh mục" autocomplete="off" oninput="admFilterChange('cf')"></label>
+          <button class="abtn" onclick="loadCashflow(true)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button>
+        </div>
+        <div class="admin-stats" style="margin-bottom:12px;">
+          <div class="astat"><div class="astat-n" id="cfOrd" style="color:#2E9E7E;">—</div><div class="astat-l">Thu từ đơn hàng</div></div>
+          <div class="astat"><div class="astat-n" id="cfIn" style="color:#2E9E7E;">—</div><div class="astat-l">Thu khác (ghi tay)</div></div>
+          <div class="astat"><div class="astat-n" id="cfOut" style="color:#e5484d;">—</div><div class="astat-l">Tổng chi</div></div>
+          <div class="astat"><div class="astat-n" id="cfNet">—</div><div class="astat-l">Còn lại (thu trừ chi)</div></div>
+        </div>
+        <div class="aform" id="cfAdd" style="margin-bottom:12px;">
+          <div style="font-weight:700;margin-bottom:8px;">Ghi một khoản thu hoặc chi</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+            <label style="font-size:12px;color:var(--text3);">Loại<select id="cfNewKind" onchange="cfFillCats()" style="display:block;margin-top:4px;"><option value="out">Chi</option><option value="in">Thu khác</option></select></label>
+            <label style="font-size:12px;color:var(--text3);">Danh mục<select id="cfNewCat" style="display:block;margin-top:4px;"></select></label>
+            <label style="font-size:12px;color:var(--text3);">Số tiền<input type="text" inputmode="numeric" id="cfNewAmt" placeholder="VD 150000" style="display:block;margin-top:4px;width:130px;"></label>
+            <label style="font-size:12px;color:var(--text3);">Ngày<input type="date" id="cfNewDate" style="display:block;margin-top:4px;"></label>
+            <label class="grow" style="font-size:12px;color:var(--text3);flex:1;min-width:180px;">Nội dung<input type="text" id="cfNewNote" maxlength="200" placeholder="VD Gia hạn tên miền" style="display:block;margin-top:4px;width:100%;"></label>
+            <button class="abtn ok" onclick="cfSave(this)"><i class="bi bi-plus-lg"></i> Ghi</button>
+          </div>
+        </div>
+        <div class="aform" id="cfCats" style="margin-bottom:12px;"></div>
+        <div class="atable-wrap">
+          <div class="atable-head"><h3><i class="bi bi-cash-stack" style="color:var(--gold)"></i> Các khoản ghi tay</h3></div>
+          <div class="ascroll"><table style="min-width:640px;">
+            <thead><tr><th>Ngày</th><th>Loại</th><th>Danh mục</th><th>Nội dung</th><th>Số tiền</th><th></th></tr></thead>
+            <tbody id="cfTable"></tbody></table></div>
+        </div>
+        <div style="font-size:12px;color:var(--text3);padding:10px 2px;">Tiền thu từ đơn hàng (kể cả khoản chuyển khoản ngoài đồng bộ từ SePay) được tính tự động từ trang Đơn hàng, không cần ghi lại ở đây. Ở đây chỉ ghi các khoản chi và các khoản thu khác.</div>
       </div>
 
       <!-- HẠN MỨC HẠ TẦNG -->
@@ -5817,10 +5857,11 @@ function showAdView(id,btn){
   document.querySelectorAll('.adnav').forEach(b=>b.classList.remove('active'));
   if(!btn && id==='add-product') btn=document.getElementById('prodNavBtn');
   if(btn) btn.classList.add('active');
-  const titles={dashboard:'Dashboard','products-view':'Danh sách sản phẩm','add-product':'Thêm sản phẩm','orders-view':'Đơn hàng',accounts:'Quản lý tài khoản',analytics:'Thống kê truy cập','email-marketing':'Email & Marketing',profile:'Thông tin & Cài đặt',limits:'Hạn mức hạ tầng',vouchers:'Mã giảm giá'};
+  const titles={dashboard:'Dashboard','products-view':'Danh sách sản phẩm','add-product':'Thêm sản phẩm','orders-view':'Đơn hàng',accounts:'Quản lý tài khoản',analytics:'Thống kê truy cập','email-marketing':'Email & Marketing',profile:'Thông tin & Cài đặt',limits:'Hạn mức hạ tầng',cashflow:'Thu chi',vouchers:'Mã giảm giá'};
   document.getElementById('adminPageTitle').textContent=titles[id]||'';
   if(id==='dashboard') renderAdminDash();
   if(id==='limits') loadUsage(true);
+  if(id==='cashflow') loadCashflow();
   if(id==='add-product') applyDefaultImages();
 }
 
@@ -5934,7 +5975,7 @@ function admFilterChange(p){
   admChipMark(p);
   const custom = admVal(p+'Range')==='custom';
   ['FromWrap','ToWrap'].forEach(x=>{ const e=document.getElementById(p+x); if(e) e.style.display = custom?'':'none'; });
-  ({dash:renderAdminDash, ord:renderAdminOrders, prd:renderAdminProds, af:renderAccTable, mk:admFilterRecipients, an:renderAnalytics})[p]();
+  ({cf:renderCashflow, dash:renderAdminDash, ord:renderAdminOrders, prd:renderAdminProds, af:renderAccTable, mk:admFilterRecipients, an:renderAnalytics})[p]();
 }
 function admFilterAccounts(p, byPurchase){
   const q=admVal(p+'Q').trim().toLowerCase(), role=admVal(p+'Role'), tier=admVal(p+'Tier'), bought=admVal(p+'Bought'), prod=admVal(p+'Product');
@@ -6604,6 +6645,67 @@ async function resendLink(id){
 }
 
 const _savingOrders=new Set();   // tránh bấm Duyệt hai lần thành hai mail
+let CASHFLOW=[], _cfLoaded=false;
+const CF_CATS={out:['Quảng cáo','Tên miền, máy chủ, phần mềm','Nhân sự','Thuế, phí ngân hàng','Hoàn tiền cho khách','Mua bản quyền, nội dung','Khác'],in:['Thu khác']};
+function cfFillCats(){
+  const k=admVal('cfNewKind')||'out', sel=document.getElementById('cfNewCat'); if(!sel) return;
+  sel.innerHTML=CF_CATS[k].map(c=>`<option>${escHtml(c)}</option>`).join('');
+}
+async function loadCashflow(force){
+  const d=document.getElementById('cfNewDate'); if(d&&!d.value){ const n=new Date(Date.now()+7*3600000); d.value=n.toISOString().slice(0,10); }
+  cfFillCats();
+  const add=document.getElementById('cfAdd'); if(add) add.style.display=isAcct()?'none':'';
+  if(_cfLoaded&&!force){ renderCashflow(); return; }
+  const { data, error } = await sb.from('cashflow').select('*').order('occurred_at',{ascending:false}).limit(5000);
+  if(error){ showToast('Không tải được thu chi: '+error.message,'error'); return; }
+  CASHFLOW=data||[]; _cfLoaded=true; renderCashflow();
+}
+function renderCashflow(){
+  const tb=document.getElementById('cfTable'); if(!tb) return;
+  admChipMark('cf');
+  const [from,to]=admRange('cf'); const inR=t=>(!from||t>=from)&&(!to||t<to);
+  const kind=admVal('cfKind'), q=admVal('cfQ').trim().toLowerCase();
+  const rows=CASHFLOW.filter(r=>inR(new Date(r.occurred_at))&&(!kind||r.kind===kind)&&(!q||(r.note+' '+r.category).toLowerCase().includes(q)));
+  const ordSum=ORDERS.filter(o=>o.status==='approved'&&inR(orderTime(o))).reduce((s,o)=>s+(Number(o.price)||0),0);
+  const inSum=CASHFLOW.filter(r=>r.kind==='in'&&inR(new Date(r.occurred_at))).reduce((s,r)=>s+Number(r.amount),0);
+  const outRows=CASHFLOW.filter(r=>r.kind==='out'&&inR(new Date(r.occurred_at)));
+  const outSum=outRows.reduce((s,r)=>s+Number(r.amount),0);
+  const net=ordSum+inSum-outSum, el=id=>document.getElementById(id);
+  el('cfOrd').textContent=formatVND(ordSum); el('cfIn').textContent=formatVND(inSum); el('cfOut').textContent=formatVND(outSum);
+  el('cfNet').textContent=formatVND(net); el('cfNet').style.color=net<0?'#e5484d':'#2E9E7E';
+  const by={}; outRows.forEach(r=>{ by[r.category]=(by[r.category]||0)+Number(r.amount); });
+  const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  el('cfCats').style.display=cats.length?'':'none';
+  el('cfCats').innerHTML=cats.length?`<div style="font-weight:700;margin-bottom:8px;">Chi theo danh mục</div>`+cats.map(([c,v])=>`<div style="margin:6px 0;">
+    <div style="display:flex;justify-content:space-between;font-size:13px;"><span>${escHtml(c)}</span><b>${formatVND(v)} · ${Math.round(v/outSum*100)}%</b></div>
+    <div style="height:6px;border-radius:6px;background:var(--border);margin-top:4px;overflow:hidden;"><div style="height:100%;width:${Math.max(2,v/outSum*100)}%;background:#e5484d;"></div></div></div>`).join(''):'';
+  tb.innerHTML=rows.length?rows.map(r=>`<tr>
+    <td style="font-size:12px;color:var(--text2);white-space:nowrap;">${new Date(r.occurred_at).toLocaleDateString('vi-VN')}</td>
+    <td>${r.kind==='in'?'<span style="color:#2E9E7E;font-weight:700;">Thu</span>':'<span style="color:#e5484d;font-weight:700;">Chi</span>'}</td>
+    <td>${escHtml(r.category)}</td><td>${escHtml(r.note)}</td>
+    <td style="font-weight:700;white-space:nowrap;color:${r.kind==='in'?'#2E9E7E':'#e5484d'};">${r.kind==='in'?'+':'−'}${formatVND(r.amount)}</td>
+    <td>${isAcct()?'':`<button class="abtn sm no" onclick="cfDel(${r.id})"><i class="bi bi-trash"></i></button>`}</td></tr>`).join('')
+    :'<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text2);">Chưa có khoản nào trong khoảng này.</td></tr>';
+}
+async function cfSave(btn){
+  const kind=admVal('cfNewKind'), cat=admVal('cfNewCat')||'Khác', note=admVal('cfNewNote').trim();
+  const amt=Number(String(admVal('cfNewAmt')).replace(/[^\d]/g,'')), d=admVal('cfNewDate');
+  if(!(amt>0)){ showToast('Nhập số tiền lớn hơn 0','error'); return; }
+  if(!d){ showToast('Chọn ngày','error'); return; }
+  btn.disabled=true;
+  const { data, error } = await sb.from('cashflow').insert({kind,amount:amt,category:cat,note,occurred_at:d+'T12:00:00+07:00'}).select().single();
+  btn.disabled=false;
+  if(error){ showToast('Chưa ghi được: '+error.message,'error'); return; }
+  CASHFLOW.unshift(data); CASHFLOW.sort((a,b)=>new Date(b.occurred_at)-new Date(a.occurred_at));
+  document.getElementById('cfNewAmt').value=''; document.getElementById('cfNewNote').value='';
+  renderCashflow(); showToast('Đã ghi','success');
+}
+async function cfDel(id){
+  if(!confirm('Xóa khoản này?')) return;
+  const { error } = await sb.from('cashflow').delete().eq('id',id);
+  if(error){ showToast('Chưa xóa được','error'); return; }
+  CASHFLOW=CASHFLOW.filter(r=>r.id!==id); renderCashflow(); showToast('Đã xóa','success');
+}
 let _sy={days:30,account:'',accs:[],items:[],sel:new Set(),busy:false};
 function syLastBatch(){
   let best='',n=0;
