@@ -3248,6 +3248,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
         </div>
         <div class="atable-wrap">
           <div class="atable-head"><h3><i class="bi bi-receipt" style="color:var(--gold)"></i> Danh sách đơn hàng</h3>
+            <button class="abtn" id="sepaySyncBtn" onclick="syncSepay(this)" title="Lấy giao dịch cũ từ SePay, ghi các khoản chưa có đơn vào danh sách"><i class="bi bi-arrow-repeat"></i> Đồng bộ SePay</button>
             <button class="abtn" id="driveAllBtn" onclick="driveGrantAll(this)" style="display:none;"><i class="bi bi-google"></i> Duyệt Drive tất cả đơn chưa cấp</button></div>
           <div class="ascroll">
             <table style="min-width:900px;">
@@ -6603,6 +6604,31 @@ async function resendLink(id){
 }
 
 const _savingOrders=new Set();   // tránh bấm Duyệt hai lần thành hai mail
+async function syncSepay(btn){
+  if(isAcct()) return;
+  const d=prompt('Lấy giao dịch trong bao nhiêu ngày gần đây? (1 đến 400)','30'); if(d===null) return;
+  const days=Math.min(400,Math.max(1,parseInt(d,10)||30));
+  const old=btn.innerHTML; btn.disabled=true; btn.innerHTML='Đang tìm…';
+  const call=async dry=>{
+    const r=await fetch(FN_URL+'sepay-sync',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({days,dry})});
+    return r.json();
+  };
+  try{
+    const a=await call(true);
+    if(!a.ok){
+      showToast(a.error==='no_token'?'Chưa có khóa API của SePay trên máy chủ'
+        :a.error==='sepay_unauthorized'?'SePay từ chối khóa. Cần tạo API Token ở my.sepay.vn rồi cài vào máy chủ (SEPAY_API_TOKEN)'
+        :'Chưa đồng bộ được: '+(a.error||'lỗi lạ'),'error'); return;
+    }
+    if(!a.toAdd){ showToast('Đã quét '+a.scanned+' khoản tiền vào, không có khoản nào thiếu','success'); return; }
+    if(!confirm('Tìm thấy '+a.toAdd+' khoản tiền vào chưa có đơn, tổng '+formatVND(a.amount)+'. Ghi hết vào Đơn hàng?')) return;
+    const b=await call(false);
+    if(!b.ok){ showToast('Chưa ghi được: '+(b.error||'lỗi lạ'),'error'); return; }
+    showToast('Đã ghi '+b.added+' khoản vào Đơn hàng','success');
+    ORDERS=await API.get('getOrders'); renderAdminOrders(); renderAdminDash(); refreshPendingBadge();
+  }catch(e){ showToast('Không kết nối được máy chủ','error'); }
+  finally{ btn.disabled=false; btn.innerHTML=old; }
+}
 function extFieldHtml(id,f,v,ph){
   if(isAcct()) return `<div style="font-weight:600;">${escHtml(v||'—')}</div>`;
   return `<input type="text" value="${escHtml(v||'')}" placeholder="${ph}" maxlength="300" onchange="setExtField(${id},'${f}',this.value)"
