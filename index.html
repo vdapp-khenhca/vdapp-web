@@ -3248,7 +3248,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
         </div>
         <div class="atable-wrap">
           <div class="atable-head"><h3><i class="bi bi-receipt" style="color:var(--gold)"></i> Danh sách đơn hàng</h3>
-            <button class="abtn" id="sepaySyncBtn" onclick="syncSepay(this)" title="Lấy giao dịch cũ từ SePay, ghi các khoản chưa có đơn vào danh sách"><i class="bi bi-arrow-repeat"></i> Đồng bộ SePay</button>
+            <button class="abtn" id="sepaySyncBtn" onclick="syncSepay()" title="Lấy giao dịch cũ từ SePay, ghi các khoản chưa có đơn vào danh sách"><i class="bi bi-arrow-repeat"></i> Đồng bộ SePay</button>
             <button class="abtn" id="driveAllBtn" onclick="driveGrantAll(this)" style="display:none;"><i class="bi bi-google"></i> Duyệt Drive tất cả đơn chưa cấp</button></div>
           <div class="ascroll">
             <table style="min-width:900px;">
@@ -6604,41 +6604,110 @@ async function resendLink(id){
 }
 
 const _savingOrders=new Set();   // tránh bấm Duyệt hai lần thành hai mail
-async function syncSepay(btn){
+let _sy={days:30,account:'',accs:[],items:[],sel:new Set(),busy:false};
+function syLastBatch(){
+  let best='',n=0;
+  (ORDERS||[]).forEach(o=>{ if(o.type!=='external') return; const m=/lô(\d+)$/.exec(o.note||''); if(m&&m[1]>best) best=m[1]; });
+  if(best) n=ORDERS.filter(o=>o.type==='external'&&String(o.note||'').endsWith('lô'+best)).length;
+  return {batch:best,n};
+}
+function syClose(){ const e=document.getElementById('syncModal'); if(e) e.remove(); }
+async function syCall(dry,pick){
+  const r=await fetch(FN_URL+'sepay-sync',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),
+    body:JSON.stringify({days:_sy.days,dry,account:_sy.account,pick})});
+  return r.json();
+}
+function syErr(a){
+  return a.error==='no_token'?'Chưa có khóa API của SePay trên máy chủ'
+    :a.error==='sepay_unauthorized'?'SePay từ chối khóa API Token (kiểm tra SEPAY_API_TOKEN)'
+    :'Chưa đồng bộ được: '+(a.error||'lỗi lạ');
+}
+function syncSepay(){
   if(isAcct()) return;
-  const d=prompt('Lấy giao dịch trong bao nhiêu ngày gần đây? (1 đến 400)','30'); if(d===null) return;
-  const days=Math.min(400,Math.max(1,parseInt(d,10)||30));
-  const old=btn.innerHTML; btn.disabled=true; btn.innerHTML='Đang tìm…';
-  let account='';
-  const call=async dry=>{
-    const r=await fetch(FN_URL+'sepay-sync',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({days,dry,account})});
-    return r.json();
-  };
+  syClose();
+  const lb=syLastBatch();
+  const o=document.createElement('div'); o.id='syncModal';
+  o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px;';
+  o.innerHTML=`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;color:var(--text);">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border);">
+      <b style="font-size:16px;">Đồng bộ giao dịch từ SePay</b>
+      <button class="abtn sm" onclick="syClose()">Đóng</button></div>
+    <div id="syBody" style="padding:16px 18px;overflow:auto;"></div></div>`;
+  o.addEventListener('mousedown',e=>{ if(e.target===o) syClose(); });
+  document.body.appendChild(o);
+  syStart(lb);
+}
+function syStart(lb){
+  const b=document.getElementById('syBody'); if(!b) return;
+  b.innerHTML=`<div style="font-size:13px;color:var(--text2);margin-bottom:10px;">Chọn khoảng thời gian, web sẽ liệt kê các khoản tiền vào chưa có đơn. Bạn tích chọn khoản nào cần ghi.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      ${[7,30,90,365].map(d=>`<button class="abtn" onclick="syFind(${d})">${d===365?'1 năm':d+' ngày'} gần đây</button>`).join('')}
+    </div>
+    ${lb&&lb.batch?`<div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;color:var(--text2);">Lần đồng bộ gần nhất ghi ${lb.n} khoản.
+      <button class="abtn sm no" style="margin-left:8px;" onclick="syUndo('${lb.batch}',this)"><i class="bi bi-arrow-counterclockwise"></i> Hoàn tác lần đó</button></div>`:''}`;
+}
+async function syFind(days,account){
+  const b=document.getElementById('syBody'); if(!b) return;
+  if(days) _sy.days=days;
+  if(account!==undefined) _sy.account=account;
+  b.innerHTML='<div style="padding:30px;text-align:center;color:var(--text2);">Đang lấy giao dịch từ SePay…</div>';
+  let a; try{ a=await syCall(true); }catch(e){ a={ok:false,error:'Không kết nối được máy chủ'}; }
+  if(!document.getElementById('syncModal')) return;
+  if(!a.ok){ b.innerHTML=`<div style="color:#e5484d;padding:12px 0;">${escHtml(syErr(a))}</div><button class="abtn" onclick="syStart(syLastBatch())">Quay lại</button>`; return; }
+  if(!_sy.accs.length||!_sy.account) _sy.accs=a.accounts||[];
+  _sy.items=a.items||[];
+  _sy.sel=new Set(_sy.items.filter(x=>!x.flag||x.flag==='dh').map(x=>x.ck));
+  _sy.scanned=a.scanned; syRender();
+}
+function syRender(){
+  const scanned=_sy.scanned||0;
+  const b=document.getElementById('syBody'); if(!b) return;
+  const chip=(label,val)=>`<button class="abtn sm" onclick="syFind(0,'${val}')" style="${_sy.account===val?'background:var(--gold);color:#111;border-color:var(--gold);':''}">${escHtml(label)}</button>`;
+  const accs=_sy.accs.length>1?`<div style="margin-bottom:12px;"><div style="font-size:12px;color:var(--text3);margin-bottom:6px;">Tài khoản ngân hàng</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${chip('Tất cả','')}${_sy.accs.map(x=>chip((x.bank||'Ngân hàng')+' '+x.number+' ('+x.count+')',x.number)).join('')}</div></div>`:'';
+  const badge={self:'Có vẻ chuyển nội bộ',tiny:'Số tiền rất nhỏ',dh:'Có mã DH nhưng không có đơn'};
+  const rows=_sy.items.map(x=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--border);cursor:pointer;">
+      <input type="checkbox" ${_sy.sel.has(x.ck)?'checked':''} onchange="sySel('${x.ck}',this.checked)" style="margin-top:3px;">
+      <div style="flex:1;min-width:0;"><div style="font-size:12.5px;word-break:break-word;">${escHtml(x.content||'(không có nội dung)')}</div>
+        <div style="font-size:11px;color:var(--text3);">${escHtml(x.date)} · ${escHtml(x.bank)} ${escHtml(x.account.slice(-4)?'****'+x.account.slice(-4):'')}${x.flag?` · <span style="color:#f5a623;">${badge[x.flag]}</span>`:''}</div></div>
+      <b style="color:var(--gold);white-space:nowrap;">${formatVND(x.amount)}</b></label>`).join('');
+  b.innerHTML=`${accs}
+    <div style="font-size:13px;color:var(--text2);margin-bottom:6px;">Đã quét ${scanned} khoản tiền vào, ${_sy.items.length} khoản chưa có đơn.
+      ${_sy.items.length?`<a href="javascript:void(0)" onclick="syAll(true)">Chọn hết</a> · <a href="javascript:void(0)" onclick="syAll(false)">Bỏ hết</a>`:''}</div>
+    <div>${rows||'<div style="padding:18px 0;color:var(--text2);">Không có khoản nào thiếu.</div>'}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--border);margin-top:6px;">
+      <button class="abtn" onclick="syStart(syLastBatch())">Quay lại</button>
+      <button class="abtn ok" id="syGo" onclick="syCommit(this)"></button></div>`;
+  sySum();
+}
+function sySum(){
+  const g=document.getElementById('syGo'); if(!g) return;
+  const sel=_sy.items.filter(x=>_sy.sel.has(x.ck));
+  g.disabled=!sel.length;
+  g.innerHTML='Ghi '+sel.length+' khoản đã chọn ('+formatVND(sel.reduce((s,x)=>s+x.amount,0))+')';
+}
+function sySel(ck,on){ if(on) _sy.sel.add(ck); else _sy.sel.delete(ck); sySum(); }
+function syAll(on){ _sy.sel=new Set(on?_sy.items.map(x=>x.ck):[]); syRender(); }
+async function syCommit(btn){
+  if(_sy.busy) return; _sy.busy=true; btn.disabled=true; btn.textContent='Đang ghi…';
   try{
-    const a=await call(true);
-    if(!a.ok){
-      showToast(a.error==='no_token'?'Chưa có khóa API của SePay trên máy chủ'
-        :a.error==='sepay_unauthorized'?'SePay từ chối khóa. Cần tạo API Token ở my.sepay.vn rồi cài vào máy chủ (SEPAY_API_TOKEN)'
-        :'Chưa đồng bộ được: '+(a.error||'lỗi lạ'),'error'); return;
-    }
-    let c=a;
-    const accs=a.accounts||[];
-    if(accs.length>1){
-      const list=accs.map((x,i)=>(i+1)+'. '+(x.bank||'Ngân hàng')+' '+x.number+' ('+x.count+' khoản tiền vào)').join('\n');
-      const pick=prompt('Có '+accs.length+' tài khoản ngân hàng. Lấy tài khoản nào?\n\n'+list+'\n\nGõ số thứ tự, hoặc gõ 0 để lấy tất cả','1');
-      if(pick===null) return;
-      const k=parseInt(pick,10);
-      if(k>=1&&k<=accs.length){ account=accs[k-1].number; c=await call(true); if(!c.ok){ showToast('Chưa đồng bộ được','error'); return; } }
-    }
-    if(!c.toAdd){ showToast('Đã quét '+c.scanned+' khoản tiền vào, không có khoản nào thiếu','success'); return; }
-    const who=account?(' của tài khoản '+account):'';
-    if(!confirm('Tìm thấy '+c.toAdd+' khoản tiền vào'+who+' chưa có đơn, tổng '+formatVND(c.amount)+'. Ghi hết vào Đơn hàng?')) return;
-    const b=await call(false);
-    if(!b.ok){ showToast('Chưa ghi được: '+(b.error||'lỗi lạ'),'error'); return; }
-    showToast('Đã ghi '+b.added+' khoản vào Đơn hàng','success');
+    const r=await syCall(false,[..._sy.sel]);
+    if(!r.ok){ showToast(syErr(r),'error'); sySum(); return; }
     ORDERS=await API.get('getOrders'); renderAdminOrders(); renderAdminDash(); refreshPendingBadge();
-  }catch(e){ showToast('Không kết nối được máy chủ','error'); }
-  finally{ btn.disabled=false; btn.innerHTML=old; }
+    const b=document.getElementById('syBody'); if(!b) return;
+    b.innerHTML=`<div style="padding:10px 0 16px;">Đã ghi <b>${r.added}</b> khoản vào Đơn hàng.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="abtn" onclick="syClose()">Xong</button>
+      ${r.batch?`<button class="abtn sm no" onclick="syUndo('${r.batch}',this)"><i class="bi bi-arrow-counterclockwise"></i> Hoàn tác lần này</button>`:''}</div>`;
+  }catch(e){ showToast('Không kết nối được máy chủ','error'); sySum(); }
+  finally{ _sy.busy=false; }
+}
+async function syUndo(batch,btn){
+  if(!/^\d+$/.test(batch)) return;
+  btn.disabled=true; btn.textContent='Đang hoàn tác…';
+  const { data, error } = await sb.from('orders').delete().eq('type','external').like('note','%lô'+batch).select('id');
+  if(error){ showToast('Chưa hoàn tác được: '+error.message,'error'); btn.disabled=false; return; }
+  ORDERS=await API.get('getOrders'); renderAdminOrders(); renderAdminDash(); refreshPendingBadge();
+  showToast('Đã hoàn tác, xóa '+(data?data.length:0)+' khoản','success');
+  syStart(syLastBatch());
 }
 function extFieldHtml(id,f,v,ph){
   if(isAcct()) return `<div style="font-weight:600;">${escHtml(v||'—')}</div>`;
