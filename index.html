@@ -6553,8 +6553,8 @@ function renderAdminOrders(){
     return `
     <tr>
       <td style="font-family:monospace;font-size:12px;color:var(--text2);">#${escHtml(String(o.id).slice(-6))}</td>
-      <td>${buyerHtml(o)}</td>
-      <td><div>${escHtml(shortName(o.name))}</div>${o.version&&o.version!=='—'?`<div style="font-size:11px;color:var(--gold);">${escHtml(o.version)}</div>`:''}</td>
+      <td>${o.type==='external'?extFieldHtml(id,'buyer',o.buyer,'Người mua / STK')+'<div class="asub">Chuyển khoản ngoài</div>':buyerHtml(o)}</td>
+      <td>${o.type==='external'?extFieldHtml(id,'name',o.name,'Sản phẩm / nội dung'):`<div>${escHtml(shortName(o.name))}</div>`}${o.version&&o.version!=='—'?`<div style="font-size:11px;color:var(--gold);">${escHtml(o.version)}</div>`:''}</td>
       <td style="color:var(--gold);font-weight:700;white-space:nowrap;">${Number(o.price)>0?formatVND(o.price):'Miễn phí'}${o.voucherCode?`<div style="font-size:11px;font-weight:600;color:#2E9E7E;">Mã ${escHtml(o.voucherCode)} −${formatVND(o.discount)}</div>`:''}</td>
       <td style="font-size:12px;color:var(--text2);">${formatDT(orderTime(o).toISOString())}</td>
       <td>${statusHtml(o.status)}${driveBadgeHtml(o)}</td>
@@ -6603,6 +6603,20 @@ async function resendLink(id){
 }
 
 const _savingOrders=new Set();   // tránh bấm Duyệt hai lần thành hai mail
+function extFieldHtml(id,f,v,ph){
+  if(isAcct()) return `<div style="font-weight:600;">${escHtml(v||'—')}</div>`;
+  return `<input type="text" value="${escHtml(v||'')}" placeholder="${ph}" maxlength="300" onchange="setExtField(${id},'${f}',this.value)"
+    style="width:100%;min-width:140px;padding:5px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;font-family:var(--font);">`;
+}
+async function setExtField(id,f,val){
+  const o=ORDERS.find(x=>String(x.id)===String(id)); if(!o||o.type!=='external') return;
+  val=String(val||'').trim().slice(0,300);
+  if(!val){ showToast('Không để trống nhé','error'); renderAdminOrders(); return; }
+  const { data, error } = await sb.from('orders').update({[f]:val}).eq('id',id).select('id');
+  if(error||!data||!data.length){ showToast('Chưa lưu được: máy chủ không lưu. Thử lại nhé.','error'); renderAdminOrders(); return; }
+  o[f]=val; renderAdminOrders();
+  showToast('Đã lưu','success');
+}
 async function approveOrder(id){
   let o=ORDERS.find(x=>String(x.id)===String(id)); if(!o || _savingOrders.has(String(id))) return;
   let url=o.downloadUrl;
