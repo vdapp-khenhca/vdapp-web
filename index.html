@@ -9345,16 +9345,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     try{sessionStorage.setItem(KEY,'1');}catch(e){}
   };
   document.addEventListener('keydown',function(e){if(e.key==='Escape')bioClose();});
-  window.addEventListener('load',function(){
-    try{
-      if(navigator.webdriver && !window.__bioForce) return;      // không hiện cho trình tự động / kiểm thử
-      if(sessionStorage.getItem(KEY)) return;                    // mỗi lần mở web chỉ hiện 1 lần
-    }catch(e){}
-    setTimeout(function(){
-      if(document.querySelector('#adminPanel.open')) return;
-      bioOpen();
-    },900);
-  });
+  // không tự hiện khi vào web; chỉ mở khi khách bấm nút Liên hệ (bioOpen)
 })();
 </script>
 
