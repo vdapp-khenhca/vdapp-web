@@ -9556,13 +9556,12 @@ html.xmas-on .pcard-frame{background:#121e2b}
 <!-- vdapp-tet: trang trí Tết, giữ nguyên giao diện. Chế độ lấy từ cài đặt admin (auto: 6/1 đến 24/2, on: luôn bật, off: tắt) -->
 <style id="vdapp-tet-css">
 #tetScene{position:fixed;left:0;right:0;top:64px;height:0;z-index:150;pointer-events:none}
-#tetScene .tb{position:absolute;top:0;width:100px;height:auto;opacity:.95;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+#tetScene .tb{position:absolute;top:0;width:88px;height:auto;opacity:.95;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
 #tetScene .tb svg{width:100%;height:auto;display:block}
 #tetScene .tb.l{left:0}
 #tetScene .tb.r{right:0;transform:scaleX(-1)}
 #tetScene .tl{position:absolute;top:0;transform-origin:50% 0;animation:tetSway 3.4s ease-in-out infinite alternate;filter:drop-shadow(0 4px 8px rgba(210,32,43,.45))}
 #tetScene .tl.l,#tetScene .tl.r{display:none}
-@media(min-width:1500px){#tetScene .tb{width:200px}#tetScene .tl.l{display:block;left:130px}#tetScene .tl.r{display:block;right:130px;animation-delay:-1.7s}}
 #tetScene .tl.l2{left:4px;top:-2px;transform:scale(.62);transform-origin:50% 0;animation-delay:-.8s}
 #tetScene .tl.r2{right:4px;top:-2px;transform:scale(.62);transform-origin:50% 0;animation-delay:-2.4s}
 @keyframes tetSway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
@@ -9572,7 +9571,6 @@ html.xmas-on .pcard-frame{background:#121e2b}
 #tetToggle{position:fixed;left:10px;bottom:26px;z-index:9000;width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:15px;line-height:1;cursor:pointer;opacity:.55;padding:0}
 #tetToggle:hover{opacity:1}
 @media(max-width:700px){#tetScene .tb{width:80px}}
-@media(prefers-reduced-motion:reduce){#tetScene .tl{animation:none}}
 </style>
 <script id="vdapp-tet-js">
 (function(){
@@ -9584,16 +9582,16 @@ html.xmas-on .pcard-frame{background:#121e2b}
   function allowed(){ if(location.search.indexOf('tet=1')>-1) return true; if(mode==='off') return false; return mode==='on'||inSeason(); }
   function resize(){ if(!cv) return; W=cv.width=window.innerWidth; H=cv.height=window.innerHeight; }
   function seed(){
-    var n=window.innerWidth<700?14:28; P=[];
-    for(var i=0;i<n;i++) P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*3+4,v:Math.random()*.5+.35,s:Math.random()*6.283,w:Math.random()*.8+.3,a:Math.random()*6.283,rv:(Math.random()-.5)*.03,c:i%5===0?'#ff8fa3':'#ffd23f'});
+    var n=window.innerWidth<700?18:40; P=[];
+    for(var i=0;i<n;i++) P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*5+7,v:Math.random()*.6+.5,s:Math.random()*6.283,w:Math.random()*.8+.3,a:Math.random()*6.283,rv:(Math.random()-.5)*.03,c:i%5===0?'#ff8fa3':'#ffd23f'});
   }
   function draw(){
     ctx.clearRect(0,0,W,H);
     for(var i=0;i<P.length;i++){ var f=P[i];
       f.y+=f.v; f.s+=.01; f.x+=Math.sin(f.s)*f.w; f.a+=f.rv;
       if(f.y>H+10){ f.y=-10; f.x=Math.random()*W; }
-      ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.a); ctx.globalAlpha=.85; ctx.fillStyle=f.c;
-      ctx.beginPath(); ctx.ellipse(0,0,f.r*.55,f.r,0,0,6.283); ctx.fill(); ctx.restore(); }
+      ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.a); ctx.globalAlpha=.95; ctx.fillStyle=f.c; ctx.strokeStyle='rgba(200,120,10,.9)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.ellipse(0,0,f.r*.55,f.r,0,0,6.283); ctx.fill(); ctx.stroke(); ctx.restore(); }
     raf=requestAnimationFrame(draw);
   }
   function start(){
@@ -9603,7 +9601,7 @@ html.xmas-on .pcard-frame{background:#121e2b}
     document.body.appendChild(sc);
     cv=document.createElement('canvas'); cv.id='tetPetals'; cv.setAttribute('aria-hidden','true');
     document.body.appendChild(cv); ctx=cv.getContext('2d'); resize(); seed();
-    if(!window.matchMedia||!window.matchMedia('(prefers-reduced-motion: reduce)').matches) draw();
+    draw();
   }
   function stop(){
     running=false; cancelAnimationFrame(raf);
