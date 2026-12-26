@@ -208,9 +208,16 @@ nav {
 }
 /* Nav inline search */
 .nav-search-inline {
-  flex: 1; max-width: 340px;
+  flex: 0 1 210px; max-width: 210px; min-width: 0;
   position: relative;
+  transition: flex-basis .25s, max-width .25s;
 }
+.nav-search-inline:focus-within { flex-basis: 320px; max-width: 320px; }
+.nav-tools { display:flex; align-items:center; justify-content:center; gap:8px; flex:1; min-width:0; }
+.nav-voice-btn { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:7px; height:40px; padding:0 16px; border:0; border-radius:980px; cursor:pointer; font-family:var(--font); font-size:13.5px; font-weight:800; white-space:nowrap; color:#1a1405; background:linear-gradient(135deg,#E6C98A,#D4AF6A 55%,#B9924E); box-shadow:0 2px 12px rgba(212,175,106,.35); transition:transform .15s, box-shadow .2s; }
+.nav-voice-btn:hover { transform:translateY(-1px); box-shadow:0 4px 18px rgba(212,175,106,.5); }
+.nav-voice-btn i { font-size:16px; }
+@media(max-width:520px){ .nav-voice-btn { width:40px; padding:0; } .nav-voice-btn span { display:none; } }
 .nav-search-inline input {
   width: 100%; height: 40px;
   padding: 0 36px 0 36px;
@@ -268,7 +275,7 @@ nav {
 .nsr-type { font-size: 11px; color: var(--text2); margin-top: 1px; }
 .nsr-price { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--gold); white-space: nowrap; }
 .nsr-empty { padding: 20px; text-align: center; color: var(--text2); font-size: 13px; }
-@media(max-width:900px){ .nav-search-inline{ max-width:200px; } }
+@media(max-width:900px){ .nav-search-inline{ flex-basis:170px; max-width:170px; } .nav-search-inline:focus-within{ flex-basis:240px; max-width:240px; } }
 @media(max-width:680px){ .nav-search-inline{ display:none; } }
 .logo {
   display: flex; align-items: center; gap: 9px;
@@ -2155,13 +2162,16 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
     <li><a href="#payment">Thanh toán</a></li>
     <li><a href="#contact">Liên hệ</a></li>
   </ul>
-  <!-- NAV INLINE SEARCH -->
+  <!-- NAV INLINE SEARCH + nút Giọng nói AI -->
+  <div class="nav-tools">
   <div class="nav-search-inline">
     <i class="bi bi-search nsi"></i>
     <input type="search" name="vd_nav_q" id="navSearchInput" placeholder="Tìm sản phẩm..." autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other"
       oninput="navSearch(this.value)" onfocus="showNavResults()" onblur="setTimeout(hideNavResults,180)">
     <button class="nsc" onclick="clearNavSearch()" aria-label="Xoá tìm kiếm"><i class="bi bi-x-circle-fill"></i></button>
     <div class="nav-search-results" id="navSearchResults"></div>
+  </div>
+  <button class="nav-voice-btn" type="button" onclick="voOpen()" aria-label="Dịch vụ tạo giọng nói AI"><i class="bi bi-mic-fill"></i><span>Giọng nói AI</span></button>
   </div>
   <div class="nav-right">
     <button class="nav-contact-btn" type="button" onclick="bioOpen()" aria-label="Liên hệ"><i class="bi bi-telephone-fill"></i><span>Liên hệ</span></button>
@@ -5269,17 +5279,17 @@ async function editPaymentInfo(btn){
   const em=document.getElementById('pBuyerEmail').value, ph=document.getElementById('pBuyerPhone').value;
   const old=ORDERS.find(o=>String(o.id)===String(id)); if(old) old.status='cancelled';
   _watchOrderId=null;
-  const { type, planId, months, name, price, selectedVer, productId, versions, free } = PAY;
-  openPayment({ type, planId, months, name, price, selectedVer, productId, versions, free });
+  const { type, planId, months, name, price, selectedVer, productId, versions, free, voice } = PAY;
+  openPayment({ type, planId, months, name, price, selectedVer, productId, versions, free, voice });
   document.getElementById('pBuyerEmail').value=em;
   document.getElementById('pBuyerPhone').value=ph;
   updateEmailNotice();
   renderProducts();
 }
 function retryPayment(){
-  const { type, planId, months, name, price, selectedVer, productId, versions, free } = PAY;
+  const { type, planId, months, name, price, selectedVer, productId, versions, free, voice } = PAY;
   _watchOrderId = null;
-  openPayment({ type, planId, months, name, price, selectedVer, productId, versions, free });
+  openPayment({ type, planId, months, name, price, selectedVer, productId, versions, free, voice });
 }
 // đóng khung thanh toán = bỏ đơn đang chờ tiền (bấm mua lại sẽ tạo đơn mới). Chỉ nút X (hoặc nút Quay lại của trình duyệt) mới đóng, bấm ra ngoài không đóng.
 function cancelPendingPayOrder(){
@@ -5305,7 +5315,7 @@ async function closePaymentX(){
 }
 
 function renderPaySingle(){
-  document.getElementById('payModalLabel').textContent = PAY.type==='plan' ? 'Đăng ký hội viên' : 'Mua sản phẩm';
+  document.getElementById('payModalLabel').textContent = PAY.type==='plan' ? 'Đăng ký hội viên' : PAY.type==='voice' ? 'Đặt giọng nói AI' : 'Mua sản phẩm';
   document.getElementById('payModalTitle').textContent = PAY.name;
 
   // Reset form/trạng thái mỗi lần mở
@@ -5329,9 +5339,18 @@ function renderPaySingle(){
       <div class="ver-card ${v===PAY.selectedVer?'selected':''}" onclick="selectPaySingleVersion('${v}')">
         <div class="ver-name">${v}</div>
       </div>`).join('');
+  } else if(PAY.type==='voice' && PAY.voice){
+    vBox.style.display = '';
+    vBox.querySelector('label').textContent = 'Đơn của bạn';
+    const V=PAY.voice;
+    vGrid.innerHTML = '<div style="grid-column:1/-1;font-size:13px;line-height:1.7;color:var(--text2);background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">'
+      + '<b style="color:var(--text)">'+numVN(V.chars)+' ký tự</b> · '+(V.clone?'Clone giọng của bạn':'Giọng có sẵn')+'<br>'
+      + (V.purpose?'Mục đích: '+escHtml(V.purpose)+'<br>':'') + (V.style?'Phong cách: '+escHtml(V.style):'')
+      + (V.clone?'<br><span style="color:var(--gold)">Sau khi đặt, gửi file ghi âm mẫu qua Zalo 0946 770 648.</span>':'') + '</div>';
   } else {
     vBox.style.display = 'none';
   }
+  if(PAY.type!=='voice'){ const _vl=vBox.querySelector('label'); if(_vl) _vl.textContent='Phiên bản'; }
 
   // chưa tạo đơn thì chưa cho thấy QR: khách trả tiền trước khi có đơn là mất dấu
   document.querySelector('#payOverlay .pay-modal').classList.add('no-qr');
@@ -5589,7 +5608,12 @@ async function createOrder(){
   const orderId=PAY._orderId || Date.now();      // dùng mã đã sinh khi mở modal
   const key=newOrderKey();
   const pass=await getOrderPass();
-  const { data, error } = await sb.rpc('create_order', {
+  const { data, error } = PAY.type==='voice' ? await sb.rpc('create_voice_order', {
+    p_id:orderId, p_email:document.getElementById('pBuyerEmail').value.trim(),
+    p_phone:document.getElementById('pBuyerPhone').value.trim(), p_guest_key:key,
+    p_script:PAY.voice.script, p_clone:!!PAY.voice.clone, p_voice_ref:PAY.voice.ref||'',
+    p_style:PAY.voice.style||'', p_purpose:PAY.voice.purpose||'', p_pass:pass
+  }) : await sb.rpc('create_order', {
     p_id:orderId, p_type:PAY.type, p_product_id:PAY.type==='plan'?null:PAY.productId,
     p_version:PAY.type==='plan'?null:(PAY.selectedVer||null),
     p_plan:PAY.type==='plan'?PAY.planId:null, p_months:PAY.type==='plan'?PAY.months:null,
@@ -6556,7 +6580,7 @@ function clearProductForm(){
 
 // đơn đã duyệt, có email và link Google mà chưa được cấp quyền xem Drive
 function driveTodoOrders(){
-  return ORDERS.filter(o=>o.status==='approved' && o.type!=='plan' && o.email && o.driveAccess!=='granted' && /google\.com\//i.test(o.downloadUrl||''));
+  return ORDERS.filter(o=>o.status==='approved' && o.type!=='plan' && o.type!=='voice' && o.email && o.driveAccess!=='granted' && /google\.com\//i.test(o.downloadUrl||''));
 }
 async function driveGrantAll(btn){
   if(isAcct() || !DRIVE_AUTO) return;
@@ -6579,7 +6603,7 @@ async function driveGrantAll(btn){
 }
 // trạng thái quyền xem Google Drive của từng đơn (hiện dưới cột Trạng thái)
 function driveBadgeHtml(o){
-  if(!DRIVE_AUTO || o.status!=='approved' || o.type==='plan' || !o.email) return '';
+  if(!DRIVE_AUTO || o.status!=='approved' || o.type==='plan' || o.type==='voice' || !o.email) return '';
   const st='display:inline-block;margin-top:5px;padding:2px 8px;border-radius:980px;font-size:11px;font-weight:700;white-space:nowrap;';
   if(o.driveAccess==='granted'){
     const when=o.driveAt?' lúc '+formatDT(o.driveAt):'';
@@ -6630,7 +6654,8 @@ function renderAdminOrders(){
             <button class="abtn sm no" onclick="rejectOrder('${id}')"><i class="bi bi-x-circle-fill"></i>Từ chối</button>`:''}
           ${!isAcct()&&(o.status==='expired'||o.status==='cancelled')?`<button class="abtn sm ok" onclick="approveOrder('${id}')" title="Khách đã chuyển khoản muộn"><i class="bi bi-check-circle-fill"></i>Duyệt</button>`:''}
           ${!isAcct()&&o.status==='approved'?`<button class="abtn sm" onclick="resendLink('${id}')" ${o.downloadUrl&&o.email?'':'disabled'}><i class="bi bi-envelope-fill"></i>${o.linkSentAt?'Gửi lại':'Gửi email link'}</button>`:''}
-          ${DRIVE_AUTO&&!isAcct()&&o.status==='approved'&&o.type!=='plan'&&o.email?`<button class="abtn sm" onclick="driveGrantOrder('${id}',this)" title="${o.driveAccess==='granted'?'Đã cấp quyền Drive cho email khách. Bấm để cấp lại':o.driveAccess==='failed'?escHtml('Lần trước lỗi: '+(o.driveError||'')):'Thêm email khách vào quyền xem Google Drive'}"><i class="bi bi-google"></i>${o.driveAccess==='granted'?'Cấp lại Drive':'Cấp quyền Drive'}</button>`:''}
+          ${o.type==='voice'&&!isAcct()?`<button class="abtn sm" onclick="voView('${id}')"><i class="bi bi-mic-fill"></i>Xem lời thoại</button>`:''}
+          ${DRIVE_AUTO&&!isAcct()&&o.status==='approved'&&o.type!=='plan'&&o.type!=='voice'&&o.email?`<button class="abtn sm" onclick="driveGrantOrder('${id}',this)" title="${o.driveAccess==='granted'?'Đã cấp quyền Drive cho email khách. Bấm để cấp lại':o.driveAccess==='failed'?escHtml('Lần trước lỗi: '+(o.driveError||'')):'Thêm email khách vào quyền xem Google Drive'}"><i class="bi bi-google"></i>${o.driveAccess==='granted'?'Cấp lại Drive':'Cấp quyền Drive'}</button>`:''}
         </div>
       </td>
     </tr>`;
@@ -8221,7 +8246,7 @@ function _deliveryHtml(o, url, free){
       <div style="font-size:44px;margin-bottom:6px;">${free?'🎁':'🎉'}</div>
       <div style="font-size:20px;font-weight:800;margin-bottom:4px;">${free?'Cảm ơn bạn đã nhận sản phẩm!':'Cảm ơn bạn đã mua hàng!'}</div>
       <div style="font-size:13px;color:var(--text2);">${free?'Sản phẩm miễn phí đã sẵn sàng':'Đơn <b>#'+String(o.id).slice(-6)+'</b> đã được xác nhận'}</div>
-      ${o.type==='plan'?`<div style="color:var(--text2);font-size:13px;margin:18px 0 12px;">Gói hội viên của bạn đã được kích hoạt.</div>`:link
+      ${o.type==='voice'?`<div style="color:var(--text2);font-size:13px;margin:18px 0 12px;line-height:1.6;">Đã nhận thanh toán. Chúng tôi đang tạo giọng nói cho bạn, file âm thanh sẽ được gửi qua email và Zalo sớm nhất có thể.</div>`:o.type==='plan'?`<div style="color:var(--text2);font-size:13px;margin:18px 0 12px;">Gói hội viên của bạn đã được kích hoạt.</div>`:link
         ? `<a href="${escHtml(link)}" target="_blank" rel="noopener"
             style="display:inline-flex;align-items:center;gap:8px;margin:20px 0 6px;padding:15px 34px;background:linear-gradient(135deg,#2E9E7E,#3AAE8D);border-radius:980px;color:#fff;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 4px 20px rgba(46,158,126,.4);">
             <i class="bi bi-cloud-arrow-down-fill"></i> Tải xuống ngay</a>`
@@ -8233,7 +8258,7 @@ function _deliveryHtml(o, url, free){
       ${row('Sản phẩm',escHtml(o.name||''))}${ver}${row('Số tiền',o.price>0?formatVND(o.price):'Miễn phí')}
     </div>
     <div style="margin-top:12px;padding:10px 14px;background:var(--gold-pale);border:1px solid var(--border-gold);border-radius:10px;font-size:12.5px;color:var(--text2);line-height:1.6;text-align:left;">
-      ${o.type==='plan'?'Quyền lợi hội viên xem trong tài khoản của bạn.':'Đóng trang này vẫn không mất hàng: mở email hoặc vào <b>Sản phẩm của tôi</b> để tải lại.'}
+      ${o.type==='voice'?'Cần gấp hoặc gửi mẫu giọng để clone: nhắn Zalo 0946 770 648 kèm mã đơn #'+String(o.id).slice(-6)+'.':o.type==='plan'?'Quyền lợi hội viên xem trong tài khoản của bạn.':'Đóng trang này vẫn không mất hàng: mở email hoặc vào <b>Sản phẩm của tôi</b> để tải lại.'}
     </div>`;
 }
 
@@ -8261,7 +8286,7 @@ function _onOrderApproved(order) {
     }
     showToast('✅ Đơn #' + String(order.id).slice(-6) + ' đã duyệt!', 'success');
     // Mở "Sản phẩm của tôi" sau 2.5s (khách chưa đăng nhập thì giữ nguyên nút tải ở đây)
-    if(currentUser) setTimeout(() => {
+    if(currentUser && order.type!=='voice') setTimeout(() => {
       closePayment && closePayment();
       _renderMyProds && _renderMyProds();
       const ov = document.getElementById('myProdsOv');
@@ -9552,6 +9577,131 @@ html.xmas-on .pcard-frame{background:#121e2b}
   document.addEventListener('visibilitychange',function(){ if(!running||!snow) return; if(document.hidden) cancelAnimationFrame(raf); else draw(); });
   sync();
 })();
+</script>
+<!-- vdapp-voice: dịch vụ tạo giọng nói AI (đặt hàng, tính tiền theo ký tự) -->
+<style id="vdapp-voice-css">
+#voOv{position:fixed;inset:0;z-index:9995;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#voOv.open{display:flex}
+.vo-card{position:relative;width:100%;max-width:620px;max-height:92vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border-gold);border-radius:20px;padding:22px 20px 20px;box-shadow:0 24px 80px rgba(0,0,0,.55);color:var(--text)}
+.vo-x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-size:15px}
+.vo-head{text-align:center;margin-bottom:14px}
+.vo-ic{width:52px;height:52px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#1a1405;background:linear-gradient(135deg,#E6C98A,#B9924E)}
+.vo-head h3{margin:0 0 4px;font-size:19px;font-weight:800}
+.vo-head p{margin:0;font-size:13px;color:var(--text2);line-height:1.5}
+.vo-sec{margin:18px 0 8px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold)}
+.vo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vo-pr{position:relative;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg2);font-size:13px}
+.vo-pr b{color:var(--gold);white-space:nowrap}
+.vo-pr.best{grid-column:1/-1;border-color:var(--gold);background:var(--gold-pale)}
+.vo-pr em{position:absolute;top:-8px;right:10px;font-style:normal;font-size:10px;font-weight:800;padding:1px 8px;border-radius:980px;background:var(--gold);color:#1a1405}
+.vo-note{margin-top:8px;font-size:12px;line-height:1.65;color:var(--text2)}
+.vo-note b{color:var(--text)}
+.vo-lab{display:block;margin:14px 0 6px;font-size:13px;font-weight:700}
+.vo-lab small{font-weight:500;color:var(--text3)}
+.vo-chips{display:flex;flex-wrap:wrap;gap:7px}
+.vo-chip{padding:8px 13px;border-radius:980px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-family:var(--font);font-size:13px;cursor:pointer;transition:.15s}
+.vo-chip.on{background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:700}
+.vo-in,.vo-ta{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-family:var(--font);font-size:16px}
+.vo-in:focus,.vo-ta:focus{outline:none;border-color:var(--gold)}
+.vo-ta{min-height:170px;resize:vertical;line-height:1.55}
+.vo-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vo-mode button{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-family:var(--font);cursor:pointer;font-size:13px;line-height:1.4}
+.vo-mode button b{display:block;font-size:13.5px}
+.vo-mode button span{color:var(--text3);font-size:12px}
+.vo-mode button.on{border-color:var(--gold);background:var(--gold-pale)}
+.vo-sum{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--gold-pale);border:1px solid var(--border-gold);font-size:13px}
+.vo-sum b{color:var(--gold);font-size:17px}
+.vo-go{width:100%;margin-top:14px;padding:14px;border:0;border-radius:980px;cursor:pointer;font-family:var(--font);font-size:15px;font-weight:800;color:#1a1405;background:linear-gradient(135deg,#E6C98A,#D4AF6A 55%,#B9924E)}
+.vo-err{display:none;margin-top:10px;font-size:13px;color:#e84040}
+@media(max-width:560px){#voOv{padding:0;align-items:flex-end}.vo-card{max-height:94vh;border-radius:20px 20px 0 0}.vo-mode{grid-template-columns:1fr}}
+#voViewBody textarea{width:100%;box-sizing:border-box;min-height:200px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-family:var(--font);font-size:13px}
+</style>
+<div id="voOv" onclick="if(event.target===this)voClose()">
+  <div class="vo-card" role="dialog" aria-modal="true" aria-label="Dịch vụ tạo giọng nói AI">
+    <button class="vo-x" type="button" onclick="voClose()" aria-label="Đóng"><i class="bi bi-x-lg"></i></button>
+    <div class="vo-head">
+      <div class="vo-ic"><i class="bi bi-mic-fill"></i></div>
+      <h3>Tạo giọng nói AI có cảm xúc</h3>
+      <p>Đọc truyền cảm bằng giọng ElevenLabs, hoặc clone chính giọng của bạn. Dùng cho TikTok, YouTube, quảng cáo, thuyết minh, kể chuyện.</p>
+    </div>
+
+    <div class="vo-sec">Bảng giá thuê voice theo credit</div>
+    <div class="vo-grid"><div class="vo-pr"><span>1.000 credit</span><b>5.000 đ</b></div><div class="vo-pr"><span>2.000 credit</span><b>10.000 đ</b></div><div class="vo-pr"><span>5.000 credit</span><b>25.000 đ</b></div><div class="vo-pr"><span>10.000 credit</span><b>50.000 đ</b></div><div class="vo-pr"><span>20.000 credit</span><b>100.000 đ</b></div><div class="vo-pr"><span>30.000 credit</span><b>150.000 đ</b></div><div class="vo-pr"><span>50.000 credit</span><b>250.000 đ</b></div><div class="vo-pr"><span>70.000 credit</span><b>350.000 đ</b></div><div class="vo-pr best"><span>121.000 credit</span><b>400.000 đ</b><em>Rẻ nhất</em></div></div>
+    <div class="vo-note">1 ký tự = 1 credit, tính theo số ký tự thực tế trong lời thoại (tối thiểu 1.000 credit).<br>Từ <b>80.000</b> đến <b>121.000</b> credit chỉ tính <b>400.000 đ</b>. Vượt 121.000 credit, mỗi 1.000 credit thêm khoảng <b>3.400 đ</b>.<br><b>Clone giọng của bạn: +10.000 đ</b> mỗi đơn (gửi file ghi âm mẫu qua Zalo sau khi đặt).</div>
+
+    <div class="vo-sec">Đặt hàng</div>
+    <span class="vo-lab" style="margin-top:0">1. Bạn tạo giọng để làm gì?</span>
+    <div class="vo-chips" id="voPurpose"><button type="button" class="vo-chip" data-v="TikTok, Reels, Shorts" onclick="voPick(this)">TikTok, Reels, Shorts</button><button type="button" class="vo-chip" data-v="Video YouTube" onclick="voPick(this)">Video YouTube</button><button type="button" class="vo-chip" data-v="Quảng cáo, bán hàng" onclick="voPick(this)">Quảng cáo, bán hàng</button><button type="button" class="vo-chip" data-v="Thuyết minh, bài giảng" onclick="voPick(this)">Thuyết minh, bài giảng</button><button type="button" class="vo-chip" data-v="Kể chuyện, audiobook" onclick="voPick(this)">Kể chuyện, audiobook</button><button type="button" class="vo-chip" data-v="Phim hoạt hình, game" onclick="voPick(this)">Phim hoạt hình, game</button><button type="button" class="vo-chip" data-v="Khác" onclick="voPick(this)">Khác</button></div>
+    <input class="vo-in" id="voPurposeOther" maxlength="120" placeholder="Ghi rõ mục đích của bạn" style="display:none;margin-top:8px">
+
+    <span class="vo-lab">2. Chọn giọng đọc</span>
+    <div class="vo-mode">
+      <button type="button" id="voM0" class="on" onclick="voMode(0)"><b>Giọng có sẵn trên ElevenLabs</b><span>Chọn trong thư viện giọng</span></button>
+      <button type="button" id="voM1" onclick="voMode(1)"><b>Clone giọng của bạn (+10.000 đ)</b><span>Giống giọng bạn gửi mẫu</span></button>
+    </div>
+    <input class="vo-in" id="voRef" maxlength="300" placeholder="Tên hoặc link giọng trên ElevenLabs, hoặc mô tả: nam trầm, nữ miền Nam..." style="margin-top:8px">
+    <div class="vo-note" id="voCloneNote" style="display:none">Sau khi đặt hàng, bạn gửi file ghi âm giọng mẫu (1 đến 3 phút, rõ tiếng, không ồn) qua Zalo <b>0946 770 648</b> kèm mã đơn.</div>
+
+    <span class="vo-lab">3. Phong cách, cảm xúc <small>(chọn nhiều thẻ)</small></span>
+    <div class="vo-chips" id="voStyles"><button type="button" class="vo-chip" data-v="Vui tươi" onclick="voStyle(this)">Vui tươi</button><button type="button" class="vo-chip" data-v="Hào hứng" onclick="voStyle(this)">Hào hứng</button><button type="button" class="vo-chip" data-v="Thuyết minh" onclick="voStyle(this)">Thuyết minh</button><button type="button" class="vo-chip" data-v="Trầm ấm" onclick="voStyle(this)">Trầm ấm</button><button type="button" class="vo-chip" data-v="Nhẹ nhàng" onclick="voStyle(this)">Nhẹ nhàng</button><button type="button" class="vo-chip" data-v="Nghiêm túc" onclick="voStyle(this)">Nghiêm túc</button><button type="button" class="vo-chip" data-v="Truyền cảm" onclick="voStyle(this)">Truyền cảm</button><button type="button" class="vo-chip" data-v="Kể chuyện" onclick="voStyle(this)">Kể chuyện</button><button type="button" class="vo-chip" data-v="Hài hước" onclick="voStyle(this)">Hài hước</button><button type="button" class="vo-chip" data-v="Trẻ trung năng động" onclick="voStyle(this)">Trẻ trung năng động</button><button type="button" class="vo-chip" data-v="Chốt đơn bán hàng" onclick="voStyle(this)">Chốt đơn bán hàng</button><button type="button" class="vo-chip" data-v="Thì thầm" onclick="voStyle(this)">Thì thầm</button><button type="button" class="vo-chip" data-v="Rùng rợn" onclick="voStyle(this)">Rùng rợn</button><button type="button" class="vo-chip" data-v="Buồn xúc động" onclick="voStyle(this)">Buồn xúc động</button></div>
+    <input class="vo-in" id="voStyleNote" maxlength="300" placeholder="Muốn nói thêm? Ví dụ: đọc chậm, ngắt nghỉ nhiều, giọng kể chuyện ma" style="margin-top:8px">
+
+    <span class="vo-lab">4. Dán lời thoại cần đọc <small>(có thể ghi cảm xúc trong ngoặc, ví dụ [thì thầm], [cười])</small></span>
+    <textarea class="vo-ta" id="voScript" placeholder="Dán toàn bộ lời thoại vào đây..." oninput="voCalc()"></textarea>
+    <div class="vo-sum"><span><b id="voChars" style="font-size:14px;color:var(--text)">0</b> ký tự = <span id="voCred">0</span> credit</span><span>Tạm tính <b id="voPrice">0 đ</b></span></div>
+    <div class="vo-err" id="voErr"></div>
+    <button class="vo-go" type="button" onclick="voGo()"><i class="bi bi-send-fill"></i> Gửi &amp; đặt hàng</button>
+    <div class="vo-note" style="text-align:center">Tiền tính theo số ký tự thật khi gửi. Thanh toán xong, chúng tôi tạo giọng và gửi file âm thanh cho bạn qua email và Zalo.</div>
+  </div>
+</div>
+<script id="vdapp-voice-js">
+var VO={clone:false,purpose:'',styles:[]};
+function voCount(t){ return Array.from(String(t||'').trim()).length; }
+function voicePrice(n,clone){ var p=n<=80000?Math.ceil(Math.max(n,1000)*5/1000)*1000:n<=121000?400000:400000+Math.ceil((n-121000)*400000/121000/1000)*1000; return p+(clone?10000:0); }
+function voOpen(){ var o=document.getElementById('voOv'); if(!o) return; o.classList.add('open'); document.body.style.overflow='hidden'; voCalc(); }
+function voClose(){ var o=document.getElementById('voOv'); if(o) o.classList.remove('open'); document.body.style.overflow=''; }
+function voPick(b){ document.querySelectorAll('#voPurpose .vo-chip').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); VO.purpose=b.getAttribute('data-v'); document.getElementById('voPurposeOther').style.display=(VO.purpose==='Khác')?'':'none'; }
+function voStyle(b){ b.classList.toggle('on'); VO.styles=[].slice.call(document.querySelectorAll('#voStyles .vo-chip.on')).map(function(x){ return x.getAttribute('data-v'); }); }
+function voMode(i){ VO.clone=(i===1); document.getElementById('voM0').classList.toggle('on',i===0); document.getElementById('voM1').classList.toggle('on',i===1); document.getElementById('voRef').style.display=i===0?'':'none'; document.getElementById('voCloneNote').style.display=i===1?'':'none'; voCalc(); }
+function voCalc(){ var n=voCount(document.getElementById('voScript').value); document.getElementById('voChars').textContent=numVN(n); document.getElementById('voCred').textContent=numVN(n); document.getElementById('voPrice').textContent=n>0?formatVND(voicePrice(n,VO.clone)):'0 đ'; }
+function voErr(m){ var e=document.getElementById('voErr'); e.textContent=m; e.style.display=m?'block':'none'; }
+function voGo(){
+  var script=document.getElementById('voScript').value.trim(), n=voCount(script);
+  var purpose=VO.purpose==='Khác'?document.getElementById('voPurposeOther').value.trim():VO.purpose;
+  var ref=document.getElementById('voRef').value.trim();
+  if(!purpose){ voErr('Chọn mục đích bạn dùng giọng nói nhé'); return; }
+  if(!VO.clone && !ref){ voErr('Ghi tên giọng ElevenLabs hoặc mô tả giọng bạn muốn (ví dụ: nam trầm ấm)'); return; }
+  if(n<20){ voErr('Dán lời thoại cần đọc vào ô số 4 nhé'); return; }
+  if(n>300000){ voErr('Lời thoại quá dài (tối đa 300.000 ký tự mỗi đơn), vui lòng chia nhỏ'); return; }
+  voErr('');
+  var style=VO.styles.join(', '), note=document.getElementById('voStyleNote').value.trim();
+  if(note) style=style?(style+'. '+note):note;
+  voClose();
+  openPayment({type:'voice',name:'Tạo giọng nói AI',price:voicePrice(n,VO.clone),voice:{script:script,chars:n,clone:VO.clone,ref:VO.clone?'':ref,style:style,purpose:purpose}});
+}
+// admin: xem lời thoại của đơn giọng nói
+async function voView(id){
+  var o=ORDERS.find(function(x){ return String(x.id)===String(id); }); if(!o) return;
+  var r=await sb.from('voice_jobs').select('*').eq('order_id',id).maybeSingle();
+  if(r.error||!r.data){ showToast('Chưa mở được lời thoại của đơn này','error'); return; }
+  var j=r.data, old=document.getElementById('voViewOv'); if(old) old.remove();
+  var row=function(k,v){ return '<div style="display:flex;gap:10px;padding:6px 0;font-size:13px;"><span style="color:var(--text2);min-width:110px;">'+k+'</span><span style="font-weight:600;word-break:break-word;">'+escHtml(v||'—')+'</span></div>'; };
+  var ov=document.createElement('div'); ov.id='voViewOv';
+  ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px;';
+  ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
+  ov.innerHTML='<div id="voViewBody" style="background:var(--surface);color:var(--text);border:1px solid var(--border-gold);border-radius:16px;padding:20px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><b style="font-size:16px;">Đơn giọng nói #'+escHtml(String(o.id).slice(-6))+'</b><button class="abtn sm" onclick="document.getElementById(\'voViewOv\').remove()">Đóng</button></div>'
+   +row('Khách',(o.buyer||'')+' · '+(o.phone||'')+' · '+(o.email||''))+row('Số ký tự',numVN(j.chars)+' credit')
+   +row('Kiểu giọng',j.clone?'Clone giọng của khách (khách gửi mẫu qua Zalo)':'Giọng có sẵn')+(j.clone?'':row('Giọng chọn',j.voice_ref))
+   +row('Mục đích',j.purpose)+row('Phong cách',j.style)
+   +'<div style="margin:12px 0 6px;font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;">Lời thoại</div>'
+   +'<textarea id="voViewTxt" readonly></textarea>'
+   +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;"><button class="abtn sm ok" id="voCopyBtn"><i class="bi bi-clipboard"></i> Sao chép lời thoại</button></div>'
+   +'<div style="margin-top:12px;font-size:12px;color:var(--text2);line-height:1.6;">Làm xong: dán link file âm thanh (Drive hoặc link khác) vào ô <b>Dán link tải</b> của đơn, rồi bấm <b>Gửi email link</b> để gửi cho khách.</div></div>';
+  document.body.appendChild(ov);
+  document.getElementById('voViewTxt').value=j.script||'';
+  document.getElementById('voCopyBtn').onclick=function(){ navigator.clipboard.writeText(j.script||'').then(function(){ showToast('Đã sao chép lời thoại','success'); }).catch(function(){ document.getElementById('voViewTxt').select(); }); };
+}
 </script>
 <!-- vdapp-tet: trang trí Tết, giữ nguyên giao diện. Chế độ lấy từ cài đặt admin (auto: 6/1 đến 24/2, on: luôn bật, off: tắt) -->
 <style id="vdapp-tet-css">
