@@ -9640,8 +9640,9 @@ html.xmas-on .pcard-frame{background:#121e2b}
     </div>
 
     <div class="vo-sec">Bảng giá thuê voice theo credit</div>
-    <div class="vo-grid"><div class="vo-pr"><span>1.000 credit</span><b>5.000 đ</b></div><div class="vo-pr"><span>2.000 credit</span><b>10.000 đ</b></div><div class="vo-pr"><span>5.000 credit</span><b>25.000 đ</b></div><div class="vo-pr"><span>10.000 credit</span><b>50.000 đ</b></div><div class="vo-pr"><span>20.000 credit</span><b>100.000 đ</b></div><div class="vo-pr"><span>30.000 credit</span><b>150.000 đ</b></div><div class="vo-pr"><span>50.000 credit</span><b>250.000 đ</b></div><div class="vo-pr"><span>70.000 credit</span><b>350.000 đ</b></div><div class="vo-pr best"><span>121.000 credit</span><b>400.000 đ</b><em>Rẻ nhất</em></div></div>
-    <div class="vo-note">1 ký tự = 1 credit, tính theo số ký tự thực tế trong lời thoại (tối thiểu 1.000 credit).<br>Từ <b>80.000</b> đến <b>121.000</b> credit chỉ tính <b>400.000 đ</b>. Vượt 121.000 credit, mỗi 1.000 credit thêm khoảng <b>3.400 đ</b>.<br><b>Clone giọng của bạn: +10.000 đ</b> mỗi đơn (gửi file ghi âm mẫu qua Zalo sau khi đặt).</div>
+    <div class="vo-grid"><div class="vo-pr"><span>1.000 credit</span><b>5.000 đ</b></div><div class="vo-pr"><span>2.000 credit</span><b>10.000 đ</b></div><div class="vo-pr"><span>5.000 credit</span><b>25.000 đ</b></div><div class="vo-pr"><span>10.000 credit</span><b>50.000 đ</b></div><div class="vo-pr"><span>20.000 credit</span><b>100.000 đ</b></div><div class="vo-pr"><span>30.000 credit</span><b>150.000 đ</b></div><div class="vo-pr"><span>50.000 credit</span><b>250.000 đ</b></div><div class="vo-pr"><span>70.000 credit</span><b>350.000 đ</b></div><div class="vo-pr"><span>100.000 credit</span><b>500.000 đ</b></div>
+<div class="vo-pr"><span>121.000 credit</span><b>605.000 đ</b></div></div>
+    <div class="vo-note">1 ký tự = 1 credit, thanh toán theo số ký tự thực tế trong lời thoại (tối thiểu 1.000 credit). Giá <b>5 đ mỗi credit</b>.<br><b>Clone giọng của bạn: +10.000 đ</b> mỗi đơn (gửi file ghi âm mẫu qua Zalo sau khi đặt).</div>
 
     <div class="vo-sec">Đặt hàng</div>
     <span class="vo-lab" style="margin-top:0">1. Bạn tạo giọng để làm gì?</span>
@@ -9671,7 +9672,7 @@ html.xmas-on .pcard-frame{background:#121e2b}
 <script id="vdapp-voice-js">
 var VO={clone:false,purpose:'',styles:[]};
 function voCount(t){ return Array.from(String(t||'').trim()).length; }
-function voicePrice(n,clone){ var p=n<=80000?Math.ceil(Math.max(n,1000)*5/1000)*1000:n<=121000?400000:400000+Math.ceil((n-121000)*400000/121000/1000)*1000; return p+(clone?10000:0); }
+function voicePrice(n,clone){ return Math.ceil(Math.max(n,1000)*5/1000)*1000+(clone?10000:0); }
 function voOpen(){ var o=document.getElementById('voOv'); if(!o) return; o.classList.add('open'); document.body.style.overflow='hidden'; voCalc(); }
 function voClose(){ var o=document.getElementById('voOv'); if(o) o.classList.remove('open'); document.body.style.overflow=''; }
 function voPick(b){ document.querySelectorAll('#voPurpose .vo-chip').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); VO.purpose=b.getAttribute('data-v'); document.getElementById('voPurposeOther').style.display=(VO.purpose==='Khác')?'':'none'; }
