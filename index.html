@@ -1381,8 +1381,8 @@ tr:hover td { background: var(--bg3); }
 .pay-note strong { color:var(--gold); }
 /* ═══ PAYMENT MODAL MOBILE ═══ */
 @media(max-width:600px){
-  .pay-modal { border-radius:16px 16px 0 0; max-height:96vh; margin-top:auto; }
-  .pay-overlay { align-items:flex-end; padding:0; }
+  .pay-modal { border-radius:16px 16px 0 0; max-height:96vh; max-height:calc(100dvh - 10px); margin-top:auto; }
+  .pay-overlay { align-items:flex-end; padding:0; height:100vh; height:100dvh; bottom:auto; }
   .pay-step { padding:20px 18px; }
   .pay-modal-head { padding:16px 18px 12px; }
   .pay-info-grid { grid-template-columns:1fr; gap:10px; }
