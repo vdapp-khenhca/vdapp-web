@@ -9598,8 +9598,8 @@ html.xmas-on .pcard-frame{background:#121e2b}
 #voOv.open{display:flex}
 .vo-card{position:relative;width:100%;max-width:620px;max-height:92vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border-gold);border-radius:20px;padding:22px 20px 20px;box-shadow:0 24px 80px rgba(0,0,0,.55);color:var(--text)}
 .vo-x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-size:15px}
-.vo-head{text-align:center;margin-bottom:14px}
-.vo-ic{width:52px;height:52px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#1a1405;background:linear-gradient(135deg,#E6C98A,#B9924E)}
+.vo-head{text-align:center;margin-bottom:12px}
+.vo-ic{width:40px;height:40px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;color:#1a1405;background:linear-gradient(135deg,#E6C98A,#B9924E)}
 .vo-head h3{margin:0 0 4px;font-size:19px;font-weight:800}
 .vo-head p{margin:0;font-size:13px;color:var(--text2);line-height:1.5}
 .vo-sec{margin:18px 0 8px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold)}
@@ -9617,7 +9617,17 @@ html.xmas-on .pcard-frame{background:#121e2b}
 .vo-chip.on{background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:700}
 .vo-in,.vo-ta{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-family:var(--font);font-size:16px}
 .vo-in:focus,.vo-ta:focus{outline:none;border-color:var(--gold)}
-.vo-ta{min-height:170px;resize:vertical;line-height:1.55}
+.vo-ta{min-height:150px;resize:vertical;line-height:1.55}
+.vo-tabs{display:flex;gap:6px;padding:4px;margin:0 0 14px;border-radius:980px;background:var(--bg2);border:1px solid var(--border)}
+.vo-tabs button{flex:1;padding:9px 10px;border:0;border-radius:980px;background:transparent;color:var(--text2);font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer}
+.vo-tabs button.on{background:var(--gold);color:#1a1405}
+.vo-opts{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg2);display:flex;flex-direction:column;gap:9px}
+.vo-row{display:flex;gap:8px;align-items:flex-start}
+.vo-k{flex:0 0 66px;padding-top:6px;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--gold)}
+.vo-opts .vo-chips{gap:5px}
+.vo-opts .vo-chip{padding:5px 10px;font-size:12.5px;background:var(--surface)}
+.vo-opts .vo-chip.on{background:var(--gold)}
+.vo-opts .vo-in{font-size:14px;padding:8px 10px}
 .vo-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vo-mode button{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-family:var(--font);cursor:pointer;font-size:13px;line-height:1.4}
 .vo-mode button b{display:block;font-size:13.5px}
@@ -9636,61 +9646,54 @@ html.xmas-on .pcard-frame{background:#121e2b}
     <div class="vo-head">
       <div class="vo-ic"><i class="bi bi-mic-fill"></i></div>
       <h3>Tạo giọng nói AI có cảm xúc</h3>
-      <p>Đọc truyền cảm bằng giọng ElevenLabs, hoặc clone chính giọng của bạn. Dùng cho TikTok, YouTube, quảng cáo, thuyết minh, kể chuyện.</p>
+      <p>Giọng ElevenLabs đọc truyền cảm hoặc clone giọng của bạn.</p>
     </div>
 
-    <div class="vo-sec">Bảng giá thuê voice theo credit</div>
-    <div class="vo-grid"><div class="vo-pr"><span>1.000 credit</span><b>5.000 đ</b></div><div class="vo-pr"><span>2.000 credit</span><b>10.000 đ</b></div><div class="vo-pr"><span>5.000 credit</span><b>25.000 đ</b></div><div class="vo-pr"><span>10.000 credit</span><b>50.000 đ</b></div><div class="vo-pr"><span>20.000 credit</span><b>100.000 đ</b></div><div class="vo-pr"><span>30.000 credit</span><b>150.000 đ</b></div><div class="vo-pr"><span>50.000 credit</span><b>250.000 đ</b></div><div class="vo-pr"><span>70.000 credit</span><b>350.000 đ</b></div><div class="vo-pr"><span>100.000 credit</span><b>500.000 đ</b></div>
+    <div class="vo-tabs"><button type="button" id="voT0" class="on" onclick="voTab(0)">Bảng giá</button><button type="button" id="voT1" onclick="voTab(1)">Tạo giọng</button></div>
+    <div id="voP0">
+      <div class="vo-grid"><div class="vo-pr"><span>1.000 credit</span><b>5.000 đ</b></div><div class="vo-pr"><span>2.000 credit</span><b>10.000 đ</b></div><div class="vo-pr"><span>5.000 credit</span><b>25.000 đ</b></div><div class="vo-pr"><span>10.000 credit</span><b>50.000 đ</b></div><div class="vo-pr"><span>20.000 credit</span><b>100.000 đ</b></div><div class="vo-pr"><span>30.000 credit</span><b>150.000 đ</b></div><div class="vo-pr"><span>50.000 credit</span><b>250.000 đ</b></div><div class="vo-pr"><span>70.000 credit</span><b>350.000 đ</b></div><div class="vo-pr"><span>100.000 credit</span><b>500.000 đ</b></div>
 <div class="vo-pr"><span>121.000 credit</span><b>605.000 đ</b></div></div>
     <div class="vo-note">1 ký tự = 1 credit, thanh toán theo số ký tự thực tế trong lời thoại (tối thiểu 1.000 credit). Giá <b>5 đ mỗi credit</b>.<br><b>Clone giọng của bạn: +10.000 đ</b> mỗi đơn (gửi file ghi âm mẫu qua Zalo sau khi đặt).</div>
 
-    <div class="vo-sec">Đặt hàng</div>
-    <span class="vo-lab" style="margin-top:0">1. Bạn tạo giọng để làm gì?</span>
-    <div class="vo-chips" id="voPurpose"><button type="button" class="vo-chip" data-v="TikTok, Reels, Shorts" onclick="voPick(this)">TikTok, Reels, Shorts</button><button type="button" class="vo-chip" data-v="Video YouTube" onclick="voPick(this)">Video YouTube</button><button type="button" class="vo-chip" data-v="Quảng cáo, bán hàng" onclick="voPick(this)">Quảng cáo, bán hàng</button><button type="button" class="vo-chip" data-v="Thuyết minh, bài giảng" onclick="voPick(this)">Thuyết minh, bài giảng</button><button type="button" class="vo-chip" data-v="Kể chuyện, audiobook" onclick="voPick(this)">Kể chuyện, audiobook</button><button type="button" class="vo-chip" data-v="Phim hoạt hình, game" onclick="voPick(this)">Phim hoạt hình, game</button><button type="button" class="vo-chip" data-v="Khác" onclick="voPick(this)">Khác</button></div>
-    <input class="vo-in" id="voPurposeOther" maxlength="120" placeholder="Ghi rõ mục đích của bạn" style="display:none;margin-top:8px">
-
-    <span class="vo-lab">2. Chọn giọng đọc</span>
-    <div class="vo-mode">
-      <button type="button" id="voM0" class="on" onclick="voMode(0)"><b>Giọng có sẵn trên ElevenLabs</b><span>Chọn trong thư viện giọng</span></button>
-      <button type="button" id="voM1" onclick="voMode(1)"><b>Clone giọng của bạn (+10.000 đ)</b><span>Giống giọng bạn gửi mẫu</span></button>
+    
+      <button class="vo-go" type="button" onclick="voTab(1)"><i class="bi bi-mic-fill"></i> Tạo giọng ngay</button>
     </div>
-    <input class="vo-in" id="voRef" maxlength="300" placeholder="Tên hoặc link giọng trên ElevenLabs, hoặc mô tả: nam trầm, nữ miền Nam..." style="margin-top:8px">
-    <div class="vo-note" id="voCloneNote" style="display:none">Sau khi đặt hàng, bạn gửi file ghi âm giọng mẫu (1 đến 3 phút, rõ tiếng, không ồn) qua Zalo <b>0946 770 648</b> kèm mã đơn.</div>
-
-    <span class="vo-lab">3. Phong cách, cảm xúc <small>(chọn nhiều thẻ)</small></span>
-    <div class="vo-chips" id="voStyles"><button type="button" class="vo-chip" data-v="Vui tươi" onclick="voStyle(this)">Vui tươi</button><button type="button" class="vo-chip" data-v="Hào hứng" onclick="voStyle(this)">Hào hứng</button><button type="button" class="vo-chip" data-v="Thuyết minh" onclick="voStyle(this)">Thuyết minh</button><button type="button" class="vo-chip" data-v="Trầm ấm" onclick="voStyle(this)">Trầm ấm</button><button type="button" class="vo-chip" data-v="Nhẹ nhàng" onclick="voStyle(this)">Nhẹ nhàng</button><button type="button" class="vo-chip" data-v="Nghiêm túc" onclick="voStyle(this)">Nghiêm túc</button><button type="button" class="vo-chip" data-v="Truyền cảm" onclick="voStyle(this)">Truyền cảm</button><button type="button" class="vo-chip" data-v="Kể chuyện" onclick="voStyle(this)">Kể chuyện</button><button type="button" class="vo-chip" data-v="Hài hước" onclick="voStyle(this)">Hài hước</button><button type="button" class="vo-chip" data-v="Trẻ trung năng động" onclick="voStyle(this)">Trẻ trung năng động</button><button type="button" class="vo-chip" data-v="Chốt đơn bán hàng" onclick="voStyle(this)">Chốt đơn bán hàng</button><button type="button" class="vo-chip" data-v="Thì thầm" onclick="voStyle(this)">Thì thầm</button><button type="button" class="vo-chip" data-v="Rùng rợn" onclick="voStyle(this)">Rùng rợn</button><button type="button" class="vo-chip" data-v="Buồn xúc động" onclick="voStyle(this)">Buồn xúc động</button></div>
-    <input class="vo-in" id="voStyleNote" maxlength="300" placeholder="Muốn nói thêm? Ví dụ: đọc chậm, ngắt nghỉ nhiều, giọng kể chuyện ma" style="margin-top:8px">
-
-    <span class="vo-lab">4. Dán lời thoại cần đọc <small>(có thể ghi cảm xúc trong ngoặc, ví dụ [thì thầm], [cười])</small></span>
-    <textarea class="vo-ta" id="voScript" placeholder="Dán toàn bộ lời thoại vào đây..." oninput="voCalc()"></textarea>
-    <div class="vo-sum"><span><b id="voChars" style="font-size:14px;color:var(--text)">0</b> ký tự = <span id="voCred">0</span> credit</span><span>Tạm tính <b id="voPrice">0 đ</b></span></div>
-    <div class="vo-err" id="voErr"></div>
-    <button class="vo-go" type="button" onclick="voGo()"><i class="bi bi-send-fill"></i> Gửi &amp; đặt hàng</button>
-    <div class="vo-note" style="text-align:center">Tiền tính theo số ký tự thật khi gửi. Thanh toán xong, chúng tôi tạo giọng và gửi file âm thanh cho bạn qua email và Zalo.</div>
+    <div id="voP1" style="display:none">
+      <textarea class="vo-ta" id="voScript" placeholder="Dán lời thoại cần đọc vào đây. Có thể ghi cảm xúc trong ngoặc, ví dụ [thì thầm], [cười]" oninput="voCalc()"></textarea>
+      <div class="vo-opts">
+        <div class="vo-row"><span class="vo-k">Mục đích</span><div class="vo-chips" id="voPurpose"><button type="button" class="vo-chip" data-v="TikTok, Reels, Shorts" onclick="voPick(this)">TikTok, Reels, Shorts</button><button type="button" class="vo-chip" data-v="Video YouTube" onclick="voPick(this)">Video YouTube</button><button type="button" class="vo-chip" data-v="Quảng cáo, bán hàng" onclick="voPick(this)">Quảng cáo, bán hàng</button><button type="button" class="vo-chip" data-v="Thuyết minh, bài giảng" onclick="voPick(this)">Thuyết minh, bài giảng</button><button type="button" class="vo-chip" data-v="Kể chuyện, audiobook" onclick="voPick(this)">Kể chuyện, audiobook</button><button type="button" class="vo-chip" data-v="Phim hoạt hình, game" onclick="voPick(this)">Phim hoạt hình, game</button><button type="button" class="vo-chip" data-v="Khác" onclick="voPick(this)">Khác</button></div></div>
+        <div class="vo-row"><span class="vo-k">Giọng</span><div class="vo-chips" id="voModes"><button type="button" class="vo-chip on" data-m="0" onclick="voMode(0)">VDAPP chọn giúp</button><button type="button" class="vo-chip" data-m="1" onclick="voMode(1)">Giọng ElevenLabs</button><button type="button" class="vo-chip" data-m="2" onclick="voMode(2)">Clone giọng của bạn +10.000 đ</button></div></div>
+        <input class="vo-in" id="voRef" maxlength="300" placeholder="Tên hoặc link giọng ElevenLabs (hoặc mô tả: nam trầm, nữ miền Nam)" style="display:none">
+        <div class="vo-note" id="voCloneNote" style="display:none;margin:0">Sau khi đặt, gửi file ghi âm mẫu 1 đến 3 phút qua Zalo <b>0946 770 648</b> kèm mã đơn.</div>
+        <div class="vo-row"><span class="vo-k">Phong cách</span><div class="vo-chips" id="voStyles"><button type="button" class="vo-chip" data-v="Vui tươi" onclick="voStyle(this)">Vui tươi</button><button type="button" class="vo-chip" data-v="Hào hứng" onclick="voStyle(this)">Hào hứng</button><button type="button" class="vo-chip" data-v="Thuyết minh" onclick="voStyle(this)">Thuyết minh</button><button type="button" class="vo-chip" data-v="Trầm ấm" onclick="voStyle(this)">Trầm ấm</button><button type="button" class="vo-chip" data-v="Nhẹ nhàng" onclick="voStyle(this)">Nhẹ nhàng</button><button type="button" class="vo-chip" data-v="Nghiêm túc" onclick="voStyle(this)">Nghiêm túc</button><button type="button" class="vo-chip" data-v="Truyền cảm" onclick="voStyle(this)">Truyền cảm</button><button type="button" class="vo-chip" data-v="Kể chuyện" onclick="voStyle(this)">Kể chuyện</button><button type="button" class="vo-chip" data-v="Hài hước" onclick="voStyle(this)">Hài hước</button><button type="button" class="vo-chip" data-v="Trẻ trung năng động" onclick="voStyle(this)">Trẻ trung năng động</button><button type="button" class="vo-chip" data-v="Chốt đơn bán hàng" onclick="voStyle(this)">Chốt đơn bán hàng</button><button type="button" class="vo-chip" data-v="Thì thầm" onclick="voStyle(this)">Thì thầm</button><button type="button" class="vo-chip" data-v="Rùng rợn" onclick="voStyle(this)">Rùng rợn</button><button type="button" class="vo-chip" data-v="Buồn xúc động" onclick="voStyle(this)">Buồn xúc động</button></div></div>
+      </div>
+      <div class="vo-sum"><span><b id="voChars" style="font-size:14px;color:var(--text)">0</b> ký tự = <span id="voCred">0</span> credit</span><span>Tạm tính <b id="voPrice">0 đ</b></span></div>
+      <div class="vo-err" id="voErr"></div>
+      <button class="vo-go" type="button" onclick="voGo()"><i class="bi bi-send-fill"></i> Gửi &amp; đặt hàng</button>
+    </div>
   </div>
-</div>
 <script id="vdapp-voice-js">
-var VO={clone:false,purpose:'',styles:[]};
+var VO={clone:false,mode:0,purpose:'',styles:[]};
 function voCount(t){ return Array.from(String(t||'').trim()).length; }
 function voicePrice(n,clone){ return Math.ceil(Math.max(n,1000)*5/1000)*1000+(clone?10000:0); }
-function voOpen(){ var o=document.getElementById('voOv'); if(!o) return; o.classList.add('open'); document.body.style.overflow='hidden'; voCalc(); }
+function voOpen(){ var o=document.getElementById('voOv'); if(!o) return; o.classList.add('open'); document.body.style.overflow='hidden'; voTab(0); }
 function voClose(){ var o=document.getElementById('voOv'); if(o) o.classList.remove('open'); document.body.style.overflow=''; }
-function voPick(b){ document.querySelectorAll('#voPurpose .vo-chip').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); VO.purpose=b.getAttribute('data-v'); document.getElementById('voPurposeOther').style.display=(VO.purpose==='Khác')?'':'none'; }
+function voTab(i){ document.getElementById('voP0').style.display=i===0?'':'none'; document.getElementById('voP1').style.display=i===1?'':'none'; document.getElementById('voT0').classList.toggle('on',i===0); document.getElementById('voT1').classList.toggle('on',i===1); if(i===1){ voCalc(); } var c=document.querySelector('#voOv .vo-card'); if(c) c.scrollTop=0; }
+function voPick(b){ document.querySelectorAll('#voPurpose .vo-chip').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); VO.purpose=b.getAttribute('data-v'); }
 function voStyle(b){ b.classList.toggle('on'); VO.styles=[].slice.call(document.querySelectorAll('#voStyles .vo-chip.on')).map(function(x){ return x.getAttribute('data-v'); }); }
-function voMode(i){ VO.clone=(i===1); document.getElementById('voM0').classList.toggle('on',i===0); document.getElementById('voM1').classList.toggle('on',i===1); document.getElementById('voRef').style.display=i===0?'':'none'; document.getElementById('voCloneNote').style.display=i===1?'':'none'; voCalc(); }
+function voMode(i){ VO.clone=(i===2); VO.mode=i; document.querySelectorAll('#voModes .vo-chip').forEach(function(x){ x.classList.toggle('on',+x.getAttribute('data-m')===i); }); document.getElementById('voRef').style.display=i===1?'':'none'; document.getElementById('voCloneNote').style.display=i===2?'':'none'; voCalc(); }
 function voCalc(){ var n=voCount(document.getElementById('voScript').value); document.getElementById('voChars').textContent=numVN(n); document.getElementById('voCred').textContent=numVN(n); document.getElementById('voPrice').textContent=n>0?formatVND(voicePrice(n,VO.clone)):'0 đ'; }
 function voErr(m){ var e=document.getElementById('voErr'); e.textContent=m; e.style.display=m?'block':'none'; }
 function voGo(){
   var script=document.getElementById('voScript').value.trim(), n=voCount(script);
-  var purpose=VO.purpose==='Khác'?document.getElementById('voPurposeOther').value.trim():VO.purpose;
-  var ref=document.getElementById('voRef').value.trim();
-  if(!purpose){ voErr('Chọn mục đích bạn dùng giọng nói nhé'); return; }
-  if(!VO.clone && !ref){ voErr('Ghi tên giọng ElevenLabs hoặc mô tả giọng bạn muốn (ví dụ: nam trầm ấm)'); return; }
-  if(n<20){ voErr('Dán lời thoại cần đọc vào ô số 4 nhé'); return; }
+  var purpose=VO.purpose, ref=VO.mode===1?document.getElementById('voRef').value.trim():'';
+  if(n<20){ voErr('Dán lời thoại cần đọc vào ô trên nhé'); return; }
   if(n>300000){ voErr('Lời thoại quá dài (tối đa 300.000 ký tự mỗi đơn), vui lòng chia nhỏ'); return; }
+  if(!purpose){ voErr('Chọn mục đích bạn dùng giọng nói nhé'); return; }
+  if(VO.mode===1 && !ref){ voErr('Ghi tên giọng ElevenLabs, hoặc chọn "VDAPP chọn giúp"'); return; }
   voErr('');
-  var style=VO.styles.join(', '), note=document.getElementById('voStyleNote').value.trim();
-  if(note) style=style?(style+'. '+note):note;
+  var style=VO.styles.join(', ');
+  if(VO.mode===0) ref='VDAPP chọn giọng phù hợp';
   voClose();
   openPayment({type:'voice',name:'Tạo giọng nói AI',price:voicePrice(n,VO.clone),voice:{script:script,chars:n,clone:VO.clone,ref:VO.clone?'':ref,style:style,purpose:purpose}});
 }
