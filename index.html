@@ -6670,7 +6670,6 @@ function renderAdminOrders(){
           ${isAcct()?'<span style="font-size:11px;color:var(--text3);">Chỉ xem</span>':''}
           ${!isAcct()&&o.status==='pending'?`<button class="abtn sm ok" onclick="approveOrder('${id}')"><i class="bi bi-check-circle-fill"></i>Duyệt</button>
             <button class="abtn sm no" onclick="rejectOrder('${id}')"><i class="bi bi-x-circle-fill"></i>Từ chối</button>`:''}
-          ${!isAcct()&&(o.status==='expired'||o.status==='cancelled')?`<button class="abtn sm ok" onclick="approveOrder('${id}')" title="Khách đã chuyển khoản muộn"><i class="bi bi-check-circle-fill"></i>Duyệt</button>`:''}
           ${!isAcct()&&o.status==='approved'?`<button class="abtn sm" onclick="resendLink('${id}')" ${o.downloadUrl&&o.email?'':'disabled'}><i class="bi bi-envelope-fill"></i>${o.linkSentAt?'Gửi lại':'Gửi email link'}</button>`:''}
           ${o.type==='voice'&&!isAcct()?`<button class="abtn sm" onclick="voView('${id}')"><i class="bi bi-mic-fill"></i>Xem lời thoại</button>`:''}
           ${DRIVE_AUTO&&!isAcct()&&o.status==='approved'&&o.type!=='plan'&&o.type!=='voice'&&o.email?`<button class="abtn sm" onclick="driveGrantOrder('${id}',this)" title="${o.driveAccess==='granted'?'Đã cấp quyền Drive cho email khách. Bấm để cấp lại':o.driveAccess==='failed'?escHtml('Lần trước lỗi: '+(o.driveError||'')):'Thêm email khách vào quyền xem Google Drive'}"><i class="bi bi-google"></i>${o.driveAccess==='granted'?'Cấp lại Drive':'Cấp quyền Drive'}</button>`:''}
