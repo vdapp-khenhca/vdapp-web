@@ -9516,9 +9516,11 @@ window.addEventListener('DOMContentLoaded',()=>{
 <style>
 #bioOv{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,10,12,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
 #bioOv.open{opacity:1;pointer-events:all}
-#bioCard .bio-grp{display:block;margin:12px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid rgba(212,175,106,.45);background:rgba(212,175,106,.08);text-decoration:none;color:inherit;text-align:left;font-size:12.5px;line-height:1.55}
-#bioCard .bio-grp b{display:block;color:#D4AF6A;font-size:13.5px;margin-bottom:3px}
-#bioCard .bio-grp span{display:block;color:#cfc9bb}
+#bioCard .bio-grp{display:block;margin:12px 0 4px;padding:12px 14px;border-radius:14px;border:2px solid #0068FF;background:rgba(0,104,255,.10);box-shadow:0 0 0 3px rgba(0,104,255,.18),0 0 18px rgba(0,104,255,.35);text-decoration:none;color:inherit;text-align:left;font-size:12.5px;line-height:1.55}
+#bioCard .bio-grp b{display:flex;align-items:center;gap:9px;color:#D4AF6A;font-size:13.5px;margin-bottom:3px}
+#bioCard .bio-grp .bio-zic{flex:0 0 auto}
+#bioCard .bio-grp .bio-gt{display:block;color:#D4AF6A;line-height:1.3}
+#bioCard .bio-grp>span{display:block;color:#cfc9bb}
 #bioCard .bio-grp em{display:block;font-style:normal;margin-top:4px;color:#e9e3d3;font-weight:600}
 #bioCard .bio-grp u{display:block;margin-top:6px;text-decoration:none;color:#D4AF6A;font-weight:700}
 #bioCard{position:relative;width:100%;max-width:400px;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(180deg,#1b1c1f,#121315);border:1px solid rgba(212,175,106,.35);border-radius:22px;padding:30px 22px 20px;color:#F5F1E8;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset;transform:translateY(18px) scale(.97);transition:transform .4s cubic-bezier(.2,.9,.3,1.2);text-align:center}
@@ -9580,7 +9582,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   #bioCard .bio-cp{width:26px;height:26px;font-size:12px}
   #bioCard .bio-grp{margin:8px 0 2px;padding:8px 11px;font-size:11.5px;line-height:1.4}
   #bioCard .bio-grp b{font-size:12.5px;margin-bottom:1px}
-  #bioCard .bio-grp span{display:none}
+  #bioCard .bio-grp>span{display:none}
   #bioCard .bio-grp em{margin-top:1px;font-size:11.5px}
   #bioCard .bio-grp u{margin-top:2px;font-size:12px}
   #bioCard .bio-btns{margin-top:9px}
@@ -9602,7 +9604,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   #bioCard .bio-v div{font-size:10px!important}
   #bioCard .bio-cp{width:25px;height:25px;font-size:12px;border-radius:7px}
   #bioCard .bio-grp{margin:9px 0 0;padding:9px 11px}
-  #bioCard .bio-grp b{font-size:12px;line-height:1.3}
+  #bioCard .bio-grp b{font-size:12px;line-height:1.3;gap:8px}
+  #bioCard .bio-grp .bio-zic{width:22px;height:22px}
   #bioCard .bio-grp em{font-size:11px;margin-top:2px}
   #bioCard .bio-grp u{display:none}
   #bioCard .bio-btns{margin-top:10px;gap:8px}
@@ -9646,7 +9649,7 @@ window.addEventListener('DOMContentLoaded',()=>{
         row('bi-telephone-fill','Zalo / SĐT','<a href="tel:'+esc(phone)+'">'+esc(pretty)+'</a>',phone)+
         row('bi-envelope-fill','Email công việc','<a href="mailto:'+esc(mail)+'">'+esc(mail)+'</a>',mail)+
       '</div>'+
-      '<a class="bio-grp" href="https://zalo.me/g/1zlsrbmw0db51z1u92hn" target="_blank" rel="noopener"><b>Nhóm hỗ trợ AI KHÔNG KHÓ | KHO SKILL &amp; SUPPORT</b><span>Gặp lỗi, thắc mắc cứ nhắn vào nhóm, VDAPP hỗ trợ sớm nhất. Ai có kinh nghiệm thì cùng chia sẻ để mọi người khai thác Skill hiệu quả.</span><em>❤️ Cùng học – Cùng làm – Cùng phát triển!</em><u>Vào nhóm Zalo →</u></a>'+
+      '<a class="bio-grp" href="https://zalo.me/g/1zlsrbmw0db51z1u92hn" target="_blank" rel="noopener"><b><svg class="bio-zic" width="24" height="24" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0068FF"/><text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="27" font-weight="bold" font-family="Arial">Z</text></svg><span class="bio-gt">Nhóm hỗ trợ AI KHÔNG KHÓ | KHO SKILL &amp; SUPPORT</span></b><span>Gặp lỗi, thắc mắc cứ nhắn vào nhóm, VDAPP hỗ trợ sớm nhất. Ai có kinh nghiệm thì cùng chia sẻ để mọi người khai thác Skill hiệu quả.</span><em>❤️ Cùng học – Cùng làm – Cùng phát triển!</em><u>Vào nhóm Zalo →</u></a>'+
       '<div class="bio-btns"><a class="bio-zalo" href="https://zalo.me/'+esc(zalo)+'" target="_blank" rel="noopener">Nhắn Zalo</a><button class="bio-go" type="button" onclick="bioClose()">Xem sản phẩm</button></div>'+
       '<a class="bio-legal" href="#legalInfo" onclick="bioLegal(event)">Xem chính sách &amp; điều khoản <i class="bi bi-arrow-down-short"></i></a>'+
       '<div class="bio-foot">Chỉ chuyển khoản vào tài khoản trên. Mọi tài khoản khác không thuộc VDAPP.</div>';
