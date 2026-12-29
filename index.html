@@ -3614,14 +3614,14 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
       <div class="admin-view" id="view-email-marketing">
         <div class="aform" style="margin-bottom:20px;">
           <div class="aform-title"><i class="bi bi-arrow-repeat" style="color:var(--gold)"></i> Thông báo bản cập nhật cho người đã mua</div>
-          <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.7;">Chọn sản phẩm và phiên bản mới. Danh sách người đã mua hiện ra bên dưới; ai được cấp quyền ngoài hệ thống thì thêm email vào ô cuối. Bấm <strong>Gửi</strong> khi đã đúng.</p>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.7;">Chọn sản phẩm và phiên bản mới. Danh sách hiện ra gồm người đã mua và người đã được cấp quyền xem thư mục Drive; ai còn thiếu thì thêm email vào ô cuối. Bấm <strong>Gửi</strong> khi đã đúng.</p>
           <div class="aform-grid">
             <div><label>Sản phẩm</label><select id="vuProd" onchange="vuProdChange()"><option value="">— Chọn sản phẩm —</option></select></div>
             <div><label>Phiên bản mới</label><select id="vuVer" onchange="vuRenderList()"><option value="">— Chọn phiên bản —</option></select></div>
             <div class="aform-full"><label>Nội dung cập nhật (mỗi dòng 1 ý, để trống thì dùng changelog của sản phẩm)</label><textarea id="vuNote" rows="3" placeholder="Ví dụ: Thêm cảnh mới, sửa lỗi giọng đọc..."></textarea></div>
           </div>
           <div style="margin-top:14px;">
-            <label style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:8px;">Người đã mua <span style="font-weight:400;text-transform:none;color:var(--text3);margin-left:6px;" id="vuCount">(0 người)</span></label>
+            <label style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:8px;">Người nhận <span style="font-weight:400;text-transform:none;color:var(--text3);margin-left:6px;" id="vuCount">(0 người)</span></label>
             <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
               <button type="button" class="btn-acancel" onclick="vuAll(true)">Chọn tất cả</button>
               <button type="button" class="btn-acancel" onclick="vuAll(false)">Bỏ chọn</button>
@@ -8623,6 +8623,12 @@ function vuProdChange(keep){
   if(keep&&cur) v.value=cur; else if(p&&p.versions&&p.versions[0]) v.value=p.versions[0];
   vuRenderList();
 }
+let _vuExtra={};   // email được cấp quyền Drive ngoài đơn hàng, theo sản phẩm
+async function vuLoadExtra(pid){
+  if(_vuExtra[pid]) return;
+  try{ const {data}=await sb.from('product_access_emails').select('email').eq('product_id',String(pid)); _vuExtra[pid]=(data||[]).map(r=>String(r.email||'').toLowerCase()); }
+  catch(e){ _vuExtra[pid]=[]; }
+}
 function vuBuyers(p){
   const m=new Map();
   ORDERS.forEach(o=>{
@@ -8630,14 +8636,16 @@ function vuBuyers(p){
     const e=String(o.email||'').trim().toLowerCase(); if(!e||m.has(e)) return;
     m.set(e,{email:e,name:o.buyer||''});
   });
+  (_vuExtra[p.id]||[]).forEach(e=>{ if(e && !m.has(e)) m.set(e,{email:e,name:'',outside:true}); });
   return [...m.values()];
 }
-function vuRenderList(){
+async function vuRenderList(){
   const list=document.getElementById('vuList'); if(!list) return;
   const p=vuProdOf();
+  if(p && !_vuExtra[p.id]){ await vuLoadExtra(p.id); if(vuProdOf()!==p) return; }
   if(!p){ list.innerHTML='<div style="padding:14px;text-align:center;color:var(--text3);font-size:13px;">Chọn sản phẩm để xem người đã mua.</div>'; vuUpdate(); return; }
   const b=vuBuyers(p);
-  list.innerHTML=b.length?b.map(x=>`<label style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface);border-radius:8px;border:1px solid var(--border);cursor:pointer;"><input type="checkbox" class="vu-cb" value="${escHtml(x.email)}" checked onchange="vuUpdate()" style="width:15px;height:15px;accent-color:var(--gold);"><div style="flex:1;"><div style="font-size:13px;font-weight:600;color:var(--text);">${escHtml(x.name||x.email)}</div><div style="font-size:11px;color:var(--text2);">${escHtml(x.email)}</div></div></label>`).join(''):'<div style="padding:14px;text-align:center;color:var(--text3);font-size:13px;">Chưa có đơn đã duyệt nào của sản phẩm này.</div>';
+  list.innerHTML=b.length?b.map(x=>`<label style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface);border-radius:8px;border:1px solid var(--border);cursor:pointer;"><input type="checkbox" class="vu-cb" value="${escHtml(x.email)}" checked onchange="vuUpdate()" style="width:15px;height:15px;accent-color:var(--gold);"><div style="flex:1;"><div style="font-size:13px;font-weight:600;color:var(--text);">${escHtml(x.name||x.email)}${x.outside?' <span style="font-size:11px;color:var(--gold);font-weight:700;">cấp Drive ngoài đơn</span>':''}</div><div style="font-size:11px;color:var(--text2);">${escHtml(x.email)}</div></div></label>`).join(''):'<div style="padding:14px;text-align:center;color:var(--text3);font-size:13px;">Chưa có đơn đã duyệt nào của sản phẩm này.</div>';
   vuUpdate();
 }
 function vuAll(on){ document.querySelectorAll('.vu-cb').forEach(c=>c.checked=on); vuUpdate(); }
