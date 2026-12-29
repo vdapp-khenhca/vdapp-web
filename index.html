@@ -3629,6 +3629,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
             <div id="vuList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;background:var(--bg2);border-radius:10px;padding:10px;border:1px solid var(--border);"></div>
           </div>
           <div style="margin-top:14px;"><label style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:6px;">Email người được cấp ngoài hệ thống (mỗi dòng 1 email)</label><textarea id="vuExtra" rows="3" placeholder="email1@gmail.com&#10;email2@gmail.com" oninput="vuUpdate()"></textarea></div>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" id="vuGrant" checked style="width:16px;height:16px;accent-color:var(--gold);"> Cấp quyền xem thư mục Drive của phiên bản mới cho những người này trước khi gửi (chỉ gửi mail cho người cấp thành công)</label>
           <div class="aform-actions" style="margin-top:16px;">
             <button class="btn-asave" id="vuSendBtn" onclick="vuSend()"><i class="bi bi-send-fill"></i> Gửi thông báo (<span id="vuSendCount">0</span> người)</button>
           </div>
@@ -8670,15 +8671,32 @@ async function vuSend(){
   const name=p.name.split('|').pop().trim();
   const lines=(document.getElementById('vuNote')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const notes=lines.length?lines:(p.changelog||[]).slice(0,6);
+  const vlink=(typeof safeUrl==='function'?safeUrl((p.versionLinks||{})[ver]):((p.versionLinks||{})[ver]))||'';
   const subject='[VDAPP] Bản cập nhật mới: '+name+' '+ver;
   const html='<h2 style="margin:0 0 8px;color:#0a0a0a;">Sản phẩm bạn đã mua vừa có bản mới</h2>'+
     '<p style="margin:0 0 14px;color:#555;">Bạn đã mua <b>'+escHtml(name)+'</b>, nên được dùng bản cập nhật <b>'+escHtml(ver)+'</b> miễn phí, không phải mua lại.</p>'+
     (notes.length?'<div style="margin:0 0 14px;"><b>Có gì mới:</b><ul style="margin:8px 0;padding-left:20px;color:#555;">'+notes.map(c=>'<li style="margin-bottom:4px;">'+escHtml(c)+'</li>').join('')+'</ul></div>':'')+
-    '<p style="margin:0 0 14px;color:#555;">Vào <b>vdapp.io.vn</b>, đăng nhập rồi mở sản phẩm, chọn phiên bản <b>'+escHtml(ver)+'</b> để tải. Nếu chưa mở được, nhắn Zalo 0946 770 648 để được cấp quyền.</p>'+
+    (vlink?'<p style="margin:0 0 14px;color:#555;">Bạn đã được cấp quyền xem thư mục bản mới bằng Gmail nhận thư này:</p><p style="margin:0 0 16px;"><a href="'+escHtml(vlink)+'" style="display:inline-block;padding:11px 24px;background:#e0af1a;color:#0a0a0a;border-radius:8px;font-weight:700;text-decoration:none;">Mở thư mục '+escHtml(ver)+'</a></p>':'')+
+    '<p style="margin:0 0 14px;color:#555;">Bạn cũng có thể vào <b>vdapp.io.vn</b>, đăng nhập rồi mở sản phẩm, chọn phiên bản <b>'+escHtml(ver)+'</b> để tải. Nếu chưa mở được, nhắn Zalo 0946 770 648.</p>'+
     '<a href="https://vdapp.io.vn" style="display:inline-block;padding:11px 24px;background:#0a0a0a;color:#e0af1a;border-radius:8px;font-weight:700;text-decoration:none;">Mở VDAPP</a>';
   const btn=document.getElementById('vuSendBtn'), res=document.getElementById('vuResult');
   if(btn) btn.disabled=true;
   let ok=0; const bad=[];
+  if(document.getElementById('vuGrant')?.checked){
+    const granted=[], gfail=[];
+    for(let i=0;i<to.length;i++){
+      if(btn) btn.innerHTML='<i class="bi bi-hourglass-split"></i> Cấp Drive '+(i+1)+'/'+to.length+'...';
+      let g=null;
+      try{
+        const r=await fetch(FN_URL+'drive-grant',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({email:to[i],productId:String(p.id),version:ver})});
+        g=await r.json();
+      }catch(e){ g={ok:false,error:'Không kết nối được máy chủ'}; }
+      if(g&&g.ok) granted.push(to[i]); else { gfail.push(to[i]+' ('+((g&&g.error)||'lỗi')+')'); if(g&&g.status==='skipped'&&/chưa có link/i.test(g.error||'')){ showToast(g.error,'error'); if(btn){btn.disabled=false;} vuUpdate(); return; } }
+    }
+    if(gfail.length) bad.push(...gfail.map(x=>'cấp Drive lỗi: '+x));
+    to.length=0; to.push(...granted);
+    if(!to.length){ if(btn){ btn.disabled=false; btn.innerHTML='<i class="bi bi-send-fill"></i> Gửi thông báo (<span id="vuSendCount">0</span> người)'; } if(res){ res.style.display='block'; res.innerHTML='<div style="border-radius:10px;padding:12px 16px;font-size:13px;background:rgba(232,64,64,.1);border:1px solid rgba(232,64,64,.3);color:#e84040;">Chưa cấp được quyền Drive cho ai, nên chưa gửi mail.<div style="margin-top:4px;word-break:break-all;">'+bad.map(escHtml).join('<br>')+'</div></div>'; } return; }
+  }
   for(let i=0;i<to.length;i++){
     if(btn) btn.innerHTML='<i class="bi bi-hourglass-split"></i> Đang gửi '+(i+1)+'/'+to.length+'...';
     const r=await API.post({action:'sendEmail',data:{email:to[i],subject,htmlBody:html}});
