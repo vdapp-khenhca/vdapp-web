@@ -6538,7 +6538,9 @@ async function saveProduct(){
     if(!saveOk){ showToast('Chưa lưu được sản phẩm lên máy chủ. Kiểm tra mạng hoặc đăng nhập lại rồi bấm lưu lại.','error'); return; }
   }
   let syncedOrders=0, syncFail=0;
-  if(editId && old){ const r=await syncOrderLinks(prod, old); syncedOrders=r.done; syncFail=r.fail; }
+  if(editId && old){ const r=await syncOrderLinks(prod, old); syncedOrders=r.done; syncFail=r.fail;
+    // cấp quyền Drive bản mới cho người đã mua (chạy nền, mỗi người 1 lần)
+    if(r.done && DRIVE_AUTO && !isAcct()){ setTimeout(()=>{ try{ driveGrantAll(null,true); }catch(e){} },300); } }
   clearProductForm();
   renderAdminProds(); renderAdminDash(); renderProducts();
   const m=document.getElementById('addSuccessMsg');
@@ -6556,7 +6558,8 @@ async function syncOrderLinks(prod, old){
   const groups=new Map();
   ORDERS.forEach(o=>{
     if(String(o.productId)!==String(prod.id) || o.type==='plan' || o.status!=='approved') return;
-    const ver=o.version && newL[o.version] ? o.version : (!o.version ? (prod.versions||[])[0] : '');
+    // đã mua 1 phiên bản = được dùng mọi phiên bản mới, không mua lại: luôn trỏ về link bản mới nhất
+    const ver=(prod.versions||[])[0] || '';
     const nu=safeUrl(ver && newL[ver]); if(!nu || nu===o.downloadUrl) return;
     if(o.downloadUrl && !oldUrls.has(o.downloadUrl)) return;
     if(!groups.has(nu)) groups.set(nu,[]); groups.get(nu).push(o);
@@ -6565,10 +6568,10 @@ async function syncOrderLinks(prod, old){
   for(const [url,list] of groups){
     const ids=list.map(o=>o.id);
     try{
-      const { data, error } = await sb.from('orders').update({download_url:url}).in('id',ids).select('id');
+      const { data, error } = await sb.from('orders').update({download_url:url, drive_access:null}).in('id',ids).select('id');
       if(error) throw error;
       const ok=new Set((data||[]).map(r=>String(r.id)));
-      list.forEach(o=>{ if(ok.has(String(o.id))){ o.downloadUrl=url; done++; } else fail++; });
+      list.forEach(o=>{ if(ok.has(String(o.id))){ o.downloadUrl=url; o.driveAccess=''; done++; } else fail++; });
     }catch(e){ console.warn('[syncOrderLinks]',e.message); fail+=list.length; }
   }
   return {done,fail};
@@ -6600,11 +6603,11 @@ function clearProductForm(){
 function driveTodoOrders(){
   return ORDERS.filter(o=>o.status==='approved' && o.type!=='plan' && o.type!=='voice' && o.email && o.driveAccess!=='granted' && /google\.com\//i.test(o.downloadUrl||''));
 }
-async function driveGrantAll(btn){
+async function driveGrantAll(btn,silent){
   if(isAcct() || !DRIVE_AUTO) return;
   const todo=driveTodoOrders();
-  if(!todo.length){ showToast('Không còn đơn nào chưa cấp quyền Drive','info'); return; }
-  if(!(await uiConfirm('Cấp quyền XEM Google Drive cho '+todo.length+' đơn đã duyệt chưa cấp? Mỗi email khách sẽ được thêm vào thư mục/file đã mua (chỉ quyền xem, không gửi mail thông báo).'))) return;
+  if(!todo.length){ if(!silent) showToast('Không còn đơn nào chưa cấp quyền Drive','info'); return; }
+  if(!silent && !(await uiConfirm('Cấp quyền XEM Google Drive cho '+todo.length+' đơn đã duyệt chưa cấp? Mỗi email khách sẽ được thêm vào thư mục/file đã mua (chỉ quyền xem, không gửi mail thông báo).'))) return;
   const label=btn?btn.innerHTML:''; if(btn) btn.disabled=true;
   let ok=0, fail=0;
   for(let i=0;i<todo.length;i++){
