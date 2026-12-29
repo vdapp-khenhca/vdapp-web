@@ -3267,6 +3267,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
             <option value="">Tất cả</option><option value="has">Đã trả link</option><option value="sent">Đã gửi email link</option><option value="none">Chưa trả link</option></select></label>
           <button class="abtn" onclick="admResetFilter('ord')"><i class="bi bi-x-lg"></i> Xoá lọc</button>
           <button class="abtn" onclick="admReload(this)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button>
+          <button class="abtn" onclick="exportOrdersSheet()" title="Sao chép các đơn đang lọc và mở Google Sheet mới, bấm Ctrl+V để dán"><i class="bi bi-file-earmark-spreadsheet-fill" style="color:#2E9E7E"></i> Xuất Google Sheet</button>
         </div>
         <div class="admin-stats" style="margin-bottom:12px;">
           <div class="astat"><div class="astat-n" id="ordCount">—</div><div class="astat-l">Đơn đang hiển thị</div></div>
@@ -3303,6 +3304,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
           <button class="abtn" id="cfSyncBtn" onclick="cfSync(this)" title="Lấy tiền vào và tiền ra của các tài khoản ngân hàng từ SePay"><i class="bi bi-bank"></i> Lấy từ ngân hàng</button>
           <label style="min-width:0;"><select id="cfDays"><option value="7">7 ngày</option><option value="30">30 ngày</option><option value="90">90 ngày</option><option value="365">1 năm</option></select></label>
           <button class="abtn" onclick="loadCashflow(true)"><i class="bi bi-arrow-clockwise"></i> Làm mới</button>
+          <button class="abtn" onclick="exportCashflowSheet()" title="Sao chép các khoản thu chi đang lọc và mở Google Sheet mới, bấm Ctrl+V để dán"><i class="bi bi-file-earmark-spreadsheet-fill" style="color:#2E9E7E"></i> Xuất Google Sheet</button>
         </div>
         <div class="admin-stats" style="margin-bottom:12px;">
           <div class="astat"><div class="astat-n" id="cfIn" style="color:#2E9E7E;">—</div><div class="astat-l">Tổng thu (tiền vào)</div></div>
@@ -6813,6 +6815,43 @@ async function cfSync(btn,days,quiet){
   }catch(e){ if(!quiet) showToast('Không kết nối được máy chủ','error'); }
   finally{ if(btn){ btn.disabled=false; btn.innerHTML=old; } }
 }
+
+// ═══ XUẤT GOOGLE SHEET (sao chép bảng rồi mở Google Sheet mới để dán) ═══
+async function copyToSheet(rows,label){
+  const tsv=rows.map(r=>r.map(c=>String(c==null?'':c).replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
+  let ok=false;
+  try{ await navigator.clipboard.writeText(tsv); ok=true; }catch(e){
+    try{ const t=document.createElement('textarea'); t.value=tsv; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); ok=document.execCommand('copy'); t.remove(); }catch(e2){}
+  }
+  if(!ok){ showToast('Không sao chép được, thử lại bằng Chrome','error'); return; }
+  window.open('https://sheets.new','_blank','noopener');
+  showToast('Đã sao chép '+label+'. Ở trang Google Sheet mới, bấm Ctrl+V (Mac: Cmd+V) để dán','success');
+}
+function _fmtDT(t){ const d=new Date(t); return isNaN(d)?'':d.toLocaleString('vi-VN',{hour12:false}); }
+function exportOrdersSheet(){
+  const list=admFilterOrders('ord');
+  if(!list.length){ showToast('Không có đơn nào để xuất','error'); return; }
+  const stt={pending:'Chờ duyệt',approved:'Đã duyệt',rejected:'Từ chối',cancelled:'Đã huỷ',expired:'Hết hạn'};
+  const rows=[['Mã đơn','Thời gian','Người mua','SĐT','Email','Sản phẩm','Phiên bản','Giá (đ)','Mã giảm giá','Trạng thái','Loại']];
+  list.forEach(o=>rows.push([o.orderCode||('DH'+String(o.id).slice(-6)),_fmtDT(o.createdAt),o.buyer||'',o.phone||'',o.email||'',o.name||'',(o.version&&o.version!=='—')?o.version:'',Number(o.price)||0,o.voucherCode||'',stt[o.status]||o.status||'',o.type||'']));
+  const rev=list.filter(o=>o.status==='approved').reduce((s,o)=>s+(Number(o.price)||0),0);
+  rows.push([]); rows.push(['','','','','','','Doanh thu đơn đã duyệt',rev]);
+  copyToSheet(rows,list.length+' đơn');
+}
+function exportCashflowSheet(){
+  const [from,to]=admRange('cf'); const inR=t=>(!from||t>=from)&&(!to||t<to);
+  const kind=admVal('cfKind'), acc=admVal('cfAcct'), q=admVal('cfQ').trim().toLowerCase();
+  const base=CASHFLOW.filter(r=>inR(new Date(r.occurred_at))&&(!acc||(acc==='__cash'?!r.account:r.account===acc)));
+  const list=base.filter(r=>(!kind||r.kind===kind)&&(!q||(r.note+' '+r.category).toLowerCase().includes(q)));
+  if(!list.length){ showToast('Không có khoản nào để xuất','error'); return; }
+  const rows=[['Ngày','Tài khoản','Loại','Danh mục','Nội dung','Số tiền (đ)','Không tính']];
+  list.forEach(r=>rows.push([new Date(r.occurred_at).toLocaleDateString('vi-VN'),r.account?((r.bank||'')+' ****'+String(r.account).slice(-4)):'Tiền mặt',r.kind==='in'?'Thu':'Chi',r.category||'',r.note||'',Number(r.amount)||0,r.excluded?'x':'']));
+  const live=list.filter(r=>!r.excluded);
+  const sum=k=>live.filter(r=>r.kind===k).reduce((s,r)=>s+Number(r.amount),0);
+  rows.push([]); rows.push(['','','','','Tổng thu',sum('in')]); rows.push(['','','','','Tổng chi',sum('out')]); rows.push(['','','','','Còn lại',sum('in')-sum('out')]);
+  copyToSheet(rows,list.length+' khoản thu chi');
+}
+
 function renderCashflow(){
   const tb=document.getElementById('cfTable'); if(!tb) return;
   admChipMark('cf');
