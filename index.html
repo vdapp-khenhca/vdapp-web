@@ -9323,6 +9323,11 @@ window.addEventListener('DOMContentLoaded',()=>{
 <style>
 #bioOv{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,10,12,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
 #bioOv.open{opacity:1;pointer-events:all}
+#bioCard .bio-grp{display:block;margin:12px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid rgba(212,175,106,.45);background:rgba(212,175,106,.08);text-decoration:none;color:inherit;text-align:left;font-size:12.5px;line-height:1.55}
+#bioCard .bio-grp b{display:block;color:#D4AF6A;font-size:13.5px;margin-bottom:3px}
+#bioCard .bio-grp span{display:block;color:#cfc9bb}
+#bioCard .bio-grp em{display:block;font-style:normal;margin-top:4px;color:#e9e3d3;font-weight:600}
+#bioCard .bio-grp u{display:block;margin-top:6px;text-decoration:none;color:#D4AF6A;font-weight:700}
 #bioCard{position:relative;width:100%;max-width:400px;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(180deg,#1b1c1f,#121315);border:1px solid rgba(212,175,106,.35);border-radius:22px;padding:30px 22px 20px;color:#F5F1E8;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset;transform:translateY(18px) scale(.97);transition:transform .4s cubic-bezier(.2,.9,.3,1.2);text-align:center}
 #bioOv.open #bioCard{transform:none}
 #bioCard:before{content:"";position:absolute;left:0;right:0;top:0;height:120px;border-radius:22px 22px 0 0;background:radial-gradient(120% 100% at 50% 0,rgba(212,175,106,.22),transparent 70%);pointer-events:none}
@@ -9397,6 +9402,7 @@ window.addEventListener('DOMContentLoaded',()=>{
         row('bi-telephone-fill','Zalo / SĐT','<a href="tel:'+esc(phone)+'">'+esc(pretty)+'</a>',phone)+
         row('bi-envelope-fill','Email công việc','<a href="mailto:'+esc(mail)+'">'+esc(mail)+'</a>',mail)+
       '</div>'+
+      '<a class="bio-grp" href="https://zalo.me/g/1zlsrbmw0db51z1u92hn" target="_blank" rel="noopener"><b>Nhóm hỗ trợ dành cho người đã mua Skill</b><span>Gặp lỗi, thắc mắc cứ nhắn vào nhóm, VDAPP hỗ trợ sớm nhất. Ai có kinh nghiệm thì cùng chia sẻ để mọi người khai thác Skill hiệu quả.</span><em>❤️ Cùng học – Cùng làm – Cùng phát triển!</em><u>Vào nhóm Zalo →</u></a>'+
       '<div class="bio-btns"><a class="bio-zalo" href="https://zalo.me/'+esc(zalo)+'" target="_blank" rel="noopener">Nhắn Zalo</a><button class="bio-go" type="button" onclick="bioClose()">Xem sản phẩm</button></div>'+
       '<a class="bio-legal" href="#legalInfo" onclick="bioLegal(event)">Xem chính sách &amp; điều khoản <i class="bi bi-arrow-down-short"></i></a>'+
       '<div class="bio-foot">Chỉ chuyển khoản vào tài khoản trên. Mọi tài khoản khác không thuộc VDAPP.</div>';
@@ -9412,7 +9418,16 @@ window.addEventListener('DOMContentLoaded',()=>{
     try{sessionStorage.setItem(KEY,'1');}catch(e){}
   };
   document.addEventListener('keydown',function(e){if(e.key==='Escape')bioClose();});
-  // không tự hiện khi vào web; chỉ mở khi khách bấm nút Liên hệ (bioOpen)
+  window.addEventListener('load',function(){
+    try{
+      if(navigator.webdriver && !window.__bioForce) return;      // không hiện cho trình tự động / kiểm thử
+      if(sessionStorage.getItem(KEY)) return;                    // mỗi lần mở web chỉ hiện 1 lần
+    }catch(e){}
+    setTimeout(function(){
+      if(document.querySelector('#adminPanel.open')) return;
+      bioOpen();
+    },900);
+  });
 })();
 </script>
 
