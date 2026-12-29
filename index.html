@@ -3625,6 +3625,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
             <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
               <button type="button" class="btn-acancel" onclick="vuAll(true)">Chọn tất cả</button>
               <button type="button" class="btn-acancel" onclick="vuAll(false)">Bỏ chọn</button>
+              <button type="button" class="btn-acancel" onclick="vuExport()" title="Sao chép danh sách và mở Google Sheet mới, bấm Ctrl+V để dán"><i class="bi bi-file-earmark-spreadsheet-fill" style="color:#2E9E7E"></i> Xuất Google Sheet</button>
             </div>
             <div id="vuList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;background:var(--bg2);border-radius:10px;padding:10px;border:1px solid var(--border);"></div>
           </div>
@@ -8648,6 +8649,23 @@ async function vuRenderList(){
   const b=vuBuyers(p);
   list.innerHTML=b.length?b.map(x=>`<label style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface);border-radius:8px;border:1px solid var(--border);cursor:pointer;"><input type="checkbox" class="vu-cb" value="${escHtml(x.email)}" checked onchange="vuUpdate()" style="width:15px;height:15px;accent-color:var(--gold);"><div style="flex:1;"><div style="font-size:13px;font-weight:600;color:var(--text);">${escHtml(x.name||x.email)}${x.outside?' <span style="font-size:11px;color:var(--gold);font-weight:700;">cấp Drive ngoài đơn</span>':''}</div><div style="font-size:11px;color:var(--text2);">${escHtml(x.email)}</div></div></label>`).join(''):'<div style="padding:14px;text-align:center;color:var(--text3);font-size:13px;">Chưa có đơn đã duyệt nào của sản phẩm này.</div>';
   vuUpdate();
+}
+async function vuExport(){
+  const p=vuProdOf(), ver=document.getElementById('vuVer')?.value||'';
+  if(!p){ showToast('Chọn sản phẩm trước','error'); return; }
+  const chosen=new Set(vuRecipients());
+  if(!chosen.size){ showToast('Chưa có người nào được chọn','error'); return; }
+  const info=new Map(vuBuyers(p).map(x=>[x.email,x]));
+  const rows=[['STT','Tên','Email','Nguồn','Sản phẩm','Phiên bản']];
+  [...chosen].forEach((e,i)=>{ const x=info.get(e); rows.push([i+1,x?x.name:'',e,x?(x.outside?'Cấp Drive ngoài đơn':'Đã mua'):'Thêm tay',p.name.split('|').pop().trim(),ver]); });
+  const tsv=rows.map(r=>r.map(c=>String(c).replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
+  let copied=false;
+  try{ await navigator.clipboard.writeText(tsv); copied=true; }catch(e){
+    try{ const t=document.createElement('textarea'); t.value=tsv; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); copied=document.execCommand('copy'); t.remove(); }catch(e2){}
+  }
+  if(!copied){ showToast('Không sao chép được, thử lại bằng Chrome','error'); return; }
+  window.open('https://sheets.new','_blank','noopener');
+  showToast('Đã sao chép '+chosen.size+' người. Ở trang Google Sheet mới, bấm Ctrl+V (hoặc Cmd+V) để dán','success');
 }
 function vuAll(on){ document.querySelectorAll('.vu-cb').forEach(c=>c.checked=on); vuUpdate(); }
 function vuRecipients(){
