@@ -6817,15 +6817,33 @@ async function cfSync(btn,days,quiet){
 }
 
 // ═══ XUẤT GOOGLE SHEET (sao chép bảng rồi mở Google Sheet mới để dán) ═══
-async function copyToSheet(rows,label){
+function _sheetClose(){ const o=document.getElementById('sheetOv'); if(o) o.remove(); }
+function _sheetCsv(){
+  const rows=window._sheetRows||[];
+  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='vdapp-'+(window._sheetName||'xuat')+'-'+new Date().toISOString().slice(0,10)+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+async function copyToSheet(rows,label,name){
+  window._sheetRows=rows; window._sheetName=name||'xuat';
   const tsv=rows.map(r=>r.map(c=>String(c==null?'':c).replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
   let ok=false;
   try{ await navigator.clipboard.writeText(tsv); ok=true; }catch(e){
     try{ const t=document.createElement('textarea'); t.value=tsv; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); ok=document.execCommand('copy'); t.remove(); }catch(e2){}
   }
-  if(!ok){ showToast('Không sao chép được, thử lại bằng Chrome','error'); return; }
-  window.open('https://sheets.new','_blank','noopener');
-  showToast('Đã sao chép '+label+'. Ở trang Google Sheet mới, bấm Ctrl+V (Mac: Cmd+V) để dán','success');
+  _sheetClose();
+  const o=document.createElement('div'); o.id='sheetOv';
+  o.style.cssText='position:fixed;inset:0;z-index:100010;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px;';
+  o.onclick=e=>{ if(e.target===o) _sheetClose(); };
+  o.innerHTML='<div style="background:var(--surface,#17181a);border:1px solid var(--border-gold,rgba(212,175,106,.35));border-radius:16px;padding:22px;max-width:420px;width:100%;color:var(--text,#F5F1E8);">'+
+    '<div style="font-size:17px;font-weight:800;margin-bottom:6px;">'+(ok?'Đã sao chép '+escHtml(label):'Chưa sao chép được')+'</div>'+
+    (ok?'<div style="font-size:13.5px;line-height:1.8;color:var(--text2,#a9a397);margin-bottom:14px;"><b style="color:var(--gold,#D4AF6A)">Bước 1.</b> Bấm nút "Mở Google Sheet mới" bên dưới.<br><b style="color:var(--gold,#D4AF6A)">Bước 2.</b> Trong Sheet, bấm vào ô <b>A1</b> rồi nhấn <b>Ctrl+V</b> (Mac: Cmd+V). Dữ liệu sẽ hiện ra.</div>':'<div style="font-size:13.5px;line-height:1.7;color:var(--text2,#a9a397);margin-bottom:14px;">Trình duyệt không cho sao chép. Bấm "Tải file CSV" rồi mở bằng Google Sheet (Tệp, Nhập).</div>')+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;">'+
+      (ok?'<a href="https://sheets.new" target="_blank" rel="noopener" onclick="setTimeout(_sheetClose,300)" style="flex:1;text-align:center;padding:11px 14px;border-radius:980px;background:linear-gradient(135deg,#D4AF6A,#B9924E);color:#1a1405;font-weight:700;font-size:14px;text-decoration:none;">Mở Google Sheet mới</a>':'')+
+      '<button type="button" onclick="_sheetCsv()" style="flex:1;padding:11px 14px;border-radius:980px;border:1px solid var(--border,rgba(255,255,255,.2));background:transparent;color:inherit;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;">Tải file CSV</button>'+
+      '<button type="button" onclick="_sheetClose()" style="padding:11px 14px;border-radius:980px;border:0;background:rgba(255,255,255,.08);color:inherit;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit;">Đóng</button>'+
+    '</div></div>';
+  document.body.appendChild(o);
 }
 function _fmtDT(t){ const d=new Date(t); return isNaN(d)?'':d.toLocaleString('vi-VN',{hour12:false}); }
 function exportOrdersSheet(){
@@ -6836,7 +6854,7 @@ function exportOrdersSheet(){
   list.forEach(o=>rows.push([o.orderCode||('DH'+String(o.id).slice(-6)),_fmtDT(o.createdAt),o.buyer||'',o.phone||'',o.email||'',o.name||'',(o.version&&o.version!=='—')?o.version:'',Number(o.price)||0,o.voucherCode||'',stt[o.status]||o.status||'',o.type||'']));
   const rev=list.filter(o=>o.status==='approved').reduce((s,o)=>s+(Number(o.price)||0),0);
   rows.push([]); rows.push(['','','','','','','Doanh thu đơn đã duyệt',rev]);
-  copyToSheet(rows,list.length+' đơn');
+  copyToSheet(rows,list.length+' đơn','don-hang');
 }
 function exportCashflowSheet(){
   const [from,to]=admRange('cf'); const inR=t=>(!from||t>=from)&&(!to||t<to);
@@ -6849,7 +6867,7 @@ function exportCashflowSheet(){
   const live=list.filter(r=>!r.excluded);
   const sum=k=>live.filter(r=>r.kind===k).reduce((s,r)=>s+Number(r.amount),0);
   rows.push([]); rows.push(['','','','','Tổng thu',sum('in')]); rows.push(['','','','','Tổng chi',sum('out')]); rows.push(['','','','','Còn lại',sum('in')-sum('out')]);
-  copyToSheet(rows,list.length+' khoản thu chi');
+  copyToSheet(rows,list.length+' khoản thu chi','thu-chi');
 }
 
 function renderCashflow(){
@@ -8697,14 +8715,7 @@ async function vuExport(){
   const info=new Map(vuBuyers(p).map(x=>[x.email,x]));
   const rows=[['STT','Tên','Email','Nguồn','Sản phẩm','Phiên bản']];
   [...chosen].forEach((e,i)=>{ const x=info.get(e); rows.push([i+1,x?x.name:'',e,x?(x.outside?'Cấp Drive ngoài đơn':'Đã mua'):'Thêm tay',p.name.split('|').pop().trim(),ver]); });
-  const tsv=rows.map(r=>r.map(c=>String(c).replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
-  let copied=false;
-  try{ await navigator.clipboard.writeText(tsv); copied=true; }catch(e){
-    try{ const t=document.createElement('textarea'); t.value=tsv; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); copied=document.execCommand('copy'); t.remove(); }catch(e2){}
-  }
-  if(!copied){ showToast('Không sao chép được, thử lại bằng Chrome','error'); return; }
-  window.open('https://sheets.new','_blank','noopener');
-  showToast('Đã sao chép '+chosen.size+' người. Ở trang Google Sheet mới, bấm Ctrl+V (hoặc Cmd+V) để dán','success');
+  copyToSheet(rows,chosen.size+' người','nguoi-nhan');
 }
 function vuAll(on){ document.querySelectorAll('.vu-cb').forEach(c=>c.checked=on); vuUpdate(); }
 function vuRecipients(){
