@@ -9561,6 +9561,33 @@ window.addEventListener('DOMContentLoaded',()=>{
 #bioCard .bio-go{background:linear-gradient(135deg,#D4AF6A,#B9924E);color:#1a1405}
 #bioCard .bio-foot{position:relative;margin-top:11px;font-size:11px;color:#7d786e}
 @media (max-width:420px){#bioCard{padding:28px 16px 16px}}
+/* điện thoại: popup gọn, luôn thấy nút đóng */
+#bioX{position:sticky!important;top:0;right:auto!important;float:right;z-index:5;margin:-14px -6px 0 8px;background:rgba(30,31,34,.92)!important}
+@media (max-width:520px){
+  #bioOv{padding:10px}
+  #bioCard{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:18px 14px 12px;border-radius:18px}
+  #bioCard:before{height:70px}
+  #bioLogo{width:56px;height:56px;margin:0 auto 6px}
+  #bioLogo .logo-img,[data-theme] #bioLogo .logo-img{width:52px;height:52px}
+  #bioCard .bio-name{font-size:15px}
+  #bioCard .bio-tag{font-size:10.5px;margin:2px 0 8px}
+  #bioCard .bio-sub{display:none}
+  #bioCard .bio-row{padding:6px 10px;gap:9px}
+  #bioCard .bio-ic{width:26px;height:26px;font-size:12px;border-radius:8px}
+  #bioCard .bio-k{font-size:9.5px}
+  #bioCard .bio-v{font-size:13px;line-height:1.25}
+  #bioCard .bio-v div{font-size:10.5px!important;margin-top:0!important}
+  #bioCard .bio-cp{width:26px;height:26px;font-size:12px}
+  #bioCard .bio-grp{margin:8px 0 2px;padding:8px 11px;font-size:11.5px;line-height:1.4}
+  #bioCard .bio-grp b{font-size:12.5px;margin-bottom:1px}
+  #bioCard .bio-grp span{display:none}
+  #bioCard .bio-grp em{margin-top:1px;font-size:11.5px}
+  #bioCard .bio-grp u{margin-top:2px;font-size:12px}
+  #bioCard .bio-btns{margin-top:9px}
+  #bioCard .bio-btns a,#bioCard .bio-btns button{padding:10px 8px;font-size:13px}
+  #bioCard .bio-legal{margin:8px 0 0;font-size:12px}
+  #bioCard .bio-foot{margin-top:6px;font-size:10px;line-height:1.4}
+}
 </style>
 <div id="bioOv" role="dialog" aria-modal="true" aria-label="Thông tin doanh nghiệp VDAPP" onclick="if(event.target===this)bioClose()"><div id="bioCard"></div></div>
 <script>
