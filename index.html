@@ -3623,6 +3623,7 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
             <button type="button" class="btn-acancel" data-ch="mail" onclick="ntfSet('mail')">Chỉ mail</button>
             <button type="button" class="btn-acancel" data-ch="both" onclick="ntfSet('both')">Cả hai</button>
             <button type="button" class="btn-acancel" onclick="ntfTest()"><i class="bi bi-send"></i> Gửi thử Zalo</button>
+            <button type="button" class="btn-acancel" onclick="ntfFindChat()"><i class="bi bi-search"></i> Tìm chat ID nhóm</button>
           </div>
           <div id="ntfMsg" style="margin-top:10px;font-size:13px;color:var(--text2);"></div>
         </div>
@@ -8806,6 +8807,16 @@ async function ntfSet(ch){
   if(error){ showToast('Lưu không được: '+error.message,'error'); return; }
   SETTINGS.notifyChannel=ch; try{ LS.set('settings',SETTINGS); }catch(e){}
   ntfPaint(); showToast('Đã lưu kênh báo đơn','success');
+}
+async function ntfFindChat(){
+  const m=document.getElementById('ntfMsg'); if(m) m.textContent='Đang tìm… (hãy nhắn 1 tin vào nhóm trước)';
+  try{
+    const r=await fetch(FN_URL+'zalo-chatid',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:'{}'});
+    const j=await r.json().catch(()=>({}));
+    if(!j.ok){ if(m) m.textContent=j.error==='missing_token'?'Chưa cài ZALO_BOT_TOKEN trong Supabase.':'Zalo báo lỗi'+(j.code?' '+j.code:'')+(j.description?': '+j.description:''); return; }
+    if(!(j.chats||[]).length){ if(m) m.textContent='Chưa thấy tin nào. Nhắn một tin vào nhóm (nhắc tên bot) rồi bấm lại.'; return; }
+    if(m) m.innerHTML=j.chats.map(c=>'• '+escHtml(c.type||'chat')+' '+escHtml(c.title||c.from||'')+' — chat id: <b style="user-select:all">'+escHtml(c.id)+'</b> '+(c.text?'("'+escHtml(c.text)+'")':'')).join('<br>');
+  }catch(e){ if(m) m.textContent='Không tìm được: '+e.message; }
 }
 async function ntfTest(){
   if(typeof isAcct==='function'&&isAcct()){ showToast('Tài khoản kế toán chỉ được xem','error'); return; }
