@@ -3616,6 +3616,17 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
       <!-- EMAIL MARKETING -->
       <div class="admin-view" id="view-email-marketing">
         <div class="aform" style="margin-bottom:20px;">
+          <div class="aform-title"><i class="bi bi-bell-fill" style="color:var(--gold)"></i> Báo đơn hàng cho admin</div>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7;">Chọn nơi nhận tin khi có tiền vào, đơn được duyệt hoặc cần xử lý. Nếu chọn Zalo mà Zalo bị lỗi, hệ thống tự gửi mail để không sót đơn.</p>
+          <div id="ntfChoice" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-acancel" data-ch="zalo" onclick="ntfSet('zalo')">Chỉ Zalo</button>
+            <button type="button" class="btn-acancel" data-ch="mail" onclick="ntfSet('mail')">Chỉ mail</button>
+            <button type="button" class="btn-acancel" data-ch="both" onclick="ntfSet('both')">Cả hai</button>
+            <button type="button" class="btn-acancel" onclick="ntfTest()"><i class="bi bi-send"></i> Gửi thử Zalo</button>
+          </div>
+          <div id="ntfMsg" style="margin-top:10px;font-size:13px;color:var(--text2);"></div>
+        </div>
+        <div class="aform" style="margin-bottom:20px;">
           <div class="aform-title"><i class="bi bi-arrow-repeat" style="color:var(--gold)"></i> Thông báo bản cập nhật cho người đã mua</div>
           <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.7;">Chọn sản phẩm và phiên bản mới. Danh sách hiện ra gồm người đã mua và người đã được cấp quyền xem thư mục Drive; ai còn thiếu thì thêm email vào ô cuối. Bấm <strong>Gửi</strong> khi đã đúng.</p>
           <div class="aform-grid">
@@ -8777,8 +8788,40 @@ async function vuSend(){
   showToast('Đã gửi '+ok+'/'+to.length+' email',bad.length?'error':'success');
 }
 
+
+// ═══ Chọn kênh báo đơn cho admin (Zalo / mail / cả hai) ═══
+function ntfCur(){ let v=(typeof SETTINGS!=='undefined'&&SETTINGS.notifyChannel)||'mail'; v=String(v).replace(/"/g,''); return ['zalo','mail','both'].includes(v)?v:'mail'; }
+function ntfPaint(){
+  const cur=ntfCur();
+  document.querySelectorAll('#ntfChoice [data-ch]').forEach(b=>{
+    const on=b.dataset.ch===cur;
+    b.style.background=on?'var(--gold)':''; b.style.color=on?'#fff':''; b.style.fontWeight=on?'700':'';
+  });
+  const m=document.getElementById('ntfMsg');
+  if(m) m.textContent='Đang báo qua: '+({zalo:'Zalo',mail:'mail',both:'Zalo và mail'})[cur];
+}
+async function ntfSet(ch){
+  if(typeof isAcct==='function'&&isAcct()){ showToast('Tài khoản kế toán chỉ được xem','error'); return; }
+  const { error }=await sb.from('settings').upsert([{key:'notifyChannel',value:ch}],{onConflict:'key'});
+  if(error){ showToast('Lưu không được: '+error.message,'error'); return; }
+  SETTINGS.notifyChannel=ch; try{ LS.set('settings',SETTINGS); }catch(e){}
+  ntfPaint(); showToast('Đã lưu kênh báo đơn','success');
+}
+async function ntfTest(){
+  if(typeof isAcct==='function'&&isAcct()){ showToast('Tài khoản kế toán chỉ được xem','error'); return; }
+  const m=document.getElementById('ntfMsg'); if(m) m.textContent='Đang gửi thử…';
+  try{
+    const r=await fetch(FN_URL+'zalo-notify',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:'{}'});
+    const j=await r.json().catch(()=>({}));
+    if(j.ok){ if(m) m.textContent='✅ Đã gửi thử, kiểm tra Zalo của anh.'; }
+    else if(j.error==='missing_secret'){ if(m) m.textContent='Chưa cài '+(j.missing||[]).join(' và ')+' trong Supabase (Edge Functions → Secrets).'; }
+    else { if(m) m.textContent='Zalo báo lỗi'+(j.code?' '+j.code:'')+(j.description?': '+j.description:'')+'. Kiểm tra lại token và chat id.'; }
+  }catch(e){ if(m) m.textContent='Không gửi được: '+e.message; }
+}
+
 function renderEmailMarketing(){
   try{ vuRender(); }catch(e){}
+  try{ ntfPaint(); }catch(e){}
   // Populate product select
   const sel = document.getElementById('emProd');
   if(!sel) return;
