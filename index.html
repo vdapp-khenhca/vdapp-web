@@ -1450,8 +1450,21 @@ tr:hover td { background: var(--bg3); }
 #adminPanel.ro-mode .adm-only{display:none!important;}
 #adminPanel.ro-mode #view-accounts>.aform{display:none!important;}
 @media(min-width:900px){#adminPanel .afilter{position:sticky;top:62px;z-index:9;box-shadow:0 8px 14px -10px rgba(0,0,0,.6);}}
-.rpt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:20px;}
+.rpt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:20px;align-items:start;}
 .rpt-grid .atable-wrap{margin:0;}
+.pnl-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+.pnl{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden;}
+.pnl:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pc,var(--gold));}
+.pnl-l{font-size:12px;color:var(--text2);font-weight:600;}
+.pnl-n{font-size:24px;font-weight:800;letter-spacing:-.5px;margin-top:4px;white-space:nowrap;color:var(--pc,var(--gold));}
+.pnl-s{font-size:11.5px;color:var(--text3);margin-top:3px;}
+@media(max-width:820px){.pnl-row{grid-template-columns:1fr 1fr;gap:8px;}.pnl{padding:12px 14px;}.pnl-n{font-size:18px;}}
+.wv-chips{display:flex;gap:8px;flex-wrap:wrap;}
+.wv-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;user-select:none;}
+.wv-chip i{width:10px;height:10px;border-radius:50%;display:inline-block;}
+.wv-chip.off{opacity:.4;text-decoration:line-through;}
+.wv-scroll{overflow-x:auto;padding:4px 14px 14px;}
+.wv-scroll svg{display:block;width:100%;min-width:560px;height:auto;}
 .rpt-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 18px;border-top:1px solid var(--border);font-size:13px;}
 .rpt-row .bar{height:5px;border-radius:5px;background:var(--gold);margin-top:5px;min-width:2px;}
 .rpt-row>div:first-child{flex:1;min-width:0;}
@@ -3094,12 +3107,14 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
           <div class="astat"><div class="astat-n" id="statViews">—</div><div class="astat-l">Lượt truy cập web</div><div class="asub" id="statVisitors"></div><div class="asub">lọc theo thời gian</div></div>
           <div class="astat"><div class="astat-n" id="statProd">—</div><div class="astat-l">Sản phẩm đang có</div></div>
         </div>
+        <div class="pnl-row" id="pnlRow"></div>
+        <div class="atable-wrap" style="margin-bottom:20px;">
+          <div class="atable-head" style="flex-wrap:wrap;gap:10px;"><h3>Doanh thu theo ngày</h3><div class="wv-chips" id="wvChips"></div></div>
+          <div class="asub" id="wvSummary" style="padding:0 20px 4px;"></div>
+          <div class="wv-scroll" id="dashRevChart"></div>
+        </div>
         <div class="admin-stats" id="rptKpis" style="margin-top:-6px;"></div>
         <div class="rpt-grid" id="rptGrid"></div>
-        <div class="atable-wrap" style="margin-bottom:20px;">
-          <div class="atable-head"><h3>Doanh thu theo ngày</h3></div>
-          <div class="abars" id="dashRevChart"></div>
-        </div>
         <div class="atable-wrap" style="margin-bottom:20px;">
           <div class="atable-head"><h3>Theo sản phẩm</h3></div>
           <div class="ascroll"><table><thead><tr><th>Sản phẩm</th><th>Loại</th><th>Giá</th><th>Đã bán</th><th>Chờ duyệt</th><th>Doanh thu</th></tr></thead>
@@ -3309,8 +3324,10 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
         </div>
         <div class="admin-stats" style="margin-bottom:12px;">
           <div class="astat"><div class="astat-n" id="cfIn" style="color:#2E9E7E;">—</div><div class="astat-l">Tổng thu (tiền vào)</div></div>
-          <div class="astat"><div class="astat-n" id="cfOut" style="color:#e5484d;">—</div><div class="astat-l">Tổng chi (tiền ra)</div></div>
-          <div class="astat"><div class="astat-n" id="cfNet">—</div><div class="astat-l">Còn lại (thu trừ chi)</div></div>
+          <div class="astat"><div class="astat-n" id="cfOut" style="color:#e5484d;">—</div><div class="astat-l">Chi phí (không gồm rút tiền)</div></div>
+          <div class="astat"><div class="astat-n" id="cfProfit">—</div><div class="astat-l">Lợi nhuận (thu trừ chi phí)</div></div>
+          <div class="astat"><div class="astat-n" id="cfWd" style="color:#8b5cf6;">—</div><div class="astat-l">Đã rút (chốt lời)</div></div>
+          <div class="astat"><div class="astat-n" id="cfNet">—</div><div class="astat-l">Còn lại sau rút</div></div>
           <div class="astat"><div class="astat-n" id="cfEx" style="color:var(--text3);">—</div><div class="astat-l">Không tính (chuyển nội bộ)</div></div>
         </div>
         <div class="aform" id="cfAdd" style="margin-bottom:12px;">
@@ -6378,6 +6395,87 @@ function renderDashReports(list){
   el('rptGrid').innerHTML=card('Doanh thu theo loại sản phẩm',byType)+card('Top 5 người mua (đơn có phí)',topHtml)+card('Cơ cấu đơn',mix)+card('Giờ đặt hàng cao điểm (đơn đã duyệt)',hoursHtml);
 }
 
+// ═══ Kết quả kinh doanh: doanh thu, chi phí, lợi nhuận, đã rút ═══
+let _cfLoading=false, _cfFail=false, _wvDays=[], _wvOn={rev:true,ord:true,cost:true};
+function dashEnsureCF(){
+  if(_cfLoaded||_cfLoading||_cfFail) return;
+  _cfLoading=true;
+  cfFetchAll().then(r=>{ CASHFLOW=r; _cfLoaded=true; _cfLoading=false; renderAdminDash(); })
+    .catch(()=>{ _cfLoading=false; _cfFail=true; renderAdminDash(); });
+}
+function renderDashPnl(approved,rev){
+  const box=document.getElementById('pnlRow'); if(!box) return;
+  const [from,to]=admRange('dash'); const inR=t=>(!from||t>=from)&&(!to||t<to);
+  const card=(c,l,n,s)=>`<div class="pnl" style="--pc:${c}"><div class="pnl-l">${l}</div><div class="pnl-n">${n}</div><div class="pnl-s">${s||'&nbsp;'}</div></div>`;
+  let cost=null, wd=0, cn=0;
+  if(_cfLoaded){
+    cost=0;
+    CASHFLOW.forEach(r=>{ if(r.excluded||r.kind!=='out'||!inR(new Date(r.occurred_at))) return;
+      if(r.category===CF_WD) wd+=Number(r.amount)||0; else { cost+=Number(r.amount)||0; cn++; } });
+  }
+  const dash='—', wait=_cfFail?'Chưa đọc được thu chi':'Đang tải thu chi…';
+  const profit=cost==null?null:rev-cost;
+  box.innerHTML=
+    card('var(--gold)','Doanh thu',formatVND(rev),approved.length+' đơn đã duyệt')+
+    card('#e5484d','Chi phí',cost==null?dash:formatVND(cost),cost==null?wait:cn+' khoản · không gồm rút tiền')+
+    card(profit==null||profit>=0?'#2E9E7E':'#e5484d','Lợi nhuận',profit==null?dash:formatVND(profit),profit==null?wait:(rev>0?'Biên lợi nhuận '+Math.round(profit/rev*100)+'%':'Doanh thu trừ chi phí'))+
+    card('#8b5cf6','Đã rút (chốt lời)',cost==null?dash:formatVND(wd),cost==null?wait:'Còn lại sau rút '+formatVND(profit-wd));
+}
+function wvShortVND(v){ v=Math.round(v); if(v>=1e9) return (v/1e9).toFixed(1).replace(/\.0$/,'')+' tỉ'; if(v>=1e6) return (v/1e6).toFixed(1).replace(/\.0$/,'')+' tr'; if(v>=1e3) return Math.round(v/1e3)+'k'; return String(v); }
+function wvNice(v){ if(v<=0) return 1; const p=Math.pow(10,Math.floor(Math.log10(v))), m=v/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; }
+function wvSmooth(pts,base){
+  if(!pts.length) return ''; let d='M'+pts[0][0].toFixed(1)+','+pts[0][1].toFixed(1);
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[i-1]||pts[i], p1=pts[i], p2=pts[i+1], p3=pts[i+2]||p2;
+    const c1y=Math.min(base,p1[1]+(p2[1]-p0[1])/6), c2y=Math.min(base,p2[1]-(p3[1]-p1[1])/6);
+    d+=' C'+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+','+c1y.toFixed(1)+' '+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+','+c2y.toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1);
+  }
+  return d;
+}
+function wvToggle(k){ _wvOn[k]=!_wvOn[k]; renderWave(); }
+function renderWave(){
+  const box=document.getElementById('dashRevChart'); if(!box) return;
+  const days=_wvDays, n=days.length;
+  const totRev=days.reduce((a,x)=>a+x.rev,0), totOrd=days.reduce((a,x)=>a+x.ord,0), best=days.reduce((b,x)=>x.rev>(b?b.rev:-1)?x:b,null);
+  const chips=document.getElementById('wvChips');
+  if(chips) chips.innerHTML=[['rev','Doanh thu','var(--gold)'],['ord','Số đơn','#3b82f6'],['cost','Chi phí','#e5484d']].map(([k,l,c])=>`<span class="wv-chip${_wvOn[k]?'':' off'}" onclick="wvToggle('${k}')"><i style="background:${c}"></i>${l}</span>`).join('');
+  const sm=document.getElementById('wvSummary');
+  if(sm) sm.textContent=n?(totRev?('Tổng '+formatVND(totRev)+' · '+totOrd+' đơn'+(best&&best.rev?' · cao nhất '+best.d.getDate()+'/'+(best.d.getMonth()+1)+' ('+formatVND(best.rev)+')':'')):'Chưa có doanh thu trong khoảng này'):'';
+  if(!n){ box.innerHTML='<div class="asub" style="padding:16px;">Chưa có dữ liệu</div>'; return; }
+  const W=760,H=270,L=56,R=40,T=16,B=32,iw=W-L-R,ih=H-T-B,base=T+ih;
+  const yMax=wvNice(Math.max(1,...days.map(x=>Math.max(x.rev,_wvOn.cost?x.cost:0)))), oMax=Math.max(4,wvNice(Math.max(1,...days.map(x=>x.ord))));
+  const X=i=>n===1?L+iw/2:L+iw*i/(n-1), YR=v=>base-(Math.min(v,yMax)/yMax)*ih, YO=v=>base-(v/oMax)*ih;
+  let g='';
+  for(let k=0;k<=4;k++){
+    const y=T+ih*k/4;
+    g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--border)" stroke-width="1" ${k<4?'stroke-dasharray="3 4"':''}/>`;
+    g+=`<text x="${L-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--text3)">${wvShortVND(yMax*(4-k)/4)}</text>`;
+    if(_wvOn.ord) g+=`<text x="${W-R+8}" y="${y+4}" font-size="11" fill="#3b82f6">${Math.round(oMax*(4-k)/4)}</text>`;
+  }
+  const step=Math.max(1,Math.ceil(n/9));
+  days.forEach((x,i)=>{ if(i%step===0||i===n-1) g+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--text3)">${x.d.getDate()}/${x.d.getMonth()+1}</text>`; });
+  const rp=days.map((x,i)=>[X(i),YR(x.rev)]);
+  if(_wvOn.rev){
+    const line=wvSmooth(rp,base);
+    g+=`<defs><linearGradient id="wvG" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--gold)" stop-opacity=".45"/><stop offset="100%" stop-color="var(--gold)" stop-opacity=".03"/></linearGradient></defs>`;
+    if(n>1) g+=`<path d="${line} L${X(n-1).toFixed(1)},${base} L${X(0).toFixed(1)},${base} Z" fill="url(#wvG)"/>`;
+    g+=`<path d="${line}" fill="none" stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round"/>`;
+    if(n<=16) rp.forEach((p,i)=>{ if(days[i].rev) g+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="var(--bg2)" stroke="var(--gold)" stroke-width="2"/>`; });
+  }
+  if(_wvOn.cost){
+    const cp=days.map((x,i)=>[X(i),YR(x.cost)]);
+    g+=`<path d="${wvSmooth(cp,base)}" fill="none" stroke="#e5484d" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round"/>`;
+  }
+  if(_wvOn.ord){
+    const op=days.map((x,i)=>[X(i),YO(x.ord)]);
+    g+=`<path d="${wvSmooth(op,base)}" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round"/>`;
+    op.forEach((p,i)=>{ if(days[i].ord) g+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#3b82f6"/>`; });
+  }
+  const cw=n===1?iw:iw/(n-1);
+  days.forEach((x,i)=>{ g+=`<rect x="${X(i)-cw/2}" y="${T}" width="${cw}" height="${ih}" fill="transparent"><title>${x.d.toLocaleDateString('vi-VN')}\nDoanh thu: ${formatVND(x.rev)}\nSố đơn: ${x.ord}${_cfLoaded?'\nChi phí: '+formatVND(x.cost):''}</title></rect>`; });
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ doanh thu theo ngày">${g}</svg>`;
+}
+
 function renderAdminDash(){
   const el=id=>document.getElementById(id);
   if(!el('dashOrderTable')) return;
@@ -6395,16 +6493,19 @@ function renderAdminDash(){
   el('statProd').textContent = numVN(PRODUCTS.length);
 
   // Doanh thu theo ngày (tối đa 31 ngày gần nhất trong phạm vi lọc)
-  const byDay = {};
-  approved.forEach(o=>{ const k=dayKey(orderTime(o)); byDay[k]=(byDay[k]||0)+(Number(o.price)||0); });
+  dashEnsureCF();
+  const byDay = {}, ordDay = {};
+  approved.forEach(o=>{ const k=dayKey(orderTime(o)); byDay[k]=(byDay[k]||0)+(Number(o.price)||0); ordDay[k]=(ordDay[k]||0)+1; });
+  const costDay = {};
+  if(_cfLoaded) CASHFLOW.forEach(r=>{ if(r.excluded||r.kind!=='out'||r.category===CF_WD) return; const k=dayKey(new Date(r.occurred_at)); costDay[k]=(costDay[k]||0)+Number(r.amount); });
   let [from,to] = admRange('dash');
   const last = to ? new Date(to.getTime()-86400000) : new Date();
   if(!from){ const keys=Object.keys(byDay).sort(); from = keys.length ? new Date(keys[0]+'T00:00:00') : new Date(last); }
   const days=[];
   for(let d=new Date(last); days.length<31 && dayKey(d)>=dayKey(from); d.setDate(d.getDate()-1)) days.unshift(new Date(d));
-  const max = Math.max(1,...days.map(d=>byDay[dayKey(d)]||0));
-  el('dashRevChart').innerHTML = days.map(d=>{ const v=byDay[dayKey(d)]||0;
-    return `<div title="${d.toLocaleDateString('vi-VN')}: ${formatVND(v)}"><i style="height:${v?Math.max(4,Math.round(v/max*80)):1}px;opacity:${v?1:.25}"></i><span>${d.getDate()}/${d.getMonth()+1}</span></div>`; }).join('');
+  _wvDays = days.map(d=>({d, rev:byDay[dayKey(d)]||0, ord:ordDay[dayKey(d)]||0, cost:costDay[dayKey(d)]||0}));
+  renderWave();
+  renderDashPnl(approved, sum(approved));
 
   // Theo sản phẩm
   const groups = new Map();
@@ -6762,7 +6863,8 @@ async function resendLink(id){
 
 const _savingOrders=new Set();   // tránh bấm Duyệt hai lần thành hai mail
 let CASHFLOW=[], _cfLoaded=false, _cfAuto=0, _cfShown=300;
-const CF_CATS={out:['Chưa phân loại','Quảng cáo','Tên miền, máy chủ, phần mềm','Nhân sự','Thuế, phí ngân hàng','Hoàn tiền cho khách','Mua bản quyền, nội dung','Khác'],in:['Bán hàng','Thu khác']};
+const CF_WD='Rút tiền (chốt lời)';
+const CF_CATS={out:['Chưa phân loại','Quảng cáo','Tên miền, máy chủ, phần mềm','Nhân sự','Thuế, phí ngân hàng','Hoàn tiền cho khách','Mua bản quyền, nội dung',CF_WD,'Khác'],in:['Bán hàng','Thu khác']};
 function cfFillCats(){
   const k=admVal('cfNewKind')||'out', sel=document.getElementById('cfNewCat'); if(!sel) return;
   sel.innerHTML=CF_CATS[k].filter(c=>c!=='Chưa phân loại').map(c=>`<option>${escHtml(c)}</option>`).join('');
@@ -6896,7 +6998,8 @@ function exportCashflowSheet(){
   list.forEach(r=>rows.push([new Date(r.occurred_at).toLocaleDateString('vi-VN'),r.account?((r.bank||'')+' ****'+String(r.account).slice(-4)):'Tiền mặt',r.kind==='in'?'Thu':'Chi',r.category||'',r.note||'',Number(r.amount)||0,r.excluded?'x':'']));
   const live=list.filter(r=>!r.excluded);
   const sum=k=>live.filter(r=>r.kind===k).reduce((s,r)=>s+Number(r.amount),0);
-  rows.push([]); rows.push(['','','','','Tổng thu',sum('in')]); rows.push(['','','','','Tổng chi',sum('out')]); rows.push(['','','','','Còn lại',sum('in')-sum('out')]);
+  const wd=live.filter(r=>r.kind==='out'&&r.category===CF_WD).reduce((s,r)=>s+Number(r.amount),0), cost=sum('out')-wd;
+  rows.push([]); rows.push(['','','','','Tổng thu',sum('in')]); rows.push(['','','','','Chi phí (không gồm rút tiền)',cost]); rows.push(['','','','','Lợi nhuận',sum('in')-cost]); rows.push(['','','','','Đã rút (chốt lời)',wd]); rows.push(['','','','','Còn lại sau rút',sum('in')-cost-wd]);
   copyToSheet(rows,list.length+' khoản thu chi','thu-chi');
 }
 
@@ -6917,11 +7020,15 @@ function renderCashflow(){
   const rows=base.filter(r=>(!kind||r.kind===kind)&&(!q||(r.note+' '+r.category).toLowerCase().includes(q)));
   const live=base.filter(r=>!r.excluded);
   const sum=(arr,k)=>arr.filter(r=>r.kind===k).reduce((s,r)=>s+Number(r.amount),0);
-  const inSum=sum(live,'in'), outSum=sum(live,'out'), net=inSum-outSum, el=id=>document.getElementById(id);
+  // Rút tiền (chốt lời) không phải chi phí: tách riêng, lợi nhuận = thu - chi phí, còn lại = lợi nhuận - đã rút
+  const inSum=sum(live,'in'), wdSum=live.filter(r=>r.kind==='out'&&r.category===CF_WD).reduce((a,r)=>a+Number(r.amount),0);
+  const outSum=sum(live,'out')-wdSum, profit=inSum-outSum, net=profit-wdSum, el=id=>document.getElementById(id);
   el('cfIn').textContent=formatVND(inSum); el('cfOut').textContent=formatVND(outSum);
+  el('cfProfit').textContent=formatVND(profit); el('cfProfit').style.color=profit<0?'#e5484d':'#2E9E7E';
+  el('cfWd').textContent=formatVND(wdSum);
   el('cfNet').textContent=formatVND(net); el('cfNet').style.color=net<0?'#e5484d':'#2E9E7E';
   const ex=base.filter(r=>r.excluded); el('cfEx').textContent=ex.length?(ex.length+' khoản · '+formatVND(ex.reduce((s,r)=>s+Number(r.amount),0))):'0';
-  const by={}; live.filter(r=>r.kind==='out').forEach(r=>{ by[r.category]=(by[r.category]||0)+Number(r.amount); });
+  const by={}; live.filter(r=>r.kind==='out'&&r.category!==CF_WD).forEach(r=>{ by[r.category]=(by[r.category]||0)+Number(r.amount); });
   const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
   el('cfCats').style.display=cats.length?'':'none';
   el('cfCats').innerHTML=cats.length?`<div style="font-weight:700;margin-bottom:8px;">Chi theo danh mục</div>`+cats.map(([c,v])=>`<div style="margin:6px 0;">
@@ -6945,7 +7052,7 @@ async function cfUpd(id,patch){
   if(error||!data||!data.length){ showToast('Chưa lưu được','error'); renderCashflow(); return false; }
   const r=CASHFLOW.find(x=>x.id===id); if(r) Object.assign(r,patch); return true;
 }
-async function cfSetCat(id,v){ if(await cfUpd(id,{category:v})) renderCashflow(); }
+async function cfSetCat(id,v){ const patch={category:v}; if(v===CF_WD) patch.excluded=false; if(await cfUpd(id,patch)) renderCashflow(); }
 async function cfSetEx(id,v){ if(await cfUpd(id,{excluded:v})) renderCashflow(); }
 async function cfSave(btn){
   const kind=admVal('cfNewKind'), cat=admVal('cfNewCat')||'Khác', note=admVal('cfNewNote').trim();
