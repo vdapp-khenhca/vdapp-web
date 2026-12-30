@@ -3626,6 +3626,23 @@ body:has(#payOverlay.open) #fabBox .fab-zalo{animation:zaloPulse 2.2s ease-in-ou
             <button type="button" class="btn-acancel" onclick="ntfFindChat()"><i class="bi bi-search"></i> Tìm chat ID nhóm</button>
           </div>
           <div id="ntfMsg" style="margin-top:10px;font-size:13px;color:var(--text2);"></div>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+            <div style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;">Gửi báo cáo doanh thu vào nhóm Zalo</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-acancel" onclick="ntfReport('báo cáo hôm nay')">Hôm nay</button>
+              <button type="button" class="btn-acancel" onclick="ntfReport('báo cáo hôm qua')">Hôm qua</button>
+              <button type="button" class="btn-acancel" onclick="ntfReport('báo cáo tuần này')">Tuần này</button>
+              <button type="button" class="btn-acancel" onclick="ntfReport('báo cáo tuần trước')">Tuần trước</button>
+              <button type="button" class="btn-acancel" onclick="ntfReport('báo cáo tháng này')">Tháng này</button>
+              <button type="button" class="btn-acancel" onclick="ntfReport('báo cáo tháng trước')">Tháng trước</button>
+              <button type="button" class="btn-acancel" onclick="ntfReport('báo cáo năm nay')">Năm nay</button>
+              <button type="button" class="btn-acancel" onclick="ntfReport('hạn mức')">Hạn mức</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+              <input type="date" id="ntfFrom" style="max-width:160px;"> <span style="color:var(--text3);">đến</span> <input type="date" id="ntfTo" style="max-width:160px;">
+              <button type="button" class="btn-acancel" onclick="ntfReportDates()">Gửi báo cáo theo ngày</button>
+            </div>
+          </div>
         </div>
         <div class="aform" style="margin-bottom:20px;">
           <div class="aform-title"><i class="bi bi-arrow-repeat" style="color:var(--gold)"></i> Thông báo bản cập nhật cho người đã mua</div>
@@ -8807,6 +8824,22 @@ async function ntfSet(ch){
   if(error){ showToast('Lưu không được: '+error.message,'error'); return; }
   SETTINGS.notifyChannel=ch; try{ LS.set('settings',SETTINGS); }catch(e){}
   ntfPaint(); showToast('Đã lưu kênh báo đơn','success');
+}
+async function ntfReport(text){
+  const m=document.getElementById('ntfMsg'); if(m) m.textContent='Đang gửi báo cáo…';
+  try{
+    const r=await fetch(FN_URL+'zalo-report',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text})});
+    const j=await r.json().catch(()=>({}));
+    if(j.ok) { if(m) m.textContent='✅ Đã gửi vào nhóm Zalo.'; }
+    else if(j.error==='missing_secret'){ if(m) m.textContent='Chưa cài ZALO_BOT_TOKEN hoặc ZALO_CHAT_ID trong Supabase.'; }
+    else { if(m) m.textContent='Gửi không được'+(j.error?': '+j.error:'')+'. Kiểm tra token và chat id.'; }
+  }catch(e){ if(m) m.textContent='Không gửi được: '+e.message; }
+}
+function ntfReportDates(){
+  const f=(document.getElementById('ntfFrom')||{}).value, t=(document.getElementById('ntfTo')||{}).value;
+  if(!f){ showToast('Chọn ngày bắt đầu','error'); return; }
+  const d=v=>{ const [y,mo,da]=v.split('-'); return da+'/'+mo+'/'+y; };
+  ntfReport('báo cáo từ '+d(f)+' đến '+d(t||f));
 }
 async function ntfFindChat(){
   const m=document.getElementById('ntfMsg'); if(m) m.textContent='Đang tìm… (hãy nhắn 1 tin vào nhóm trước)';
