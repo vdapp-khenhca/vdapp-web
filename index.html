@@ -6435,7 +6435,7 @@ function renderDashPnl(approved,rev){
     card('var(--gold)','Doanh thu',formatVND(rev),revSub)+
     card('#e5484d','Chi phí',cost==null?dash:formatVND(cost),cost==null?wait:cn+' khoản · không gồm rút tiền')+
     card(profit==null||profit>=0?'#2E9E7E':'#e5484d','Lợi nhuận',profit==null?dash:formatVND(profit),profit==null?wait:(rev>0?'Biên lợi nhuận '+Math.round(profit/rev*100)+'%':'Doanh thu trừ chi phí'))+
-    card('#8b5cf6','Đã rút (chốt lời)',cost==null?dash:formatVND(wd),cost==null?wait:'Còn lại sau rút '+formatVND(profit-wd));
+    card('#8b5cf6','Tiền mặt',cost==null?dash:formatVND(wd),cost==null?wait:'Rút về tiền mặt · lợi nhuận còn lại '+formatVND(profit-wd));
 }
 function wvShortVND(v){ v=Math.round(v); if(v>=1e9) return (v/1e9).toFixed(1).replace(/\.0$/,'')+' tỉ'; if(v>=1e6) return (v/1e6).toFixed(1).replace(/\.0$/,'')+' tr'; if(v>=1e3) return Math.round(v/1e3)+'k'; return String(v); }
 function wvNice(v){ if(v<=0) return 1; const p=Math.pow(10,Math.floor(Math.log10(v))), m=v/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; }
