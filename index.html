@@ -6409,7 +6409,10 @@ let _cfLoading=false, _cfFail=false, _wvDays=[], _wvOn={rev:true,ord:true,cost:t
 function dashEnsureCF(){
   if(_cfLoaded||_cfLoading||_cfFail) return;
   _cfLoading=true;
-  cfFetchAll().then(r=>{ CASHFLOW=r; _cfLoaded=true; _cfLoading=false; renderAdminDash(); })
+  cfFetchAll().then(r=>{ CASHFLOW=r; _cfLoaded=true; _cfLoading=false; renderAdminDash();
+      // lấy thêm giao dịch mới từ ngân hàng (mỗi 5 phút một lần, chỉ quản trị) để doanh thu hôm nay không bị thiếu
+      if(!isAcct() && Date.now()-_cfAuto>300000){ _cfAuto=Date.now(); Promise.resolve(cfSync(null,7,true)).then(()=>renderAdminDash()).catch(()=>{}); }
+    })
     .catch(()=>{ _cfLoading=false; _cfFail=true; renderAdminDash(); });
 }
 // Chỉ lọc theo thời gian thì doanh thu lấy từ Thu chi (tiền vào tài khoản) cho khớp trang Thu chi; có lọc theo sản phẩm, người mua... thì dùng đơn hàng
