@@ -6421,7 +6421,7 @@ function renderDashPnl(approved,rev){
   const box=document.getElementById('pnlRow'); if(!box) return;
   const [from,to]=admRange('dash'); const inR=t=>(!from||t>=from)&&(!to||t<to);
   const useCF=dashUseCF(); let revSub=approved.length+' đơn đã duyệt · theo bộ lọc đơn';
-  if(useCF){ rev=CASHFLOW.filter(r=>!r.excluded&&r.kind==='in'&&inR(new Date(r.occurred_at))).reduce((a,r)=>a+(Number(r.amount)||0),0); revSub='Tiền vào tài khoản · '+approved.length+' đơn đã duyệt'; }
+  if(useCF){ const cfIn=CASHFLOW.filter(r=>!r.excluded&&r.kind==='in'&&inR(new Date(r.occurred_at))).reduce((a,r)=>a+(Number(r.amount)||0),0); if(cfIn>=rev){ rev=cfIn; revSub='Tiền vào tài khoản · '+approved.length+' đơn đã duyệt'; } else revSub=approved.length+' đơn đã duyệt · Thu chi chưa cập nhật đủ'; }
   const card=(c,l,n,s)=>`<div class="pnl" style="--pc:${c}"><div class="pnl-l">${l}</div><div class="pnl-n">${n}</div><div class="pnl-s">${s||'&nbsp;'}</div></div>`;
   let cost=null, wd=0, cn=0;
   if(_cfLoaded){
@@ -6519,7 +6519,7 @@ function renderAdminDash(){
   if(!from){ const keys=Object.keys(byDay).sort(); from = keys.length ? new Date(keys[0]+'T00:00:00') : new Date(last); }
   const days=[];
   for(let d=new Date(last); days.length<31 && dayKey(d)>=dayKey(from); d.setDate(d.getDate()-1)) days.unshift(new Date(d));
-  if(dashUseCF()){ const inDay={}; CASHFLOW.forEach(r=>{ if(r.excluded||r.kind!=='in') return; const k=dayKey(new Date(r.occurred_at)); inDay[k]=(inDay[k]||0)+Number(r.amount); }); Object.keys(byDay).forEach(k=>delete byDay[k]); Object.assign(byDay,inDay); }
+  if(dashUseCF()){ const inDay={}; CASHFLOW.forEach(r=>{ if(r.excluded||r.kind!=='in') return; const k=dayKey(new Date(r.occurred_at)); inDay[k]=(inDay[k]||0)+Number(r.amount); }); Object.keys(inDay).forEach(k=>{ if(!(byDay[k]>inDay[k])) byDay[k]=inDay[k]; }); }
   _wvDays = days.map(d=>({d, rev:byDay[dayKey(d)]||0, ord:ordDay[dayKey(d)]||0, cost:costDay[dayKey(d)]||0}));
   renderWave();
   renderDashPnl(approved, sum(approved));
